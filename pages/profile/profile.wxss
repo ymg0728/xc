@@ -1,0 +1,438 @@
+/* 个人中心样式 */
+
+/* 用户信息卡片 */
+.user-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 24rpx;
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.user-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.user-level {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.login-btn {
+  padding: 16rpx 32rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 24rpx;
+  font-size: 26rpx;
+}
+
+/* 头像上传遮罩 */
+.avatar-container {
+  position: relative;
+}
+
+.avatar-upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.avatar-container:active .avatar-upload-overlay {
+  opacity: 1;
+}
+
+.upload-icon {
+  font-size: 32rpx;
+  margin-bottom: 4rpx;
+}
+
+.upload-text {
+  font-size: 18rpx;
+  color: white;
+}
+
+/* 余额信息卡片 */
+.balance-section {
+  margin-bottom: 20rpx;
+  background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+  color: white;
+  overflow: hidden;
+}
+
+.balance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.balance-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.balance-more {
+  font-size: 24rpx;
+  opacity: 0.8;
+  padding: 8rpx 16rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 16rpx;
+}
+
+.balance-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.balance-main {
+  flex: 1;
+}
+
+.balance-amount {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.balance-symbol {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-right: 4rpx;
+}
+
+.balance-value {
+  font-size: 56rpx;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.balance-label {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.balance-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.balance-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16rpx;
+  transition: all 0.3s ease;
+}
+
+.balance-action:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.action-icon {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+}
+
+.action-text {
+  font-size: 22rpx;
+  opacity: 0.9;
+}
+
+/* 银行卡快速入口 */
+.bank-card-section {
+  border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+  padding-top: 24rpx;
+}
+
+.bank-card-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+}
+
+.bank-card-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.bank-card-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+  width: 48rpx;
+  text-align: center;
+}
+
+.bank-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.bank-card-title {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.bank-card-desc {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+/* 会员等级卡片 */
+.member-section {
+  margin-bottom: 20rpx;
+}
+
+.member-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.member-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.member-badge {
+  padding: 8rpx 16rpx;
+  color: white;
+  border-radius: 16rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+/* 会员特权 */
+.privileges-section {
+  margin-bottom: 32rpx;
+}
+
+.privileges-title {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.privileges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+}
+
+.privilege-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 12rpx 0;
+}
+
+.privilege-icon {
+  width: 32rpx;
+  height: 32rpx;
+  background: #4CAF50;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18rpx;
+  font-weight: bold;
+}
+
+.privilege-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 升级按钮组 */
+.upgrade-section {
+  border-top: 1rpx solid #f0f0f0;
+  padding-top: 24rpx;
+}
+
+.upgrade-title {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.upgrade-buttons {
+  display: flex;
+  gap: 16rpx;
+}
+
+.upgrade-btn {
+  flex: 1;
+  padding: 20rpx 16rpx;
+  text-align: center;
+  border: 2rpx solid;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.upgrade-btn:active {
+  transform: scale(0.95);
+}
+
+.upgrade-btn.current {
+  opacity: 0.6;
+}
+
+/* 功能菜单 */
+.menu-section {
+  margin-top: 20rpx;
+}
+
+.menu-group {
+  margin-bottom: 20rpx;
+}
+
+.menu-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-left: 8rpx;
+}
+
+/* 网格菜单 */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24rpx;
+}
+
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 16rpx 8rpx;
+}
+
+.menu-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: white;
+  margin-bottom: 12rpx;
+}
+
+.menu-name {
+  font-size: 22rpx;
+  color: #666;
+  text-align: center;
+}
+
+.menu-badge {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  background: #ff4757;
+  color: white;
+  font-size: 18rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 10rpx;
+  min-width: 20rpx;
+  text-align: center;
+}
+
+/* 列表菜单 */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.menu-list-item:last-child {
+  border-bottom: none;
+}
+
+.menu-list-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.menu-list-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+  width: 40rpx;
+  text-align: center;
+}
+
+.menu-list-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.menu-list-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.menu-list-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.arrow-right {
+  width: 12rpx;
+  height: 12rpx;
+  border-right: 2rpx solid #ccc;
+  border-top: 2rpx solid #ccc;
+  transform: rotate(45deg);
+}

@@ -1,0 +1,136 @@
+<!-- 会员升级页面 -->
+<view class="container">
+  <!-- 当前会员等级状态 -->
+  <view class="current-level-card card">
+    <view class="level-header">
+      <view class="level-badge" style="background: {{currentConfig.color}};">
+        {{currentConfig.name}}
+      </view>
+      <view class="level-discount">{{currentConfig.discount < 1 ? (currentConfig.discount * 10) + '折优惠' : '原价'}}</view>
+    </view>
+    <view class="level-privileges">
+      <view class="privileges-title">当前权益</view>
+      <view class="privileges-list">
+        <text wx:for="{{currentConfig.privileges}}" wx:key="*this" class="privilege-item">
+          ✓ {{item}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 升级进度 -->
+  <view class="upgrade-progress-card card" wx:if="{{!upgradeProgress.isMaxLevel}}">
+    <view class="progress-header">
+      <view class="progress-title">升级到 {{upgradeProgress.nextLevelName}}</view>
+      <view class="progress-subtitle">距离下一等级还需：</view>
+    </view>
+
+    <!-- 消费金额进度 -->
+    <view class="progress-item">
+      <view class="progress-label">
+        <text class="label">累计消费</text>
+        <text class="value">¥{{upgradeProgress.current.totalSpent}} / ¥{{upgradeProgress.requirements.totalSpent}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{upgradeProgress.progress.totalSpent}}%;"></view>
+      </view>
+    </view>
+
+    <!-- 订单数量进度 -->
+    <view class="progress-item">
+      <view class="progress-label">
+        <text class="label">订单数量</text>
+        <text class="value">{{upgradeProgress.current.orderCount}} / {{upgradeProgress.requirements.orderCount}}笔</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{upgradeProgress.progress.orderCount}}%;"></view>
+      </view>
+    </view>
+
+    <!-- 积分进度 -->
+    <view class="progress-item">
+      <view class="progress-label">
+        <text class="label">会员积分</text>
+        <text class="value">{{upgradeProgress.current.points}} / {{upgradeProgress.requirements.points}}分</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{upgradeProgress.progress.points}}%;"></view>
+      </view>
+    </view>
+
+    <!-- 升级提示 -->
+    <view class="upgrade-hint" wx:if="{{upgradeProgress.canUpgrade}}">
+      <text class="hint-text">🎉 恭喜！您已满足升级条件</text>
+      <button class="upgrade-btn" bindtap="performUpgrade">立即升级</button>
+    </view>
+    <view class="upgrade-hint" wx:else>
+      <text class="hint-text">继续购物即可升级会员等级</text>
+      <button class="shop-btn" bindtap="goShopping">去购物</button>
+    </view>
+  </view>
+
+  <!-- 已达最高等级 -->
+  <view class="max-level-card card" wx:if="{{upgradeProgress.isMaxLevel}}">
+    <view class="max-level-content">
+      <view class="crown-icon">👑</view>
+      <view class="max-level-title">您已是最高等级会员</view>
+      <view class="max-level-desc">享受全部专属权益</view>
+    </view>
+  </view>
+
+  <!-- 全部会员等级展示 -->
+  <view class="all-levels-card card">
+    <view class="section-title">会员等级体系</view>
+    <view class="levels-list">
+      <view wx:for="{{allLevels}}" wx:key="level" class="level-item {{item.level === currentLevel ? 'current' : ''}}">
+        <view class="level-info">
+          <view class="level-name" style="color: {{item.color}};">{{item.name}}</view>
+          <view class="level-discount">{{item.discount < 1 ? (item.discount * 10) + '折优惠' : '原价'}}</view>
+        </view>
+        <view class="level-requirements">
+          <text class="requirement">消费满¥{{item.requirements.totalSpent}}</text>
+          <text class="requirement">订单{{item.requirements.orderCount}}笔</text>
+          <text class="requirement">积分{{item.requirements.points}}分</text>
+        </view>
+        <view class="level-privileges">
+          <text wx:for="{{item.privileges}}" wx:key="*this" class="privilege">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分获取说明 -->
+  <view class="points-info-card card">
+    <view class="section-title">积分获取规则</view>
+    <view class="points-rules">
+      <view class="rule-item">
+        <view class="rule-icon">💰</view>
+        <view class="rule-text">
+          <text class="rule-title">购物获得积分</text>
+          <text class="rule-desc">每消费1元获得1积分</text>
+        </view>
+      </view>
+      <view class="rule-item">
+        <view class="rule-icon">📝</view>
+        <view class="rule-text">
+          <text class="rule-title">评价获得积分</text>
+          <text class="rule-desc">每次商品评价获得10积分</text>
+        </view>
+      </view>
+      <view class="rule-item">
+        <view class="rule-icon">📤</view>
+        <view class="rule-text">
+          <text class="rule-title">分享获得积分</text>
+          <text class="rule-desc">每次分享商品获得5积分</text>
+        </view>
+      </view>
+      <view class="rule-item">
+        <view class="rule-icon">🎂</view>
+        <view class="rule-text">
+          <text class="rule-title">生日积分</text>
+          <text class="rule-desc">生日当天获得100积分</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

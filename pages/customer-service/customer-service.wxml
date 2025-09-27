@@ -1,0 +1,73 @@
+<!-- 客服中心页面 -->
+<view class="container">
+  <view class="header">
+    <view class="service-info">
+      <view class="avatar">👤</view>
+      <view class="info">
+        <text class="name">智能客服小助手</text>
+        <text class="status online">在线服务中</text>
+      </view>
+    </view>
+    <view class="service-time">服务时间: 9:00 - 22:00</view>
+  </view>
+
+  <!-- 聊天区域 -->
+  <scroll-view class="chat-area" scroll-y="true" scroll-into-view="{{scrollIntoView}}" scroll-with-animation="true">
+    <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="message {{item.type}}">
+      <view class="message-avatar">
+        <text>{{item.type === 'user' ? '👤' : '🤖'}}</text>
+      </view>
+      <view class="message-content">
+        <view class="message-bubble">{{item.content}}</view>
+        <view class="message-time">{{item.time}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 快捷回复 -->
+  <view class="quick-replies">
+    <scroll-view class="quick-scroll" scroll-x="true">
+      <view
+        wx:for="{{quickReplies}}"
+        wx:key="id"
+        class="quick-reply"
+        bindtap="sendQuickReply"
+        data-content="{{item.content}}"
+      >
+        {{item.content}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 输入区域 -->
+  <view class="input-area">
+    <view class="input-wrapper">
+      <input
+        class="message-input"
+        value="{{inputValue}}"
+        placeholder="输入您的问题..."
+        bindinput="onInput"
+        bindconfirm="sendMessage"
+        confirm-type="send"
+      />
+      <button class="send-btn {{inputValue ? 'active' : ''}}" bindtap="sendMessage" disabled="{{!inputValue}}">
+        发送
+      </button>
+    </view>
+
+    <view class="input-tools">
+      <view class="tool-item" bindtap="makePhoneCall">
+        <text class="tool-icon">📞</text>
+        <text class="tool-text">电话客服</text>
+      </view>
+      <view class="tool-item" bindtap="showFAQ">
+        <text class="tool-icon">❓</text>
+        <text class="tool-text">常见问题</text>
+      </view>
+      <view class="tool-item" bindtap="submitFeedback">
+        <text class="tool-icon">📝</text>
+        <text class="tool-text">意见反馈</text>
+      </view>
+    </view>
+  </view>
+</view>

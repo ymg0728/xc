@@ -1,0 +1,236 @@
+<!-- 物流详情页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-content">
+      <view class="title">🚚 物流跟踪</view>
+      <view class="subtitle">实时跟踪您的包裹配送进度</view>
+    </view>
+  </view>
+
+  <!-- 物流状态概览 -->
+  <view class="logistics-overview card">
+    <view class="status-header">
+      <view class="status-icon {{logisticsInfo.status}}">{{logisticsInfo.statusIcon}}</view>
+      <view class="status-content">
+        <view class="status-title">{{logisticsInfo.statusText}}</view>
+        <view class="status-desc">{{logisticsInfo.statusDesc}}</view>
+        <view wx:if="{{logisticsInfo.estimatedTime}}" class="estimated-time">
+          预计送达：{{logisticsInfo.estimatedTime}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="progress-container">
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{logisticsInfo.progress}}%;"></view>
+      </view>
+      <view class="progress-text">{{logisticsInfo.progress}}% 完成</view>
+    </view>
+  </view>
+
+  <!-- 物流公司信息 -->
+  <view class="logistics-company card">
+    <view class="company-header">
+      <view class="company-info">
+        <view class="company-name">{{logisticsInfo.companyName}}</view>
+        <view class="tracking-number">运单号：{{logisticsInfo.trackingNumber}}</view>
+      </view>
+      <view class="company-actions">
+        <button class="copy-btn" bindtap="copyTrackingNumber">复制</button>
+        <button class="call-btn" bindtap="callLogisticsCompany">📞</button>
+      </view>
+    </view>
+
+    <!-- 配送员信息 -->
+    <view wx:if="{{logisticsInfo.courierInfo}}" class="courier-info">
+      <view class="courier-avatar">
+        <image src="{{logisticsInfo.courierInfo.avatar}}" mode="aspectFill" />
+      </view>
+      <view class="courier-details">
+        <view class="courier-name">{{logisticsInfo.courierInfo.name}}</view>
+        <view class="courier-phone">{{logisticsInfo.courierInfo.phone}}</view>
+      </view>
+      <view class="courier-actions">
+        <button class="contact-courier-btn" bindtap="contactCourier">联系</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 配送地址信息 -->
+  <view class="address-info card">
+    <view class="section-title">📍 配送信息</view>
+    <view class="address-content">
+      <view class="address-item">
+        <view class="address-label">发货地址</view>
+        <view class="address-detail">{{logisticsInfo.fromAddress}}</view>
+      </view>
+      <view class="address-item">
+        <view class="address-label">收货地址</view>
+        <view class="address-detail">{{logisticsInfo.toAddress}}</view>
+      </view>
+      <view class="address-item">
+        <view class="address-label">收货人</view>
+        <view class="address-detail">{{logisticsInfo.recipient}} {{logisticsInfo.recipientPhone}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 物流轨迹 -->
+  <view class="logistics-timeline card">
+    <view class="section-title">📋 物流轨迹</view>
+    <view class="timeline-container">
+      <view wx:for="{{logisticsTrace}}" wx:key="time"
+            class="timeline-item {{index === 0 ? 'current' : ''}}">
+        <view class="timeline-dot"></view>
+        <view class="timeline-content">
+          <view class="trace-time">{{item.time}}</view>
+          <view class="trace-status">{{item.status}}</view>
+          <view wx:if="{{item.location}}" class="trace-location">{{item.location}}</view>
+          <view wx:if="{{item.operator}}" class="trace-operator">操作员：{{item.operator}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 包裹信息 -->
+  <view class="package-info card">
+    <view class="section-title">📦 包裹信息</view>
+    <view class="package-details">
+      <view class="detail-item">
+        <view class="detail-label">重量</view>
+        <view class="detail-value">{{packageInfo.weight}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="detail-label">体积</view>
+        <view class="detail-value">{{packageInfo.volume}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="detail-label">包装</view>
+        <view class="detail-value">{{packageInfo.packaging}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="detail-label">保价金额</view>
+        <view class="detail-value">¥{{packageInfo.insuredValue}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 相关订单信息 -->
+  <view wx:if="{{orderInfo}}" class="order-info card">
+    <view class="section-title">🛍️ 相关订单</view>
+    <view class="order-content" bindtap="goToOrderDetail">
+      <view class="order-header">
+        <view class="order-number">订单号：{{orderInfo.orderNumber}}</view>
+        <view class="order-status">{{orderInfo.status}}</view>
+      </view>
+      <view class="order-products">
+        <view wx:for="{{orderInfo.products}}" wx:key="id" wx:for-item="product" class="product-item">
+          <image class="product-image" src="{{product.image}}" mode="aspectFill" />
+          <view class="product-info">
+            <view class="product-name">{{product.name}}</view>
+            <view class="product-spec">{{product.spec}}</view>
+            <view class="product-quantity">×{{product.quantity}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="order-total">
+        <text>订单金额：¥{{orderInfo.totalAmount}}</text>
+        <text class="view-detail">查看详情 →</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实时地图 -->
+  <view wx:if="{{showMap && logisticsInfo.currentLocation}}" class="map-container card">
+    <view class="section-title">🗺️ 实时位置</view>
+    <map class="logistics-map"
+         longitude="{{logisticsInfo.currentLocation.longitude}}"
+         latitude="{{logisticsInfo.currentLocation.latitude}}"
+         markers="{{mapMarkers}}"
+         show-location="true"
+         scale="14">
+    </map>
+    <view class="map-info">
+      <view class="current-location">
+        <view class="location-icon">📍</view>
+        <view class="location-text">{{logisticsInfo.currentLocation.address}}</view>
+      </view>
+      <view class="update-time">更新时间：{{logisticsInfo.currentLocation.updateTime}}</view>
+    </view>
+  </view>
+
+  <!-- 签收信息 -->
+  <view wx:if="{{signInfo}}" class="sign-info card">
+    <view class="section-title">✅ 签收信息</view>
+    <view class="sign-content">
+      <view class="sign-time">签收时间：{{signInfo.signTime}}</view>
+      <view class="sign-person">签收人：{{signInfo.signPerson}}</view>
+      <view wx:if="{{signInfo.signImage}}" class="sign-image-container">
+        <view class="sign-image-title">签收凭证：</view>
+        <image class="sign-image" src="{{signInfo.signImage}}" mode="aspectFit" bindtap="previewSignImage" />
+      </view>
+      <view wx:if="{{signInfo.remark}}" class="sign-remark">
+        <view class="remark-title">备注：</view>
+        <view class="remark-content">{{signInfo.remark}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮区域 -->
+  <view class="action-section">
+    <view class="action-buttons">
+      <button wx:if="{{logisticsInfo.canCancel}}"
+              class="action-btn cancel"
+              bindtap="cancelLogistics">
+        取消配送
+      </button>
+      <button wx:if="{{logisticsInfo.canModifyAddress}}"
+              class="action-btn modify"
+              bindtap="modifyAddress">
+        修改地址
+      </button>
+      <button class="action-btn refresh" bindtap="refreshLogistics">
+        <view class="refresh-icon {{refreshing ? 'rotating' : ''}}">🔄</view>
+        <text>刷新</text>
+      </button>
+      <button class="action-btn share" bindtap="shareLogistics">
+        分享轨迹
+      </button>
+    </view>
+  </view>
+
+  <!-- 常见问题快速入口 -->
+  <view class="quick-help card">
+    <view class="section-title">❓ 常见问题</view>
+    <view class="help-questions">
+      <view wx:for="{{helpQuestions}}" wx:key="id"
+            class="question-item"
+            bindtap="goToFAQ"
+            data-question="{{item}}">
+        <view class="question-icon">{{item.icon}}</view>
+        <view class="question-text">{{item.question}}</view>
+        <view class="question-arrow">→</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 客服联系 -->
+  <view class="customer-service card">
+    <view class="service-title">需要帮助？</view>
+    <view class="service-content">
+      <view class="service-desc">配送过程中遇到问题，请联系我们</view>
+      <view class="service-buttons">
+        <button class="service-btn online" bindtap="contactOnlineService">
+          <view class="btn-icon">💬</view>
+          <text>在线客服</text>
+        </button>
+        <button class="service-btn phone" bindtap="contactPhoneService">
+          <view class="btn-icon">📞</view>
+          <text>电话客服</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

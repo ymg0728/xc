@@ -1,0 +1,135 @@
+<!-- 个人中心 -->
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card card">
+    <view class="user-avatar-section">
+      <view class="avatar-container" bindtap="uploadAvatar">
+        <image class="user-avatar" src="{{userInfo.avatarUrl || 'https://picsum.photos/200/200?random=avatar'}}" mode="aspectFill"></image>
+        <view class="avatar-upload-overlay">
+          <view class="upload-icon">📷</view>
+          <text class="upload-text">更换头像</text>
+        </view>
+      </view>
+      <view class="user-info">
+        <view class="user-name">{{userInfo.nickName || '未登录'}}</view>
+        <view class="user-level" style="color: {{memberConfig.color}};">
+          {{memberConfig.name}}
+        </view>
+      </view>
+    </view>
+    <view class="login-btn" wx:if="{{!userInfo.nickName}}" bindtap="onLogin">
+      <text>点击登录</text>
+    </view>
+  </view>
+
+  <!-- 余额信息卡片 -->
+  <view class="balance-section card" wx:if="{{userInfo.nickName}}">
+    <view class="balance-header">
+      <view class="balance-title">我的钱包</view>
+      <view class="balance-more" bindtap="onBalanceDetail">明细</view>
+    </view>
+
+    <view class="balance-content">
+      <view class="balance-main">
+        <view class="balance-amount">
+          <text class="balance-symbol">¥</text>
+          <text class="balance-value">{{balanceInfo.amount || '0.00'}}</text>
+        </view>
+        <text class="balance-label">账户余额</text>
+      </view>
+
+      <view class="balance-actions">
+        <view class="balance-action" bindtap="onRecharge">
+          <view class="action-icon recharge">💰</view>
+          <text class="action-text">充值</text>
+        </view>
+        <view class="balance-action" bindtap="onWithdraw">
+          <view class="action-icon withdraw">💳</view>
+          <text class="action-text">提现</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 银行卡快速入口 -->
+    <view class="bank-card-section">
+      <view class="bank-card-item" bindtap="onBankCardManage">
+        <view class="bank-card-info">
+          <view class="bank-card-icon">🏦</view>
+          <view class="bank-card-text">
+            <text class="bank-card-title">银行卡管理</text>
+            <text class="bank-card-desc">已绑定 {{bankCards.length || 0}} 张银行卡</text>
+          </view>
+        </view>
+        <view class="arrow-right"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 会员等级卡片 -->
+  <view class="member-section card">
+    <view class="member-header">
+      <view class="member-title">我的会员</view>
+      <view class="member-badge" style="background: {{memberConfig.color}};">
+        {{memberConfig.name}}
+      </view>
+    </view>
+
+    <!-- 会员特权 -->
+    <view class="privileges-section">
+      <view class="privileges-title">会员特权</view>
+      <view class="privileges-grid">
+        <view wx:for="{{memberConfig.privileges}}" wx:key="index" class="privilege-item">
+          <view class="privilege-icon">✓</view>
+          <text class="privilege-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 升级按钮组 -->
+    <view class="upgrade-section">
+      <view class="upgrade-title">会员升级</view>
+      <view class="upgrade-buttons">
+        <view wx:for="{{memberLevels}}" wx:key="level"
+              class="upgrade-btn {{currentLevel === item.level ? 'current' : ''}}"
+              style="border-color: {{item.color}}; {{currentLevel === item.level ? 'background: ' + item.color + '; color: white;' : 'color: ' + item.color + ';'}}"
+              bindtap="onUpgradeMember" data-level="{{item.level}}">
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <!-- 订单管理 -->
+    <view class="menu-group card">
+      <view class="menu-title">订单管理</view>
+      <view class="menu-grid">
+        <view wx:for="{{orderMenus}}" wx:key="key" class="menu-item" bindtap="onMenuTap" data-key="{{item.key}}">
+          <view class="menu-icon" style="background: {{item.color}};">
+            {{item.icon}}
+          </view>
+          <text class="menu-name">{{item.name}}</text>
+          <view class="menu-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 服务功能 -->
+    <view class="menu-group card">
+      <view class="menu-title">服务中心</view>
+      <view class="menu-list">
+        <view wx:for="{{serviceMenus}}" wx:key="key" class="menu-list-item" bindtap="onMenuTap" data-key="{{item.key}}">
+          <view class="menu-list-left">
+            <view class="menu-list-icon" style="color: {{item.color}};">{{item.icon}}</view>
+            <text class="menu-list-name">{{item.name}}</text>
+          </view>
+          <view class="menu-list-right">
+            <text class="menu-list-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            <view class="arrow-right"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

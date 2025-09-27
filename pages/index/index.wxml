@@ -1,0 +1,105 @@
+<!-- 首页 -->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input" bindtap="goToSearch">
+      <text class="search-placeholder">🔍 搜索商品</text>
+    </view>
+  </view>
+
+  <!-- 轮播图 -->
+  <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="3000" duration="500">
+    <swiper-item wx:for="{{banners}}" wx:key="index">
+      <view class="banner-item" bindtap="onBannerTap" data-banner="{{item}}">
+        <image src="{{item.image}}" class="banner-image" mode="aspectFill" lazy-load="true" />
+        <view class="banner-content">
+          <view class="banner-title">{{item.title}}</view>
+          <view class="banner-subtitle">{{item.subtitle}}</view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <!-- 会员等级展示 -->
+  <view class="member-card card" bindtap="goToMember">
+    <view class="member-info">
+      <view class="member-level" style="color: {{memberConfig.color}};">
+        {{memberConfig.name}}
+      </view>
+      <view class="member-privileges">
+        <text wx:for="{{memberConfig.privileges}}" wx:key="index" class="privilege-tag">
+          {{item}}
+        </text>
+      </view>
+    </view>
+    <view class="member-upgrade">
+      <text class="upgrade-text">立即升级</text>
+      <view class="arrow-right"></view>
+    </view>
+  </view>
+
+  <!-- 产品分类 -->
+  <view class="category-section">
+    <view class="section-title">商品分类</view>
+    <view class="category-grid">
+      <view wx:for="{{categories}}" wx:key="index" class="category-item" bindtap="onCategoryTap" data-category="{{item.key}}">
+        <view class="category-icon">{{item.icon}}</view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 产品展示 -->
+  <view class="product-section">
+    <view class="section-title">热门商品</view>
+    <view class="product-grid">
+      <view wx:for="{{products}}" wx:key="id" class="product-item" bindtap="onProductTap" data-product="{{item}}">
+        <view class="product-image">
+          <image
+            src="{{item.image}}"
+            mode="aspectFill"
+            class="product-img"
+            lazy-load="true"
+            binderror="onImageError"
+            data-src="{{item.image}}"
+            data-index="{{index}}"
+          />
+
+          <!-- 视频标识 -->
+          <view class="video-badge" wx:if="{{item.hasVideo}}">
+            <view class="video-icon">📹</view>
+            <view class="video-count" wx:if="{{item.videoCount}}">{{item.videoCount}}个视频</view>
+          </view>
+
+          <!-- 医用防护标识 -->
+          <view class="medical-badge" wx:if="{{item.name.includes('防护服') || item.name.includes('隔离衣') || item.name.includes('医用')}}">
+            <view class="medical-icon">🏥</view>
+            <view class="medical-text">医用级</view>
+          </view>
+        </view>
+        <view class="product-info">
+          <view class="product-name">{{item.name}}</view>
+          <view class="product-desc">{{item.description}}</view>
+          <view class="product-price-row">
+            <view class="product-price">¥{{item.price}}</view>
+            <view class="member-price" wx:if="{{memberConfig.discount < 1}}">
+              会员价: ¥{{item.memberPrice}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">
+    <text class="load-text">{{loading ? '加载中...' : '加载更多'}}</text>
+  </view>
+</view>
+
+<!-- 现代化登录弹窗 -->
+<modern-login
+  show="{{showModernLogin}}"
+  app-name="正式小程序"
+  bind:loginSuccess="onLoginSuccess"
+/>

@@ -1,0 +1,103 @@
+<!-- 银行卡管理页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-title">银行卡管理</view>
+    <view class="header-subtitle">安全管理您的银行卡信息</view>
+  </view>
+
+  <!-- 银行卡列表 -->
+  <view class="card-list">
+    <!-- 银行卡项 -->
+    <view wx:for="{{bankCards}}" wx:key="id" class="bank-card-item {{item.isDefault ? 'default' : ''}}"
+          bindtap="onCardTap" data-card="{{item}}">
+      <view class="card-visual">
+        <view class="card-background">
+          <view class="card-brand">{{item.bankName}}</view>
+          <view class="card-number">{{item.cardNumber}}</view>
+          <view class="card-info">
+            <view class="card-type">{{item.cardType}}</view>
+            <view class="card-default" wx:if="{{item.isDefault}}">默认</view>
+          </view>
+        </view>
+        <view class="card-chip">💳</view>
+      </view>
+
+      <view class="card-actions">
+        <view class="action-btn default-btn" wx:if="{{!item.isDefault}}"
+              bindtap="onSetDefault" data-id="{{item.id}}">
+          设为默认
+        </view>
+        <view class="action-btn edit-btn" bindtap="onEditCard" data-card="{{item}}">
+          编辑
+        </view>
+        <view class="action-btn delete-btn" bindtap="onDeleteCard" data-id="{{item.id}}">
+          删除
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{bankCards.length === 0}}">
+      <view class="empty-icon">🏦</view>
+      <view class="empty-text">暂无银行卡</view>
+      <view class="empty-desc">添加银行卡后可进行充值提现等操作</view>
+    </view>
+  </view>
+
+  <!-- 添加银行卡按钮 -->
+  <view class="add-card-section">
+    <view class="add-card-btn" bindtap="onAddCard">
+      <view class="add-icon">+</view>
+      <text class="add-text">添加银行卡</text>
+    </view>
+  </view>
+
+  <!-- 安全提示 -->
+  <view class="security-tips">
+    <view class="tips-title">🔒 安全提示</view>
+    <view class="tips-content">
+      <view class="tip-item">• 请确保银行卡信息真实有效</view>
+      <view class="tip-item">• 我们采用银行级加密保护您的信息</view>
+      <view class="tip-item">• 如有疑问请及时联系客服</view>
+    </view>
+  </view>
+</view>
+
+<!-- 卡片详情弹窗 -->
+<view class="modal-overlay" wx:if="{{showCardModal}}" bindtap="onCloseCardModal">
+  <view class="modal-content" catchtap="onModalContentTap">
+    <view class="modal-header">
+      <view class="modal-title">银行卡详情</view>
+      <view class="modal-close" bindtap="onCloseCardModal">✕</view>
+    </view>
+
+    <view class="modal-body">
+      <view class="detail-item">
+        <text class="detail-label">银行名称</text>
+        <text class="detail-value">{{selectedCard.bankName}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">卡号</text>
+        <text class="detail-value">{{selectedCard.fullCardNumber || selectedCard.cardNumber}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">卡类型</text>
+        <text class="detail-value">{{selectedCard.cardType}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">持卡人</text>
+        <text class="detail-value">{{selectedCard.holderName || '***'}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">绑定时间</text>
+        <text class="detail-value">{{selectedCard.bindTimeText || '2024-01-15'}}</text>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn secondary" bindtap="onCloseCardModal">取消</button>
+      <button class="modal-btn primary" bindtap="onEditSelectedCard">编辑</button>
+    </view>
+  </view>
+</view>

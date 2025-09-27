@@ -1,0 +1,407 @@
+/* 登录页面样式 */
+.container {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  padding: 0 20rpx;
+}
+
+/* 页面头部 */
+.header {
+  text-align: center;
+  padding: 80rpx 0 60rpx;
+}
+
+.logo {
+  margin-bottom: 40rpx;
+}
+
+.logo-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  box-shadow: 0 8rpx 25rpx rgba(0, 0, 0, 0.15);
+}
+
+.header-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 登录表单 */
+.login-form {
+  background: white;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 登录方式切换 */
+.login-tabs {
+  display: flex;
+  background: #f8f9fa;
+  border-radius: 50rpx;
+  padding: 6rpx;
+  margin-bottom: 40rpx;
+}
+
+.login-tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 20rpx;
+  font-size: 28rpx;
+  color: #666;
+  border-radius: 44rpx;
+  transition: all 0.3s ease;
+}
+
+.login-tab.active {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.4);
+}
+
+/* 表单组件 */
+.form-group {
+  margin-bottom: 32rpx;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 16rpx;
+  padding: 0 20rpx;
+  transition: all 0.3s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: #667eea;
+  background: #fff5f0;
+  box-shadow: 0 0 0 6rpx rgba(102, 126, 234, 0.1);
+}
+
+.input-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+  opacity: 0.7;
+}
+
+.form-input {
+  flex: 1;
+  padding: 24rpx 0;
+  font-size: 32rpx;
+  background: transparent;
+  border: none;
+}
+
+/* 验证码输入 */
+.code-input {
+  padding-right: 0;
+}
+
+.code-btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 16rpx 24rpx;
+  font-size: 24rpx;
+  margin-left: 16rpx;
+  transition: all 0.3s ease;
+}
+
+.code-btn.disabled {
+  background: #cccccc;
+  color: #999;
+}
+
+.code-btn:active:not(.disabled) {
+  transform: scale(0.95);
+}
+
+/* 登录方式切换 */
+.login-method-switch {
+  text-align: center;
+  margin: 20rpx 0 40rpx;
+}
+
+.switch-text {
+  color: #667eea;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
+
+/* 登录按钮 */
+.login-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 25rpx rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.login-btn:active:not(.disabled) {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 15rpx rgba(102, 126, 234, 0.3);
+}
+
+.login-btn.disabled {
+  background: #cccccc;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 登录链接 */
+.login-links {
+  display: flex;
+  justify-content: space-between;
+}
+
+.link-text {
+  color: #667eea;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
+
+/* 微信登录 */
+.wechat-login {
+  text-align: center;
+}
+
+.wechat-login-content {
+  padding: 40rpx 0;
+}
+
+.wechat-icon {
+  margin-bottom: 32rpx;
+}
+
+.wechat-logo {
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.wechat-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.wechat-desc {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+}
+
+.wechat-login-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #1aad19, #4CAF50);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 8rpx 25rpx rgba(26, 173, 25, 0.3);
+  transition: all 0.3s ease;
+}
+
+.wechat-login-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 15rpx rgba(26, 173, 25, 0.3);
+}
+
+.wechat-btn-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.wechat-btn-icon {
+  font-size: 28rpx;
+}
+
+.wechat-btn-text {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 服务协议 */
+.terms-section {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.terms-checkbox {
+  margin-bottom: 16rpx;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.checkbox-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.terms-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.terms-link {
+  color: #667eea;
+  font-size: 24rpx;
+  text-decoration: underline;
+}
+
+.terms-separator {
+  color: #999;
+  font-size: 24rpx;
+}
+
+/* 快速入口 */
+.quick-actions {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.quick-action-title {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 24rpx;
+  position: relative;
+}
+
+.quick-action-title::before,
+.quick-action-title::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 60rpx;
+  height: 1rpx;
+  background: #ddd;
+}
+
+.quick-action-title::before {
+  left: -80rpx;
+}
+
+.quick-action-title::after {
+  right: -80rpx;
+}
+
+.quick-action-list {
+  display: flex;
+  justify-content: center;
+  gap: 60rpx;
+}
+
+.quick-action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: white;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  min-width: 120rpx;
+}
+
+.quick-action-item:active {
+  transform: scale(0.95);
+  background: #f8f9fa;
+}
+
+.action-icon {
+  font-size: 32rpx;
+}
+
+.action-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 加载遮罩 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-content {
+  background: white;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  text-align: center;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.2);
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f0f0f0;
+  border-left: 4rpx solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 响应式适配 */
+@media (max-width: 576px) {
+  .container {
+    padding: 0 15rpx;
+  }
+
+  .header {
+    padding: 60rpx 0 40rpx;
+  }
+
+  .login-form {
+    padding: 30rpx;
+  }
+
+  .quick-action-list {
+    gap: 40rpx;
+  }
+}

@@ -1,0 +1,230 @@
+/* 注册页面样式 */
+.container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40rpx;
+}
+
+.register-header {
+  text-align: center;
+  color: white;
+  margin-bottom: 60rpx;
+  padding-top: 40rpx;
+}
+
+.logo {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.register-form {
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+}
+
+.form-group {
+  margin-bottom: 32rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  height: 88rpx;
+  border: 2rpx solid #e9ecef;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #333;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.form-input:focus {
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 6rpx rgba(102, 126, 234, 0.1);
+}
+
+.verification-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.verification-input {
+  flex: 1;
+}
+
+.get-code-btn {
+  width: 160rpx;
+  height: 88rpx;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.get-code-btn:active {
+  background: #5a6fd8;
+  transform: scale(0.98);
+}
+
+.get-code-btn.disabled {
+  background: #adb5bd;
+  color: #6c757d;
+}
+
+.terms-row {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.terms-link {
+  color: #667eea;
+  text-decoration: underline;
+}
+
+.register-btn {
+  width: 100%;
+  height: 88rpx;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.register-btn:active {
+  background: #5a6fd8;
+  transform: translateY(2rpx);
+}
+
+.register-btn.disabled {
+  background: #adb5bd;
+  color: #6c757d;
+  transform: none;
+}
+
+.other-login {
+  text-align: center;
+}
+
+.divider {
+  margin: 40rpx 0;
+  position: relative;
+}
+
+.divider text {
+  background: white;
+  color: #999;
+  padding: 0 20rpx;
+  font-size: 24rpx;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.3);
+  z-index: -1;
+}
+
+.wechat-login-btn {
+  width: 100%;
+  height: 88rpx;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 32rpx;
+  transition: all 0.3s ease;
+}
+
+.wechat-login-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.98);
+}
+
+.wechat-icon {
+  font-size: 36rpx;
+}
+
+.login-link {
+  color: white;
+  font-size: 24rpx;
+}
+
+.link-text {
+  color: #ffd700;
+  text-decoration: underline;
+}
+
+/* 复选框样式优化 */
+checkbox {
+  transform: scale(1.2);
+  margin-right: 12rpx;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .container {
+    padding: 32rpx 24rpx;
+  }
+
+  .register-form {
+    padding: 32rpx;
+  }
+
+  .form-input {
+    height: 80rpx;
+    font-size: 26rpx;
+  }
+
+  .get-code-btn {
+    width: 140rpx;
+    height: 80rpx;
+    font-size: 22rpx;
+  }
+}

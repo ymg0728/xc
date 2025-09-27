@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-content {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 4px;
+            border-left: 4px solid #27ae60;
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        .error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-content">
+        <h1>🔍 微信小程序后台测试页面</h1>
+
+        <div class="status" id="vue-status">
+            ✅ 静态HTML正常显示
+        </div>
+
+        <div class="status" id="js-status">
+            ⏳ JavaScript正在加载...
+        </div>
+
+        <h2>📊 页面功能测试</h2>
+        <ul>
+            <li><a href="/admin/dashboard" target="_blank">📊 仪表板页面</a></li>
+            <li><a href="/admin/homepage/banners" target="_blank">🖼️ 轮播图管理</a></li>
+            <li><a href="/admin/orders" target="_blank">📋 订单管理</a></li>
+        </ul>
+
+        <h2>🚀 Vue应用状态</h2>
+        <div id="vue-mount-status">
+            <div class="status error">
+                ❌ Vue应用尚未挂载
+            </div>
+        </div>
+
+        <h2>📝 错误日志</h2>
+        <div id="error-log" style="background: #f8f8f8; padding: 16px; border-radius: 4px; font-family: monospace; min-height: 100px;">
+            等待错误信息...
+        </div>
+    </div>
+
+    <script>
+        console.log('🚀 测试页面开始加载...')
+
+        // 监听所有错误
+        window.addEventListener('error', (event) => {
+            const errorLog = document.getElementById('error-log')
+            errorLog.innerHTML += `<div style="color: red; margin: 8px 0;">
+                ❌ 错误: ${event.message}<br>
+                📍 位置: ${event.filename}:${event.lineno}<br>
+                ⏰ 时间: ${new Date().toLocaleTimeString()}
+            </div>`
+        })
+
+        // 更新JavaScript状态
+        document.getElementById('js-status').innerHTML = '✅ JavaScript正常加载'
+        document.getElementById('js-status').classList.remove('error')
+
+        // 检查Vue是否挂载
+        setTimeout(() => {
+            const vueApp = document.querySelector('#app')
+            const mountStatus = document.getElementById('vue-mount-status')
+
+            if (vueApp && vueApp.innerHTML.trim() !== '') {
+                mountStatus.innerHTML = '<div class="status">✅ Vue应用已成功挂载</div>'
+            } else {
+                mountStatus.innerHTML = '<div class="status error">❌ Vue应用挂载失败或内容为空</div>'
+            }
+        }, 2000)
+
+        console.log('✅ 测试页面加载完成')
+    </script>
+</body>
+</html>

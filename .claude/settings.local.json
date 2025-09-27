@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "WebFetch(domain:developers.weixin.qq.com)",
+      "Bash(export:*)",
+      "Bash(echo:*)",
+      "Bash(python:*)",
+      "Bash(git add:*)",
+      "Bash(grep:*)",
+      "Bash(node:*)",
+      "Read(//e/xiangmu/**)",
+      "Bash(find:*)",
+      "WebFetch(domain:item.taobao.com)",
+      "Bash(curl:*)",
+      "Read(//c/Users/1/Downloads/Cuntu/2025-09-19/item.taobao.com_商品详情_1758273873150/**)",
+      "Read(//c/Users/1/Downloads/Cuntu/2025-09-09/item.taobao.com_商品详情_1757414702757/**)",
+      "Bash(sort:*)",
+      "Bash(git reset:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)",
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(npm init:*)",
+      "Bash(npm test)",
+      "Bash(tree:*)",
+      "Bash(npm run dev:*)",
+      "Bash(cat:*)",
+      "Read(//c/Users/1/Desktop/**)",
+      "Bash(npm ls:*)",
+      "Bash(pkill:*)",
+      "Bash(PORT=8088 npm run dev)",
+      "Bash(taskkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

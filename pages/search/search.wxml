@@ -1,0 +1,150 @@
+<!-- 搜索页面 -->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-header">
+    <view class="search-input-container">
+      <input class="search-input"
+             placeholder="搜索商品"
+             value="{{keyword}}"
+             bindinput="onInputChange"
+             bindconfirm="performSearch"
+             focus="true"
+             confirm-type="search" />
+      <button wx:if="{{keyword}}" class="clear-btn" bindtap="clearSearch">✕</button>
+    </view>
+    <text class="search-btn" bindtap="performSearch">搜索</text>
+  </view>
+
+  <!-- 搜索建议 -->
+  <view wx:if="{{showSuggestions && !showResults}}" class="suggestions-container">
+    <view class="suggestion-item"
+          wx:for="{{searchSuggestions}}"
+          wx:key="text"
+          bindtap="onSuggestionTap"
+          data-text="{{item.text}}">
+      <text class="suggestion-icon">{{item.icon}}</text>
+      <text class="suggestion-text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <!-- 搜索历史和热门搜索 -->
+  <view wx:if="{{!showResults && !showSuggestions}}" class="search-content">
+    <!-- 搜索历史 -->
+    <view wx:if="{{searchHistory.length > 0}}" class="history-section">
+      <view class="section-header">
+        <text class="section-title">搜索历史</text>
+        <text class="clear-all-btn" bindtap="clearHistory">清空</text>
+      </view>
+      <view class="history-list">
+        <view class="history-item"
+              wx:for="{{searchHistory}}"
+              wx:key="index"
+              bindtap="onHistoryTap"
+              data-keyword="{{item}}">
+          <text class="history-text">{{item}}</text>
+          <text class="delete-btn"
+                catchtap="deleteHistoryItem"
+                data-index="{{index}}">✕</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <text class="section-title">热门搜索</text>
+      </view>
+      <view class="hot-list">
+        <text class="hot-item"
+              wx:for="{{hotSearches}}"
+              wx:key="index"
+              bindtap="onHotSearchTap"
+              data-keyword="{{item}}">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view wx:if="{{showResults}}" class="results-container">
+    <!-- 搜索加载中 -->
+    <view wx:if="{{isSearching}}" class="loading-container">
+      <view class="loading-spinner">⏳</view>
+      <text class="loading-text">搜索中...</text>
+    </view>
+
+    <!-- 无搜索结果 -->
+    <view wx:elif="{{noResults}}" class="no-results">
+      <view class="no-results-icon">🔍</view>
+      <text class="no-results-title">未找到相关商品</text>
+      <text class="no-results-desc">换个关键词试试吧</text>
+    </view>
+
+    <!-- 搜索结果内容 -->
+    <view wx:else class="search-results">
+      <!-- 结果统计和排序 -->
+      <view class="results-header">
+        <text class="results-count">找到{{searchResults.length}}件相关商品</text>
+        <view class="sort-options">
+          <text class="sort-item {{sortType === 'default' ? 'active' : ''}}"
+                bindtap="onSortChange"
+                data-type="default">综合</text>
+          <text class="sort-item {{sortType === 'sales' ? 'active' : ''}}"
+                bindtap="onSortChange"
+                data-type="sales">销量</text>
+          <text class="sort-item {{sortType === 'price_asc' ? 'active' : ''}}"
+                bindtap="onSortChange"
+                data-type="price_asc">价格↑</text>
+          <text class="sort-item {{sortType === 'price_desc' ? 'active' : ''}}"
+                bindtap="onSortChange"
+                data-type="price_desc">价格↓</text>
+        </view>
+      </view>
+
+      <!-- 商品列表 -->
+      <view class="products-list">
+        <view class="product-item"
+              wx:for="{{searchResults}}"
+              wx:key="id"
+              bindtap="goToProductDetail"
+              data-product="{{item}}">
+          <!-- 商品图片 -->
+          <view class="product-image">
+            <image src="{{item.image}}" mode="aspectFill" class="product-img"
+                   lazy-load bindload="onImageLoad" binderror="onImageError" />
+            <view wx:if="{{item.isNew}}" class="product-badge new">新品</view>
+            <view wx:if="{{item.isHot}}" class="product-badge hot">热销</view>
+          </view>
+
+          <!-- 商品信息 -->
+          <view class="product-info">
+            <text class="product-name">{{item.name}}</text>
+            <text class="product-desc">{{item.description}}</text>
+
+            <!-- 标签 -->
+            <view wx:if="{{item.tags && item.tags.length > 0}}" class="product-tags">
+              <text class="tag" wx:for="{{item.tags}}" wx:key="index" wx:for-item="tag">{{tag}}</text>
+            </view>
+
+            <!-- 价格和销量 -->
+            <view class="product-bottom">
+              <view class="price-section">
+                <text class="member-price">¥{{item.memberPrice}}</text>
+                <text class="original-price">¥{{item.price}}</text>
+                <text class="member-tag">会员价</text>
+              </view>
+              <text class="sales-count">已售{{item.sales || 0}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view wx:if="{{loading}}" class="load-more loading">
+        <text>加载中...</text>
+      </view>
+      <view wx:elif="{{!hasMore && searchResults.length > 0}}" class="load-more finished">
+        <text>没有更多商品了</text>
+      </view>
+    </view>
+  </view>
+</view>

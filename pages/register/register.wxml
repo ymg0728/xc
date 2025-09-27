@@ -1,0 +1,121 @@
+<!-- 注册页面 -->
+<view class="container">
+  <view class="register-header">
+    <view class="logo">📱</view>
+    <view class="title">欢迎注册</view>
+    <view class="subtitle">开启您的会员之旅</view>
+  </view>
+
+  <form bindsubmit="onRegister" class="register-form">
+    <!-- 手机号输入 -->
+    <view class="form-group">
+      <view class="form-label">手机号</view>
+      <input
+        type="number"
+        placeholder="请输入手机号"
+        maxlength="11"
+        name="phone"
+        value="{{formData.phone}}"
+        bindinput="onInputChange"
+        data-field="phone"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 验证码输入 -->
+    <view class="form-group">
+      <view class="form-label">验证码</view>
+      <view class="verification-row">
+        <input
+          type="number"
+          placeholder="请输入验证码"
+          maxlength="6"
+          name="code"
+          value="{{formData.code}}"
+          bindinput="onInputChange"
+          data-field="code"
+          class="form-input verification-input"
+        />
+        <button
+          class="get-code-btn {{codeButtonDisabled ? 'disabled' : ''}}"
+          bindtap="getVerificationCode"
+          disabled="{{codeButtonDisabled}}"
+        >
+          {{codeButtonText}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 昵称输入 -->
+    <view class="form-group">
+      <view class="form-label">昵称</view>
+      <input
+        type="text"
+        placeholder="请输入昵称"
+        maxlength="20"
+        name="nickname"
+        value="{{formData.nickname}}"
+        bindinput="onInputChange"
+        data-field="nickname"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 邀请码输入（可选） -->
+    <view class="form-group">
+      <view class="form-label">邀请码（可选）</view>
+      <input
+        type="text"
+        placeholder="请输入邀请码"
+        maxlength="10"
+        name="inviteCode"
+        value="{{formData.inviteCode}}"
+        bindinput="onInputChange"
+        data-field="inviteCode"
+        class="form-input"
+      />
+    </view>
+
+    <!-- 服务条款 -->
+    <view class="terms-row">
+      <checkbox-group bindchange="onTermsChange">
+        <label>
+          <checkbox value="agreed" checked="{{agreedToTerms}}" />
+          我已阅读并同意
+        </label>
+      </checkbox-group>
+      <text class="terms-link" bindtap="showTerms">《用户服务协议》</text>
+      <text>和</text>
+      <text class="terms-link" bindtap="showPrivacy">《隐私政策》</text>
+    </view>
+
+    <!-- 注册按钮 -->
+    <button
+      form-type="submit"
+      class="register-btn {{canRegister ? '' : 'disabled'}}"
+      disabled="{{!canRegister}}"
+    >
+      立即注册
+    </button>
+  </form>
+
+  <!-- 其他登录方式 -->
+  <view class="other-login">
+    <view class="divider">
+      <text>或</text>
+    </view>
+
+    <button
+      class="wechat-login-btn"
+      bindtap="wechatLogin"
+    >
+      <text class="wechat-icon">🔐</text>
+      微信一键登录
+    </button>
+
+    <view class="login-link">
+      <text>已有账号？</text>
+      <text class="link-text" bindtap="goToLogin">直接登录</text>
+    </view>
+  </view>
+</view>

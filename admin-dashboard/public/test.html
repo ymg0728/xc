@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .warning {
+            color: orange;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        button {
+            background: #409eff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #337ab7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 微信小程序后台管理系统测试页面</h1>
+
+        <h2>📋 系统状态检查</h2>
+        <ul>
+            <li>✅ HTML 正常加载</li>
+            <li>✅ CSS 样式正常</li>
+            <li id="js-status">⏳ JavaScript 检查中...</li>
+            <li id="vue-status">⏳ Vue 应用检查中...</li>
+        </ul>
+
+        <h2>🔗 管理功能导航</h2>
+        <div>
+            <button onclick="window.location.href='/dashboard'">📊 数据概览</button>
+            <button onclick="window.location.href='/dashboard/homepage/banners'">🖼️ 轮播图管理</button>
+            <button onclick="window.location.href='/dashboard/products/list'">🛍️ 商品列表</button>
+            <button onclick="window.location.href='/dashboard/orders'">📦 订单管理</button>
+            <button onclick="window.location.href='/dashboard/users'">👥 用户管理</button>
+        </div>
+
+        <h2>⚙️ 技术信息</h2>
+        <p><strong>服务器地址:</strong> http://localhost:8085</p>
+        <p><strong>页面加载时间:</strong> <span id="load-time"></span></p>
+        <p><strong>用户代理:</strong> <span id="user-agent"></span></p>
+
+        <h2>🐛 如果后台页面显示空白</h2>
+        <ol>
+            <li>检查浏览器控制台是否有JavaScript错误</li>
+            <li>确认网络连接正常</li>
+            <li>尝试刷新页面或清除浏览器缓存</li>
+            <li>检查Vue应用是否正确加载</li>
+        </ol>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 4px;">
+            <h3>📞 技术支持</h3>
+            <p>如果页面仍然显示空白，请联系技术支持并提供：</p>
+            <ul>
+                <li>浏览器类型和版本</li>
+                <li>控制台错误信息</li>
+                <li>网络请求状态</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript 功能测试
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新JS状态
+            document.getElementById('js-status').innerHTML = '✅ JavaScript 正常运行';
+            document.getElementById('js-status').className = 'success';
+
+            // 显示加载时间
+            document.getElementById('load-time').textContent = new Date().toLocaleString();
+
+            // 显示用户代理
+            document.getElementById('user-agent').textContent = navigator.userAgent;
+
+            // 检查Vue应用
+            setTimeout(function() {
+                var vueApp = document.querySelector('#app');
+                if (vueApp && vueApp.innerHTML.trim() !== '') {
+                    document.getElementById('vue-status').innerHTML = '✅ Vue 应用正常加载';
+                    document.getElementById('vue-status').className = 'success';
+                } else {
+                    document.getElementById('vue-status').innerHTML = '❌ Vue 应用未正确加载';
+                    document.getElementById('vue-status').className = 'error';
+                }
+            }, 2000);
+
+            console.log('🔧 测试页面加载完成');
+        });
+    </script>
+</body>
+</html>

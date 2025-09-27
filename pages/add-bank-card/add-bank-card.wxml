@@ -1,0 +1,63 @@
+<!-- 添加银行卡页面 -->
+<view class="container">
+  <view class="form-section">
+    <view class="section-title">银行卡信息</view>
+
+    <view class="form-item">
+      <view class="item-label">持卡人姓名</view>
+      <input class="item-input"
+             placeholder="请输入持卡人姓名"
+             value="{{formData.cardholderName}}"
+             bindinput="onInputChange"
+             data-field="cardholderName" />
+    </view>
+
+    <view class="form-item">
+      <view class="item-label">银行卡号</view>
+      <input class="item-input"
+             placeholder="请输入银行卡号"
+             value="{{formData.cardNumber}}"
+             bindinput="onInputChange"
+             data-field="cardNumber"
+             type="number" />
+    </view>
+
+    <view class="form-item">
+      <view class="item-label">开户银行</view>
+      <picker bindchange="onBankChange"
+              value="{{bankIndex}}"
+              range="{{bankList}}"
+              range-key="name">
+        <view class="picker-input">
+          {{selectedBank.name || '请选择开户银行'}}
+          <text class="arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <view class="item-label">手机号</view>
+      <input class="item-input"
+             placeholder="预留手机号"
+             value="{{formData.phoneNumber}}"
+             bindinput="onInputChange"
+             data-field="phoneNumber"
+             type="number" />
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <button class="submit-btn" bindtap="onSubmit" disabled="{{!canSubmit}}">
+      {{mode === 'add' ? '添加银行卡' : '保存修改'}}
+    </button>
+  </view>
+
+  <view class="notice-section">
+    <view class="notice-title">📋 安全提示</view>
+    <view class="notice-content">
+      <text>• 请确保银行卡信息准确无误</text>
+      <text>• 仅支持本人名下银行卡绑定</text>
+      <text>• 银行卡信息将加密保存</text>
+    </view>
+  </view>
+</view>

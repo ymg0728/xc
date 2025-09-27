@@ -1,0 +1,533 @@
+/* 提现页面样式 */
+.container {
+  background: #f5f7fa;
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* 页面头部 */
+.header {
+  background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+  padding: 40rpx 30rpx 60rpx;
+  color: white;
+  text-align: center;
+}
+
+.header-title {
+  font-size: 44rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 可提现余额卡片 */
+.balance-card {
+  background: white;
+  margin: 20rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.balance-info {
+  flex: 1;
+}
+
+.balance-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.balance-amount {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.balance-symbol {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #FF6B35;
+  margin-right: 8rpx;
+}
+
+.balance-value {
+  font-size: 56rpx;
+  font-weight: bold;
+  color: #FF6B35;
+  line-height: 1;
+}
+
+.balance-tips {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.balance-icon {
+  font-size: 64rpx;
+  opacity: 0.8;
+}
+
+/* 提现金额输入 */
+.amount-section {
+  background: white;
+  margin: 20rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 24rpx;
+}
+
+.amount-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  margin-bottom: 20rpx;
+  transition: all 0.3s ease;
+}
+
+.amount-input-wrapper:focus-within {
+  border-color: #FF6B35;
+  background: #fff5f0;
+}
+
+.input-symbol {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #FF6B35;
+  margin-right: 8rpx;
+}
+
+.amount-input {
+  flex: 1;
+  padding: 24rpx 0;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+/* 快捷金额 */
+.quick-amounts {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+  flex-wrap: wrap;
+}
+
+.quick-amount-btn {
+  padding: 12rpx 20rpx;
+  background: #f8f9fa;
+  border: 1rpx solid #e9ecef;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: #666;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.quick-amount-btn:active {
+  transform: scale(0.95);
+  background: #FF6B35;
+  color: white;
+}
+
+.quick-amount-btn.all {
+  background: #fff5f0;
+  color: #FF6B35;
+  border-color: #FF6B35;
+}
+
+.amount-tips {
+  display: flex;
+  justify-content: center;
+}
+
+.tip-text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 银行卡选择 */
+.bank-card-section {
+  background: white;
+  margin: 20rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.bank-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.bank-card-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 20rpx;
+  background: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 12rpx;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.bank-card-item.selected {
+  background: #fff5f0;
+  border-color: #FF6B35;
+}
+
+.bank-card-item:active {
+  transform: scale(0.98);
+}
+
+.card-info {
+  flex: 1;
+}
+
+.card-bank {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.card-number {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 4rpx;
+}
+
+.card-type {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.card-select {
+  margin-left: 20rpx;
+}
+
+.select-icon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  transition: all 0.3s ease;
+  color: #ccc;
+}
+
+.select-icon.active {
+  color: #FF6B35;
+}
+
+/* 无银行卡提示 */
+.no-card-tip {
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+.tip-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.6;
+}
+
+.no-card-tip .tip-text {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+}
+
+.tip-action {
+  display: inline-block;
+  padding: 12rpx 24rpx;
+  background: #FF6B35;
+  color: white;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  cursor: pointer;
+}
+
+.tip-action:active {
+  transform: scale(0.95);
+}
+
+/* 提现费用说明 */
+.fee-section {
+  background: white;
+  margin: 20rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.fee-details {
+  background: #f8f9fa;
+  padding: 24rpx;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.fee-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.fee-item:last-child {
+  border-bottom: none;
+}
+
+.fee-item.total {
+  border-top: 1rpx solid #e9ecef;
+  padding-top: 16rpx;
+  margin-top: 8rpx;
+}
+
+.fee-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.fee-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.fee-value.amount {
+  color: #FF6B35;
+  font-weight: bold;
+  font-size: 32rpx;
+}
+
+.fee-tips {
+  display: flex;
+  justify-content: center;
+}
+
+.fee-tips .tip-text {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 提现按钮 */
+.withdraw-action {
+  padding: 0 20rpx 40rpx;
+}
+
+.withdraw-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #FF6B35, #F7931E);
+  color: white;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 8rpx 24rpx rgba(255, 107, 53, 0.3);
+  transition: all 0.3s ease;
+}
+
+.withdraw-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(255, 107, 53, 0.3);
+}
+
+.withdraw-btn.disabled {
+  background: #cccccc;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 提现说明 */
+.withdraw-notes {
+  background: white;
+  margin: 20rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.notes-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.notes-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.note-item {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 确认弹窗 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  width: 90%;
+  max-width: 600rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: modalShow 0.3s ease-out;
+}
+
+@keyframes modalShow {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #666;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-close:active {
+  background: #e0e0e0;
+  transform: scale(0.95);
+}
+
+.modal-body {
+  padding: 30rpx;
+}
+
+.confirm-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f8f8f8;
+}
+
+.confirm-item:last-child {
+  border-bottom: none;
+}
+
+.confirm-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.confirm-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.confirm-value.amount {
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.modal-btn:active {
+  transform: scale(0.95);
+}
+
+.modal-btn.secondary {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.modal-btn.primary {
+  background: linear-gradient(135deg, #FF6B35, #F7931E);
+  color: white;
+}
+
+/* 响应式适配 */
+@media (max-width: 400px) {
+  .quick-amounts {
+    justify-content: center;
+  }
+}

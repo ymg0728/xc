@@ -1,0 +1,140 @@
+<!-- 充值页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-title">账户充值</view>
+    <view class="header-subtitle">选择充值金额，安全快速到账</view>
+  </view>
+
+  <!-- 当前余额 -->
+  <view class="balance-card">
+    <view class="balance-info">
+      <view class="balance-label">当前余额</view>
+      <view class="balance-amount">
+        <text class="balance-symbol">¥</text>
+        <text class="balance-value">{{balanceInfo.amount}}</text>
+      </view>
+    </view>
+    <view class="balance-icon">💰</view>
+  </view>
+
+  <!-- 快捷金额选择 -->
+  <view class="amount-section">
+    <view class="section-title">选择充值金额</view>
+    <view class="amount-grid">
+      <view wx:for="{{quickAmounts}}" wx:key="index"
+            class="amount-item {{selectedAmount === item ? 'selected' : ''}}"
+            bindtap="onAmountSelect" data-amount="{{item}}">
+        <text class="amount-text">¥{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义金额 -->
+  <view class="custom-amount-section">
+    <view class="section-title">自定义金额</view>
+    <view class="custom-input-wrapper">
+      <text class="input-symbol">¥</text>
+      <input class="custom-input"
+             type="digit"
+             placeholder="请输入充值金额"
+             value="{{customAmount}}"
+             bindinput="onCustomAmountInput"
+             bindblur="onCustomAmountBlur" />
+    </view>
+    <view class="amount-tips">
+      <text class="tip-text">单次充值范围：¥10 - ¥50,000</text>
+    </view>
+  </view>
+
+  <!-- 支付方式选择 -->
+  <view class="payment-section">
+    <view class="section-title">选择支付方式</view>
+    <view class="payment-methods">
+      <view wx:for="{{paymentMethods}}" wx:key="id"
+            class="payment-item {{selectedPayment === item.id ? 'selected' : ''}}"
+            bindtap="onPaymentSelect" data-payment="{{item.id}}">
+        <view class="payment-info">
+          <view class="payment-icon">{{item.icon}}</view>
+          <view class="payment-details">
+            <view class="payment-name">{{item.name}}</view>
+            <view class="payment-desc">{{item.description}}</view>
+          </view>
+        </view>
+        <view class="payment-select">
+          <view class="select-icon {{selectedPayment === item.id ? 'active' : ''}}">
+            {{selectedPayment === item.id ? '●' : '○'}}
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 优惠活动 -->
+  <view class="promotion-section" wx:if="{{promotions.length > 0}}">
+    <view class="section-title">充值优惠</view>
+    <view class="promotion-list">
+      <view wx:for="{{promotions}}" wx:key="id" class="promotion-item">
+        <view class="promotion-icon">🎁</view>
+        <view class="promotion-content">
+          <view class="promotion-title">{{item.title}}</view>
+          <view class="promotion-desc">{{item.description}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 充值按钮 -->
+  <view class="recharge-action">
+    <button class="recharge-btn {{!canRecharge ? 'disabled' : ''}}"
+            bindtap="onRecharge"
+            disabled="{{!canRecharge}}">
+      确认充值 ¥{{finalAmount}}
+    </button>
+  </view>
+
+  <!-- 充值说明 -->
+  <view class="recharge-notes">
+    <view class="notes-title">充值说明</view>
+    <view class="notes-content">
+      <view class="note-item">• 充值金额实时到账，请确认支付信息</view>
+      <view class="note-item">• 充值过程中请勿关闭页面或退出应用</view>
+      <view class="note-item">• 如有疑问请联系客服：400-123-4567</view>
+      <view class="note-item">• 充值记录可在余额明细中查看</view>
+    </view>
+  </view>
+</view>
+
+<!-- 充值确认弹窗 -->
+<view class="modal-overlay" wx:if="{{showConfirmModal}}" bindtap="onCloseConfirmModal">
+  <view class="modal-content" catchtap="onModalContentTap">
+    <view class="modal-header">
+      <view class="modal-title">确认充值</view>
+      <view class="modal-close" bindtap="onCloseConfirmModal">✕</view>
+    </view>
+
+    <view class="modal-body">
+      <view class="confirm-item">
+        <text class="confirm-label">充值金额</text>
+        <text class="confirm-value amount">¥{{finalAmount}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">支付方式</text>
+        <text class="confirm-value">{{selectedPaymentInfo.name}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">到账金额</text>
+        <text class="confirm-value amount">¥{{finalAmount}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">手续费</text>
+        <text class="confirm-value">免费</text>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn secondary" bindtap="onCloseConfirmModal">取消</button>
+      <button class="modal-btn primary" bindtap="onConfirmRecharge">确认支付</button>
+    </view>
+  </view>
+</view>

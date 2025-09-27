@@ -1,0 +1,156 @@
+<!-- 提现页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-title">账户提现</view>
+    <view class="header-subtitle">安全提现到银行卡，实时到账</view>
+  </view>
+
+  <!-- 可提现余额 -->
+  <view class="balance-card">
+    <view class="balance-info">
+      <view class="balance-label">可提现余额</view>
+      <view class="balance-amount">
+        <text class="balance-symbol">¥</text>
+        <text class="balance-value">{{balanceInfo.amount}}</text>
+      </view>
+      <view class="balance-tips">冻结金额：¥{{balanceInfo.frozenAmount}}</view>
+    </view>
+    <view class="balance-icon">💳</view>
+  </view>
+
+  <!-- 提现金额输入 -->
+  <view class="amount-section">
+    <view class="section-title">提现金额</view>
+    <view class="amount-input-wrapper">
+      <text class="input-symbol">¥</text>
+      <input class="amount-input"
+             type="digit"
+             placeholder="请输入提现金额"
+             value="{{withdrawAmount}}"
+             bindinput="onAmountInput"
+             bindblur="onAmountBlur" />
+    </view>
+
+    <!-- 快捷金额 -->
+    <view class="quick-amounts">
+      <view wx:for="{{quickAmounts}}" wx:key="index"
+            class="quick-amount-btn"
+            bindtap="onQuickAmountTap" data-amount="{{item}}">
+        {{item}}
+      </view>
+      <view class="quick-amount-btn all"
+            bindtap="onAllAmountTap">
+        全部
+      </view>
+    </view>
+
+    <view class="amount-tips">
+      <text class="tip-text">单次提现范围：¥1 - ¥{{maxWithdrawAmount}}</text>
+    </view>
+  </view>
+
+  <!-- 收款银行卡选择 -->
+  <view class="bank-card-section">
+    <view class="section-title">选择收款银行卡</view>
+    <view class="bank-card-list">
+      <view wx:for="{{bankCards}}" wx:key="id"
+            class="bank-card-item {{selectedBankCard === item.id ? 'selected' : ''}}"
+            bindtap="onBankCardSelect" data-card="{{item}}">
+        <view class="card-info">
+          <view class="card-bank">{{item.bankName}}</view>
+          <view class="card-number">{{item.cardNumber}}</view>
+          <view class="card-type">{{item.cardType}}</view>
+        </view>
+        <view class="card-select">
+          <view class="select-icon {{selectedBankCard === item.id ? 'active' : ''}}">
+            {{selectedBankCard === item.id ? '●' : '○'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 无银行卡提示 -->
+      <view class="no-card-tip" wx:if="{{bankCards.length === 0}}">
+        <view class="tip-icon">🏦</view>
+        <view class="tip-text">暂无银行卡</view>
+        <view class="tip-action" bindtap="onAddBankCard">立即添加</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提现费用说明 -->
+  <view class="fee-section">
+    <view class="section-title">提现费用</view>
+    <view class="fee-details">
+      <view class="fee-item">
+        <text class="fee-label">提现金额</text>
+        <text class="fee-value">¥{{withdrawAmount || '0.00'}}</text>
+      </view>
+      <view class="fee-item">
+        <text class="fee-label">手续费</text>
+        <text class="fee-value">{{feeAmount > 0 ? '¥' + feeAmount : '免费'}}</text>
+      </view>
+      <view class="fee-item total">
+        <text class="fee-label">实际到账</text>
+        <text class="fee-value amount">¥{{actualAmount}}</text>
+      </view>
+    </view>
+    <view class="fee-tips">
+      <text class="tip-text">每日前3次提现免手续费，之后每笔收取2元</text>
+    </view>
+  </view>
+
+  <!-- 提现按钮 -->
+  <view class="withdraw-action">
+    <button class="withdraw-btn {{!canWithdraw ? 'disabled' : ''}}"
+            bindtap="onWithdraw"
+            disabled="{{!canWithdraw}}">
+      确认提现 ¥{{actualAmount}}
+    </button>
+  </view>
+
+  <!-- 提现说明 -->
+  <view class="withdraw-notes">
+    <view class="notes-title">提现说明</view>
+    <view class="notes-content">
+      <view class="note-item">• 工作日提现一般2小时内到账</view>
+      <view class="note-item">• 节假日提现可能延迟到下个工作日</view>
+      <view class="note-item">• 提现失败金额将原路退回账户</view>
+      <view class="note-item">• 如有疑问请联系客服：400-123-4567</view>
+    </view>
+  </view>
+</view>
+
+<!-- 提现确认弹窗 -->
+<view class="modal-overlay" wx:if="{{showConfirmModal}}" bindtap="onCloseConfirmModal">
+  <view class="modal-content" catchtap="onModalContentTap">
+    <view class="modal-header">
+      <view class="modal-title">确认提现</view>
+      <view class="modal-close" bindtap="onCloseConfirmModal">✕</view>
+    </view>
+
+    <view class="modal-body">
+      <view class="confirm-item">
+        <text class="confirm-label">提现金额</text>
+        <text class="confirm-value">¥{{withdrawAmount}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">手续费</text>
+        <text class="confirm-value">{{feeAmount > 0 ? '¥' + feeAmount : '免费'}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">实际到账</text>
+        <text class="confirm-value amount">¥{{actualAmount}}</text>
+      </view>
+      <view class="confirm-item">
+        <text class="confirm-label">收款银行卡</text>
+        <text class="confirm-value">{{selectedBankCardInfo.bankName}} {{selectedBankCardInfo.cardNumber}}</text>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn secondary" bindtap="onCloseConfirmModal">取消</button>
+      <button class="modal-btn primary" bindtap="onConfirmWithdraw">确认提现</button>
+    </view>
+  </view>
+</view>

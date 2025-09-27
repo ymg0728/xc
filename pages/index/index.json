@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "modern-login": "/components/modern-login/modern-login"
+  },
+  "navigationBarTitleText": "首页"
+}

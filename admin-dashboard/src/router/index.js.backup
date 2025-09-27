@@ -1,0 +1,349 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  {
+    path: '/',
+    redirect: '/dashboard'
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue'),
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/MainLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('@/views/Dashboard.vue'),
+        meta: { title: '仪表板', icon: '📊' }
+      },
+      // 首页管理
+      {
+        path: 'homepage',
+        name: 'HomepageManagement',
+        meta: { title: '首页管理', icon: '🏠' },
+        children: [
+          {
+            path: 'banners',
+            name: 'BannerManagement',
+            component: () => import('@/views/homepage/BannerManagement.vue'),
+            meta: { title: '轮播图管理' }
+          },
+          {
+            path: 'categories',
+            name: 'CategoryManagement',
+            component: () => import('@/views/homepage/CategoryManagement.vue'),
+            meta: { title: '分类管理' }
+          },
+          {
+            path: 'recommendations',
+            name: 'RecommendationManagement',
+            component: () => import('@/views/homepage/RecommendationManagement.vue'),
+            meta: { title: '推荐商品管理' }
+          }
+        ]
+      },
+      // 商品管理
+      {
+        path: 'products',
+        name: 'ProductManagement',
+        meta: { title: '商品管理', icon: '🛍️' },
+        children: [
+          {
+            path: 'list',
+            name: 'ProductList',
+            component: () => import('@/views/products/ProductList.vue'),
+            meta: { title: '商品列表' }
+          },
+          {
+            path: 'add',
+            name: 'ProductAdd',
+            component: () => import('@/views/products/ProductEdit.vue'),
+            meta: { title: '添加商品' }
+          },
+          {
+            path: 'edit/:id',
+            name: 'ProductEdit',
+            component: () => import('@/views/products/ProductEdit.vue'),
+            meta: { title: '编辑商品' }
+          },
+          {
+            path: 'inventory',
+            name: 'InventoryManagement',
+            component: () => import('@/views/products/InventoryManagement.vue'),
+            meta: { title: '库存管理' }
+          },
+          {
+            path: 'variants',
+            name: 'VariantManagement',
+            component: () => import('@/views/products/VariantManagement.vue'),
+            meta: { title: '规格管理' }
+          }
+        ]
+      },
+      // 订单管理
+      {
+        path: 'orders',
+        name: 'OrderManagement',
+        meta: { title: '订单管理', icon: '📦' },
+        children: [
+          {
+            path: 'list',
+            name: 'OrderList',
+            component: () => import('@/views/orders/OrderList.vue'),
+            meta: { title: '订单列表' }
+          },
+          {
+            path: 'detail/:id',
+            name: 'OrderDetail',
+            component: () => import('@/views/orders/OrderDetail.vue'),
+            meta: { title: '订单详情' }
+          },
+          {
+            path: 'logistics',
+            name: 'LogisticsManagement',
+            component: () => import('@/views/orders/LogisticsManagement.vue'),
+            meta: { title: '物流管理' }
+          },
+          {
+            path: 'refunds',
+            name: 'RefundManagement',
+            component: () => import('@/views/orders/RefundManagement.vue'),
+            meta: { title: '退款管理' }
+          }
+        ]
+      },
+      // 用户管理
+      {
+        path: 'users',
+        name: 'UserManagement',
+        meta: { title: '用户管理', icon: '👥' },
+        children: [
+          {
+            path: 'list',
+            name: 'UserList',
+            component: () => import('@/views/users/UserList.vue'),
+            meta: { title: '用户列表' }
+          },
+          {
+            path: 'detail/:id',
+            name: 'UserDetail',
+            component: () => import('@/views/users/UserDetail.vue'),
+            meta: { title: '用户详情' }
+          },
+          {
+            path: 'member-levels',
+            name: 'MemberLevelManagement',
+            component: () => import('@/views/users/MemberLevelManagement.vue'),
+            meta: { title: '会员等级管理' }
+          }
+        ]
+      },
+      // 营销管理
+      {
+        path: 'marketing',
+        name: 'MarketingManagement',
+        meta: { title: '营销管理', icon: '🎯' },
+        children: [
+          {
+            path: 'coupons',
+            name: 'CouponManagement',
+            component: () => import('@/views/marketing/CouponManagement.vue'),
+            meta: { title: '优惠券管理' }
+          },
+          {
+            path: 'activities',
+            name: 'ActivityManagement',
+            component: () => import('@/views/marketing/ActivityManagement.vue'),
+            meta: { title: '活动管理' }
+          },
+          {
+            path: 'promotions',
+            name: 'PromotionManagement',
+            component: () => import('@/views/marketing/PromotionManagement.vue'),
+            meta: { title: '促销管理' }
+          }
+        ]
+      },
+      // 财务管理
+      {
+        path: 'finance',
+        name: 'FinanceManagement',
+        meta: { title: '财务管理', icon: '💰' },
+        children: [
+          {
+            path: 'overview',
+            name: 'FinanceOverview',
+            component: () => import('@/views/finance/FinanceOverview.vue'),
+            meta: { title: '财务概览' }
+          },
+          {
+            path: 'transactions',
+            name: 'TransactionManagement',
+            component: () => import('@/views/finance/TransactionManagement.vue'),
+            meta: { title: '交易管理' }
+          },
+          {
+            path: 'withdrawals',
+            name: 'WithdrawalManagement',
+            component: () => import('@/views/finance/WithdrawalManagement.vue'),
+            meta: { title: '提现管理' }
+          },
+          {
+            path: 'balance',
+            name: 'BalanceManagement',
+            component: () => import('@/views/finance/BalanceManagement.vue'),
+            meta: { title: '余额管理' }
+          }
+        ]
+      },
+      // 评价管理
+      {
+        path: 'reviews',
+        name: 'ReviewManagement',
+        meta: { title: '评价管理', icon: '⭐' },
+        children: [
+          {
+            path: 'list',
+            name: 'ReviewList',
+            component: () => import('@/views/reviews/ReviewList.vue'),
+            meta: { title: '评价列表' }
+          },
+          {
+            path: 'audit',
+            name: 'ReviewAudit',
+            component: () => import('@/views/reviews/ReviewAudit.vue'),
+            meta: { title: '评价审核' }
+          },
+          {
+            path: 'statistics',
+            name: 'ReviewStatistics',
+            component: () => import('@/views/reviews/ReviewStatistics.vue'),
+            meta: { title: '评价统计' }
+          }
+        ]
+      },
+      // 内容管理
+      {
+        path: 'content',
+        name: 'ContentManagement',
+        meta: { title: '内容管理', icon: '📝' },
+        children: [
+          {
+            path: 'media',
+            name: 'MediaManagement',
+            component: () => import('@/views/content/MediaManagement.vue'),
+            meta: { title: '媒体库管理' }
+          },
+          {
+            path: 'pages',
+            name: 'PageManagement',
+            component: () => import('@/views/content/PageManagement.vue'),
+            meta: { title: '页面管理' }
+          },
+          {
+            path: 'announcements',
+            name: 'AnnouncementManagement',
+            component: () => import('@/views/content/AnnouncementManagement.vue'),
+            meta: { title: '公告管理' }
+          }
+        ]
+      },
+      // 数据统计
+      {
+        path: 'analytics',
+        name: 'Analytics',
+        meta: { title: '数据统计', icon: '📈' },
+        children: [
+          {
+            path: 'sales',
+            name: 'SalesAnalytics',
+            component: () => import('@/views/analytics/SalesAnalytics.vue'),
+            meta: { title: '销售分析' }
+          },
+          {
+            path: 'users',
+            name: 'UserAnalytics',
+            component: () => import('@/views/analytics/UserAnalytics.vue'),
+            meta: { title: '用户分析' }
+          },
+          {
+            path: 'products',
+            name: 'ProductAnalytics',
+            component: () => import('@/views/analytics/ProductAnalytics.vue'),
+            meta: { title: '商品分析' }
+          },
+          {
+            path: 'behavior',
+            name: 'BehaviorAnalytics',
+            component: () => import('@/views/analytics/BehaviorAnalytics.vue'),
+            meta: { title: '行为分析' }
+          }
+        ]
+      },
+      // 系统设置
+      {
+        path: 'system',
+        name: 'SystemManagement',
+        meta: { title: '系统设置', icon: '⚙️' },
+        children: [
+          {
+            path: 'config',
+            name: 'SystemConfig',
+            component: () => import('@/views/system/SystemConfig.vue'),
+            meta: { title: '系统配置' }
+          },
+          {
+            path: 'roles',
+            name: 'RoleManagement',
+            component: () => import('@/views/system/RoleManagement.vue'),
+            meta: { title: '角色管理' }
+          },
+          {
+            path: 'logs',
+            name: 'SystemLogs',
+            component: () => import('@/views/system/SystemLogs.vue'),
+            meta: { title: '系统日志' }
+          },
+          {
+            path: 'backup',
+            name: 'DataBackup',
+            component: () => import('@/views/system/DataBackup.vue'),
+            meta: { title: '数据备份' }
+          }
+        ]
+      }
+    ]
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('admin_token')
+
+  if (to.meta.requiresAuth !== false) {
+    if (!token) {
+      next('/login')
+      return
+    }
+  }
+
+  // 设置页面标题
+  if (to.meta.title) {
+    document.title = `${to.meta.title} - 微信小程序管理后台`
+  }
+
+  next()
+})
+
+export default router

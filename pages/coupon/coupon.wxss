@@ -1,0 +1,559 @@
+/* 优惠券页面样式 */
+.container {
+  background: #f5f7fa;
+  min-height: 100vh;
+  padding-bottom: 160rpx; /* 增加安全距离 */
+}
+
+/* 页面头部 */
+.header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40rpx 30rpx 60rpx;
+  color: white;
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.header-title {
+  font-size: 44rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+.header-subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 统计信息 */
+.coupon-stats {
+  display: flex;
+  justify-content: center;
+  gap: 60rpx;
+  margin-top: 30rpx;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #FFE082;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+}
+
+.stat-label {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+/* 优惠券分类标签 */
+.coupon-tabs {
+  display: flex;
+  background: white;
+  margin: 20rpx;
+  border-radius: 50rpx;
+  padding: 8rpx;
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.15);
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 16rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.tab-item.active {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.4);
+}
+
+.tab-text {
+  margin-right: 8rpx;
+}
+
+.tab-badge {
+  background: #ff4757;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 10rpx;
+  min-width: 32rpx;
+  text-align: center;
+  line-height: 1;
+}
+
+.tab-item.active .tab-badge {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 优惠券列表 */
+.coupon-list {
+  padding: 0 20rpx;
+  height: calc(100vh - 320rpx); /* 修正高度计算 */
+  margin-bottom: 20rpx; /* 增加底部间距 */
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.6;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: white;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 40rpx;
+}
+
+.get-coupons-btn {
+  width: 240rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #FFE082, #FFB74D);
+  color: #333;
+  border: none;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  box-shadow: 0 6rpx 20rpx rgba(255, 224, 130, 0.4);
+}
+
+.get-coupons-btn:active {
+  transform: translateY(2rpx);
+}
+
+/* 优惠券卡片 */
+.coupon-card {
+  position: relative;
+  margin-bottom: 24rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 25rpx rgba(0, 0, 0, 0.15);
+  background: white;
+}
+
+/* 优惠券左侧金额区 */
+.coupon-left {
+  position: relative;
+  background: linear-gradient(135deg, #FF6B35, #F7931E);
+  color: white;
+  padding: 40rpx 30rpx;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 200rpx;
+}
+
+.coupon-left.used {
+  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+}
+
+.coupon-left.expired {
+  background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+}
+
+.coupon-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 12rpx;
+}
+
+.amount-symbol {
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+.amount-value {
+  font-size: 64rpx;
+  font-weight: bold;
+  line-height: 1;
+  margin-left: 4rpx;
+}
+
+.coupon-condition {
+  font-size: 20rpx;
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+  display: inline-block;
+}
+
+/* 优惠券右侧信息区 */
+.coupon-right {
+  padding: 40rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 200rpx;
+  position: relative;
+}
+
+.coupon-info {
+  flex: 1;
+}
+
+.coupon-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+  line-height: 1.3;
+}
+
+.coupon-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 20rpx;
+}
+
+.coupon-validity {
+  margin-bottom: 24rpx;
+}
+
+.validity-text {
+  font-size: 20rpx;
+  color: #999;
+  background: #f8f9fa;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  display: inline-block;
+}
+
+/* 优惠券操作区 */
+.coupon-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  padding: 16rpx 32rpx;
+  border-radius: 25rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  border: none;
+  transition: all 0.3s ease;
+  min-width: 120rpx;
+}
+
+.action-btn.use {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.action-btn.use:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.3);
+}
+
+.status-badge {
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.status-badge.used {
+  background: #f8f9fa;
+  color: #95a5a6;
+}
+
+.status-badge.expired {
+  background: #f8f9fa;
+  color: #bdc3c7;
+}
+
+/* 优惠券装饰 */
+.coupon-decoration {
+  position: absolute;
+  left: 200rpx;
+  top: 0;
+  bottom: 0;
+  width: 2rpx;
+}
+
+.decoration-dot {
+  position: absolute;
+  width: 24rpx;
+  height: 24rpx;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 50%;
+  left: -12rpx;
+  box-shadow: inset 0 0 0 6rpx white;
+}
+
+.decoration-dot.top {
+  top: -12rpx;
+}
+
+.decoration-dot.bottom {
+  bottom: -12rpx;
+}
+
+/* 卡片布局 */
+.coupon-card {
+  display: flex;
+}
+
+.coupon-left {
+  flex: 0 0 200rpx;
+}
+
+.coupon-right {
+  flex: 1;
+}
+
+/* 浮动操作按钮 */
+.floating-action {
+  position: fixed;
+  right: 30rpx;
+  bottom: 40rpx;
+  z-index: 999;
+}
+
+.floating-btn {
+  width: 120rpx;
+  height: 120rpx;
+  background: linear-gradient(135deg, #FFE082, #FFB74D);
+  color: #333;
+  border: none;
+  border-radius: 60rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  font-weight: 500;
+  box-shadow: 0 8rpx 25rpx rgba(255, 224, 130, 0.6);
+  transition: all 0.3s ease;
+}
+
+.floating-btn:active {
+  transform: scale(0.95);
+}
+
+.floating-icon {
+  font-size: 32rpx;
+  margin-bottom: 4rpx;
+}
+
+.floating-text {
+  font-size: 20rpx;
+}
+
+/* 领券中心弹窗 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 750rpx;
+  background: white;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 40rpx 30rpx;
+  animation: slideUp 0.4s ease-out;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #f8f9fa;
+  color: #666;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.modal-close:active {
+  background: #e9ecef;
+  transform: scale(0.95);
+}
+
+.available-coupons {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+
+/* 可领取优惠券项 */
+.receive-coupon-item {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.receive-coupon-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #FF6B35, #F7931E);
+}
+
+.receive-coupon-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 30rpx;
+  min-width: 120rpx;
+}
+
+.receive-amount {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.receive-symbol {
+  font-size: 20rpx;
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.receive-value {
+  font-size: 48rpx;
+  color: #FF6B35;
+  font-weight: bold;
+  line-height: 1;
+  margin-left: 2rpx;
+}
+
+.receive-condition {
+  font-size: 18rpx;
+  color: #666;
+  background: white;
+  padding: 4rpx 8rpx;
+  border-radius: 8rpx;
+}
+
+.receive-coupon-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.receive-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.receive-desc {
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.3;
+}
+
+.receive-validity {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.receive-btn {
+  padding: 16rpx 24rpx;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+  border: none;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  min-width: 80rpx;
+  transition: all 0.3s ease;
+}
+
+.receive-btn:active {
+  transform: scale(0.95);
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 60rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 28rpx;
+}

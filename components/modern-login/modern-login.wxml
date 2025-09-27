@@ -1,0 +1,107 @@
+<!--components/modern-login/modern-login.wxml-->
+<view class="login-overlay" wx:if="{{showLogin}}">
+  <view class="login-container">
+
+    <!-- 背景装饰 -->
+    <view class="bg-decoration">
+      <view class="circle circle-1"></view>
+      <view class="circle circle-2"></view>
+    </view>
+
+    <!-- 欢迎区域 -->
+    <view class="welcome-section">
+      <view class="welcome-text">Hi~</view>
+      <view class="app-name">欢迎来到易悦农购物小程序</view>
+      <view class="app-subtitle">防护用品 · 直达你家门口</view>
+
+      <!-- 可爱图标装饰 -->
+      <view class="mascot-icons">
+        <view class="mascot mascot-1">
+          <view class="mascot-eyes">
+            <view class="eye"></view>
+            <view class="eye"></view>
+          </view>
+          <view class="mascot-mouth"></view>
+          <view class="mascot-body">📱</view>
+        </view>
+        <view class="mascot mascot-2">
+          <view class="mascot-eyes">
+            <view class="eye"></view>
+            <view class="eye"></view>
+          </view>
+          <view class="mascot-mouth"></view>
+          <view class="mascot-body">🛒</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 登录区域 -->
+    <view class="login-section">
+
+      <!-- 登录提示区域 -->
+      <view class="login-tip-section">
+        <view class="login-tip">选择登录方式，开始购物之旅</view>
+      </view>
+
+      <!-- 一键登录按钮 -->
+      <button
+        class="primary-login-btn"
+        open-type="getPhoneNumber"
+        bindgetphonenumber="onGetPhoneNumber"
+        loading="{{loginLoading}}"
+        disabled="{{loginLoading}}"
+      >
+        <text wx:if="{{!loginLoading}}">📱 本机号码一键登录</text>
+        <text wx:else>正在登录...</text>
+      </button>
+
+      <!-- 其他登录方式 -->
+      <view class="other-login">
+        <text class="other-text" bindtap="showOtherOptions">其他号码登录</text>
+      </view>
+
+      <!-- 微信登录 -->
+      <view class="wechat-login-section">
+        <view class="divider-line">
+          <text class="divider-text">或</text>
+        </view>
+        <button class="wechat-login-btn" bindtap="wechatLogin">
+          <image src="/images/wechat-icon.svg" class="wechat-icon" mode="aspectFit"></image>
+          <text class="wechat-text">微信快速登录</text>
+        </button>
+      </view>
+
+      <!-- 隐私协议 -->
+      <view class="privacy-section">
+        <checkbox-group bindchange="onPrivacyChange">
+          <checkbox value="agree" checked="{{agreedPrivacy}}" class="privacy-checkbox"/>
+        </checkbox-group>
+        <text class="privacy-text">
+          我已阅读并同意
+          <text class="privacy-link" bindtap="showPrivacyPolicy">《隐私政策》</text>
+          及
+          <text class="privacy-link" bindtap="showUserAgreement">《用户协议》</text>
+          <text class="privacy-link" bindtap="showServiceTerms">《服务条款》</text>
+        </text>
+      </view>
+    </view>
+
+  </view>
+</view>
+
+<!-- 其他登录选项弹窗 -->
+<view class="other-options-modal" wx:if="{{showOtherOptions}}">
+  <view class="modal-overlay" bindtap="hideOtherOptions"></view>
+  <view class="modal-content">
+    <view class="modal-title">选择登录方式</view>
+    <view class="other-methods">
+      <button class="other-method" bindtap="manualPhoneLogin">
+        📱 手机号验证码登录
+      </button>
+      <button class="other-method" bindtap="wechatLogin">
+        💬 微信快速登录
+      </button>
+    </view>
+    <view class="modal-close" bindtap="hideOtherOptions">取消</view>
+  </view>
+</view>

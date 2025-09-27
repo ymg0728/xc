@@ -1,0 +1,258 @@
+<!-- 投诉建议页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-content">
+      <view class="title">💬 投诉建议</view>
+      <view class="subtitle">您的每一个建议都是我们前进的动力</view>
+    </view>
+  </view>
+
+  <!-- 反馈类型选择 -->
+  <view class="feedback-type card">
+    <view class="section-title">反馈类型</view>
+    <view class="type-options">
+      <view wx:for="{{feedbackTypes}}" wx:key="type"
+            class="type-option {{selectedType === item.type ? 'active' : ''}}"
+            bindtap="onTypeSelect"
+            data-type="{{item.type}}">
+        <view class="option-icon">{{item.icon}}</view>
+        <view class="option-content">
+          <view class="option-title">{{item.title}}</view>
+          <view class="option-desc">{{item.description}}</view>
+        </view>
+        <view class="option-check">{{selectedType === item.type ? '✓' : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 反馈内容 -->
+  <view wx:if="{{selectedType}}" class="feedback-content card">
+    <view class="section-title">详细描述</view>
+    <view class="content-form">
+      <!-- 主题输入 -->
+      <view class="form-group">
+        <view class="form-label">主题 *</view>
+        <input class="form-input"
+               placeholder="请简要描述您要反馈的问题或建议"
+               value="{{feedbackData.subject}}"
+               bindinput="onSubjectInput"
+               maxlength="50" />
+        <view class="input-counter">{{feedbackData.subject.length}}/50</view>
+      </view>
+
+      <!-- 详细内容 -->
+      <view class="form-group">
+        <view class="form-label">详细内容 *</view>
+        <textarea class="form-textarea"
+                  placeholder="请详细描述您遇到的问题、建议或意见，我们会认真对待每一条反馈..."
+                  value="{{feedbackData.content}}"
+                  bindinput="onContentInput"
+                  maxlength="500"
+                  show-confirm-bar="false" />
+        <view class="input-counter">{{feedbackData.content.length}}/500</view>
+      </view>
+
+      <!-- 优先级选择 -->
+      <view class="form-group">
+        <view class="form-label">重要程度</view>
+        <view class="priority-options">
+          <view wx:for="{{priorityLevels}}" wx:key="level"
+                class="priority-option {{selectedPriority === item.level ? 'active' : ''}}"
+                bindtap="onPrioritySelect"
+                data-level="{{item.level}}">
+            <view class="priority-icon" style="color: {{item.color}};">{{item.icon}}</view>
+            <view class="priority-text">{{item.text}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 相关订单 -->
+      <view wx:if="{{selectedType === 'complaint'}}" class="form-group">
+        <view class="form-label">相关订单（选填）</view>
+        <view class="order-selector">
+          <input class="form-input"
+                 placeholder="请输入相关订单号"
+                 value="{{feedbackData.orderNumber}}"
+                 bindinput="onOrderNumberInput" />
+          <button class="order-search-btn" bindtap="searchOrder">查找</button>
+        </view>
+        <view wx:if="{{relatedOrder}}" class="related-order">
+          <view class="order-info">
+            <view class="order-detail">
+              <text class="order-number">{{relatedOrder.orderNumber}}</text>
+              <text class="order-date">{{relatedOrder.date}}</text>
+            </view>
+            <view class="order-amount">¥{{relatedOrder.amount}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图片上传 -->
+  <view wx:if="{{selectedType}}" class="image-upload card">
+    <view class="section-title">
+      <text>上传图片</text>
+      <text class="upload-tip">（选填，有助于问题定位）</text>
+    </view>
+    <view class="upload-content">
+      <view class="upload-grid">
+        <view wx:for="{{uploadedImages}}" wx:key="index" class="upload-item">
+          <image class="uploaded-image" src="{{item}}" mode="aspectFill" />
+          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</view>
+        </view>
+        <view wx:if="{{uploadedImages.length < 5}}" class="upload-btn" bindtap="uploadImage">
+          <view class="upload-icon">📷</view>
+          <view class="upload-text">添加图片</view>
+        </view>
+      </view>
+      <view class="upload-notes">
+        <view class="note-item">• 最多上传5张图片</view>
+        <view class="note-item">• 支持JPG、PNG格式，每张不超过5MB</view>
+        <view class="note-item">• 建议上传清晰的问题截图或相关证据</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系方式 -->
+  <view wx:if="{{selectedType}}" class="contact-info card">
+    <view class="section-title">联系方式</view>
+    <view class="contact-form">
+      <view class="form-group">
+        <view class="form-label">姓名 *</view>
+        <input class="form-input"
+               placeholder="请输入您的姓名"
+               value="{{contactInfo.name}}"
+               bindinput="onNameInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">联系电话 *</view>
+        <input class="form-input"
+               placeholder="请输入您的联系电话"
+               value="{{contactInfo.phone}}"
+               bindinput="onPhoneInput"
+               type="number" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">邮箱（选填）</view>
+        <input class="form-input"
+               placeholder="请输入您的邮箱地址"
+               value="{{contactInfo.email}}"
+               bindinput="onEmailInput"
+               type="email" />
+      </view>
+      <view class="contact-preference">
+        <view class="preference-title">首选联系方式</view>
+        <view class="preference-options">
+          <view wx:for="{{contactMethods}}" wx:key="method"
+                class="preference-option {{selectedContactMethod === item.method ? 'active' : ''}}"
+                bindtap="onContactMethodSelect"
+                data-method="{{item.method}}">
+            <view class="method-icon">{{item.icon}}</view>
+            <text class="method-text">{{item.text}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 处理流程说明 -->
+  <view wx:if="{{selectedType}}" class="process-info card">
+    <view class="section-title">📋 处理流程</view>
+    <view class="process-steps">
+      <view wx:for="{{processSteps}}" wx:key="step" class="process-step">
+        <view class="step-number">{{item.step}}</view>
+        <view class="step-content">
+          <view class="step-title">{{item.title}}</view>
+          <view class="step-desc">{{item.description}}</view>
+          <view class="step-time">{{item.timeframe}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常见问题快速入口 -->
+  <view wx:if="{{selectedType === 'complaint'}}" class="quick-help card">
+    <view class="section-title">🔥 常见问题</view>
+    <view class="quick-questions">
+      <view wx:for="{{commonQuestions}}" wx:key="id"
+            class="question-item"
+            bindtap="goToFAQ"
+            data-question="{{item}}">
+        <view class="question-icon">{{item.icon}}</view>
+        <view class="question-text">{{item.question}}</view>
+        <view class="question-arrow">→</view>
+      </view>
+    </view>
+    <view class="more-help" bindtap="goToFAQPage">
+      <text>查看更多常见问题</text>
+    </view>
+  </view>
+
+  <!-- 历史反馈 -->
+  <view wx:if="{{historyFeedbacks.length > 0}}" class="history-feedback card">
+    <view class="section-title">📈 我的反馈历史</view>
+    <view class="feedback-list">
+      <view wx:for="{{historyFeedbacks}}" wx:key="id"
+            class="feedback-item"
+            bindtap="viewFeedbackDetail"
+            data-feedback="{{item}}">
+        <view class="feedback-header">
+          <view class="feedback-subject">{{item.subject}}</view>
+          <view class="feedback-status status-{{item.status}}">{{item.statusText}}</view>
+        </view>
+        <view class="feedback-content">{{item.content}}</view>
+        <view class="feedback-footer">
+          <text class="feedback-date">{{item.submitDate}}</text>
+          <text class="feedback-type">{{item.typeText}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="view-all" bindtap="viewAllHistory">
+      <text>查看全部历史记录</text>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <button class="submit-btn {{canSubmit ? 'enabled' : 'disabled'}}"
+            bindtap="submitFeedback"
+            disabled="{{!canSubmit || submitting}}">
+      {{submitting ? '提交中...' : '提交反馈'}}
+    </button>
+    <view class="submit-tips">
+      <view class="tip-item">• 我们承诺24小时内响应您的反馈</view>
+      <view class="tip-item">• 重要问题会优先处理</view>
+      <view class="tip-item">• 您可以随时查看处理进度</view>
+    </view>
+  </view>
+
+  <!-- 其他帮助 -->
+  <view class="other-help card">
+    <view class="help-title">其他帮助方式</view>
+    <view class="help-options">
+      <button class="help-btn online" bindtap="contactOnlineService">
+        <view class="btn-icon">💬</view>
+        <view class="btn-content">
+          <view class="btn-title">在线客服</view>
+          <view class="btn-desc">实时在线，即时响应</view>
+        </view>
+      </button>
+      <button class="help-btn phone" bindtap="contactPhoneService">
+        <view class="btn-icon">📞</view>
+        <view class="btn-content">
+          <view class="btn-title">电话客服</view>
+          <view class="btn-desc">400-123-4567</view>
+        </view>
+      </button>
+      <button class="help-btn faq" bindtap="goToFAQPage">
+        <view class="btn-icon">❓</view>
+        <view class="btn-content">
+          <view class="btn-title">常见问题</view>
+          <view class="btn-desc">快速找到解决方案</view>
+        </view>
+      </button>
+    </view>
+  </view>
+</view>

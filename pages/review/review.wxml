@@ -1,0 +1,197 @@
+<!-- 商品评价页面 -->
+<view class="container">
+  <!-- 商品信息 -->
+  <view wx:for="{{reviewProducts}}" wx:key="productId" class="product-card">
+    <view class="product-header">
+      <view class="product-image">
+        <image
+          src="{{item.image}}"
+          mode="aspectFill"
+          class="product-img"
+          lazy-load="true"
+        />
+      </view>
+      <view class="product-info">
+        <view class="product-name">{{item.name}}</view>
+        <view class="product-spec">{{item.spec}}</view>
+        <view class="product-price">¥{{item.price}}</view>
+      </view>
+    </view>
+
+    <!-- 评分区域 -->
+    <view class="rating-section">
+      <view class="rating-row">
+        <text class="rating-label">商品质量</text>
+        <view class="stars-container">
+          <view
+            wx:for="{{5}}"
+            wx:key="*this"
+            class="star {{index < item.qualityRating ? 'filled' : ''}}"
+            bindtap="setRating"
+            data-product-id="{{item.productId}}"
+            data-type="quality"
+            data-rating="{{index + 1}}"
+          >
+            ⭐
+          </view>
+        </view>
+        <text class="rating-text">{{ratingTexts[item.qualityRating - 1] || '请评分'}}</text>
+      </view>
+
+      <view class="rating-row">
+        <text class="rating-label">物流服务</text>
+        <view class="stars-container">
+          <view
+            wx:for="{{5}}"
+            wx:key="*this"
+            class="star {{index < item.logisticsRating ? 'filled' : ''}}"
+            bindtap="setRating"
+            data-product-id="{{item.productId}}"
+            data-type="logistics"
+            data-rating="{{index + 1}}"
+          >
+            ⭐
+          </view>
+        </view>
+        <text class="rating-text">{{ratingTexts[item.logisticsRating - 1] || '请评分'}}</text>
+      </view>
+
+      <view class="rating-row">
+        <text class="rating-label">服务态度</text>
+        <view class="stars-container">
+          <view
+            wx:for="{{5}}"
+            wx:key="*this"
+            class="star {{index < item.serviceRating ? 'filled' : ''}}"
+            bindtap="setRating"
+            data-product-id="{{item.productId}}"
+            data-type="service"
+            data-rating="{{index + 1}}"
+          >
+            ⭐
+          </view>
+        </view>
+        <text class="rating-text">{{ratingTexts[item.serviceRating - 1] || '请评分'}}</text>
+      </view>
+    </view>
+
+    <!-- 评价标签 -->
+    <view class="tags-section">
+      <view class="section-title">选择标签 (可选)</view>
+      <view class="tags-list">
+        <view
+          wx:for="{{reviewTags}}"
+          wx:key="*this"
+          class="tag-item {{item.selectedTags && item.selectedTags.includes(item) ? 'selected' : ''}}"
+          bindtap="toggleTag"
+          data-product-id="{{item.productId}}"
+          data-tag="{{item}}"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 文字评价 -->
+    <view class="comment-section">
+      <view class="section-title">
+        详细评价 ({{item.comment ? item.comment.length : 0}}/500)
+        <text class="optional">选填</text>
+      </view>
+      <textarea
+        class="comment-textarea"
+        placeholder="分享使用感受，帮助更多人了解商品..."
+        value="{{item.comment}}"
+        maxlength="500"
+        bindinput="onCommentInput"
+        data-product-id="{{item.productId}}"
+      />
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="photos-section">
+      <view class="section-title">
+        上传图片 ({{item.photos ? item.photos.length : 0}}/9)
+        <text class="optional">选填</text>
+      </view>
+      <view class="photos-container">
+        <view
+          wx:for="{{item.photos}}"
+          wx:key="*this"
+          class="photo-item"
+        >
+          <image src="{{item}}" mode="aspectFill" class="photo" />
+          <view
+            class="photo-delete"
+            bindtap="deletePhoto"
+            data-product-id="{{item.productId}}"
+            data-index="{{index}}"
+          >
+            ✕
+          </view>
+        </view>
+        <view
+          wx:if="{{!item.photos || item.photos.length < 9}}"
+          class="photo-add"
+          bindtap="addPhoto"
+          data-product-id="{{item.productId}}"
+        >
+          <text class="add-icon">📷</text>
+          <text class="add-text">添加图片</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 匿名评价选项 -->
+    <view class="anonymous-section">
+      <label class="anonymous-checkbox">
+        <checkbox
+          checked="{{item.isAnonymous}}"
+          bindchange="toggleAnonymous"
+          data-product-id="{{item.productId}}"
+        />
+        匿名评价
+      </label>
+    </view>
+  </view>
+
+  <!-- 快速评价模板 -->
+  <view class="quick-templates">
+    <view class="section-title">快速评价模板</view>
+    <view class="templates-list">
+      <view
+        wx:for="{{quickTemplates}}"
+        wx:key="*this"
+        class="template-item"
+        bindtap="applyTemplate"
+        data-template="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <button
+      class="submit-btn {{canSubmit ? 'enabled' : 'disabled'}}"
+      bindtap="submitReview"
+      disabled="{{!canSubmit}}"
+    >
+      提交评价
+    </button>
+    <view wx:if="{{!canSubmit}}" class="submit-tip">
+      请至少对商品质量进行评分
+    </view>
+  </view>
+</view>
+
+<!-- 加载弹窗 -->
+<view wx:if="{{uploading}}" class="upload-modal">
+  <view class="upload-content">
+    <view class="upload-progress">
+      <view class="progress-circle">{{uploadProgress}}%</view>
+    </view>
+    <view class="upload-text">正在上传图片...</view>
+  </view>
+</view>

@@ -1,0 +1,78 @@
+<!-- 余额明细页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-title">余额明细</view>
+    <view class="header-subtitle">查看您的收支记录</view>
+  </view>
+
+  <!-- 余额概览 -->
+  <view class="balance-summary">
+    <view class="balance-card">
+      <view class="balance-info">
+        <view class="balance-label">当前余额</view>
+        <view class="balance-amount">
+          <text class="balance-symbol">¥</text>
+          <text class="balance-value">{{balanceInfo.amount}}</text>
+        </view>
+      </view>
+      <view class="balance-stats">
+        <view class="stat-item">
+          <view class="stat-value">¥{{balanceInfo.totalIncome}}</view>
+          <view class="stat-label">总收入</view>
+        </view>
+        <view class="stat-item">
+          <view class="stat-value">¥{{balanceInfo.totalExpense}}</view>
+          <view class="stat-label">总支出</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 筛选器 -->
+  <view class="filter-section">
+    <view class="filter-tabs">
+      <view wx:for="{{filterTabs}}" wx:key="type"
+            class="filter-tab {{activeFilter === item.type ? 'active' : ''}}"
+            bindtap="onFilterChange" data-type="{{item.type}}">
+        {{item.name}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 明细列表 -->
+  <view class="detail-list" wx:if="{{detailList.length > 0}}">
+    <view wx:for="{{detailList}}" wx:key="id" class="detail-item">
+      <view class="item-left">
+        <view class="item-icon {{item.type}}">{{item.icon}}</view>
+        <view class="item-info">
+          <view class="item-title">{{item.title}}</view>
+          <view class="item-desc">{{item.description}}</view>
+          <view class="item-time">{{item.timeText}}</view>
+        </view>
+      </view>
+      <view class="item-right">
+        <view class="item-amount {{item.type}}">
+          <text wx:if="{{item.type === 'income'}}">+</text>
+          <text wx:else>-</text>
+          ¥{{item.amount}}
+        </view>
+        <view class="item-status {{item.status}}">{{item.statusText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{detailList.length === 0}}">
+    <view class="empty-icon">📋</view>
+    <view class="empty-text">暂无{{currentFilterName}}记录</view>
+    <view class="empty-desc">您的交易记录将显示在这里</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && detailList.length > 0}}">
+    <button class="load-more-btn" bindtap="loadMore" disabled="{{loading}}">
+      {{loading ? '加载中...' : '加载更多'}}
+    </button>
+  </view>
+</view>

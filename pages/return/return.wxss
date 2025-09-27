@@ -1,0 +1,667 @@
+/* 退换货页面样式 */
+
+.container {
+  padding: 0;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 页面标题 */
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 60rpx 40rpx 40rpx;
+  text-align: center;
+}
+
+.header-content .title {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.header-content .subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 通用卡片样式 */
+.card {
+  background: white;
+  margin: 20rpx 40rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+/* 选择器标题 */
+.selector-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  padding: 40rpx 40rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.refresh-btn {
+  position: absolute;
+  right: 40rpx;
+  top: 40rpx;
+  font-size: 26rpx;
+  color: #667eea;
+  font-weight: normal;
+}
+
+/* 申请类型选择 */
+.type-options {
+  padding: 0 40rpx 40rpx;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.type-option.active {
+  background: #e8f2ff;
+  border-color: #667eea;
+}
+
+.type-option .option-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.option-content {
+  flex: 1;
+}
+
+.option-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8rpx;
+}
+
+.option-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* 订单选择 */
+.no-orders {
+  text-align: center;
+  padding: 80rpx 40rpx;
+}
+
+.no-orders-icon {
+  font-size: 80rpx;
+  margin-bottom: 30rpx;
+}
+
+.no-orders-text {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+}
+
+.view-orders-btn {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 20rpx 40rpx;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+}
+
+.orders-list {
+  padding: 0 40rpx 40rpx;
+}
+
+.order-item {
+  border: 2rpx solid #f0f0f0;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 30rpx;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.order-item.selected {
+  border-color: #667eea;
+  background: #f8fbff;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.order-number {
+  font-size: 26rpx;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.order-status {
+  font-size: 24rpx;
+  color: #28a745;
+  background: #e8f5e8;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.order-products {
+  margin-bottom: 20rpx;
+}
+
+.product-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.product-image {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 8rpx;
+  margin-right: 20rpx;
+}
+
+.product-info {
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.product-name {
+  font-size: 26rpx;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.product-spec {
+  font-size: 22rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.product-price {
+  font-size: 24rpx;
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+.product-checkbox {
+  transform: scale(1.2);
+}
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #e9ecef;
+  font-size: 24rpx;
+}
+
+.order-date {
+  color: #666;
+}
+
+/* 原因选择 */
+.reason-options {
+  padding: 0 40rpx;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.reason-option {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.reason-option.active {
+  background: #e8f2ff;
+  border-color: #667eea;
+}
+
+.reason-option .option-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+}
+
+.option-text {
+  font-size: 24rpx;
+  color: #2c3e50;
+  flex: 1;
+}
+
+.option-check {
+  font-size: 20rpx;
+  color: #667eea;
+  font-weight: bold;
+}
+
+/* 自定义原因 */
+.custom-reason {
+  padding: 30rpx 40rpx 40rpx;
+}
+
+.custom-reason-title {
+  font-size: 26rpx;
+  color: #2c3e50;
+  margin-bottom: 20rpx;
+}
+
+.custom-reason-input {
+  width: 100%;
+  min-height: 120rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border: 1rpx solid #e9ecef;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.input-counter {
+  text-align: right;
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+/* 凭证上传 */
+.upload-title {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 30rpx;
+}
+
+.upload-tip {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.upload-content {
+  padding: 0 40rpx 40rpx;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.upload-item {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.uploaded-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 8rpx;
+}
+
+.delete-btn {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background: #e74c3c;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  cursor: pointer;
+}
+
+.upload-btn {
+  aspect-ratio: 1;
+  background: #f8f9fa;
+  border: 2rpx dashed #ccc;
+  border-radius: 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-btn:active {
+  background: #e9ecef;
+}
+
+.upload-icon {
+  font-size: 40rpx;
+  margin-bottom: 10rpx;
+}
+
+.upload-text {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.upload-tips {
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+.tip-item {
+  margin-bottom: 8rpx;
+}
+
+/* 退换货方式 */
+.method-options {
+  padding: 0 40rpx 40rpx;
+}
+
+.method-option {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.method-option.active {
+  background: #e8f2ff;
+  border-color: #667eea;
+}
+
+.method-option .option-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.option-fee {
+  font-size: 22rpx;
+  color: #28a745;
+  margin-top: 8rpx;
+}
+
+/* 联系信息 */
+.info-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  padding: 40rpx 40rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.form-group {
+  padding: 0 40rpx;
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  color: #2c3e50;
+  margin-bottom: 15rpx;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  padding: 24rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border: 1rpx solid #e9ecef;
+  font-size: 26rpx;
+  color: #2c3e50;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 120rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border: 1rpx solid #e9ecef;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+/* 时间线 */
+.timeline-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  padding: 40rpx 40rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.timeline-content {
+  padding: 30rpx 40rpx 40rpx;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-step {
+  width: 60rpx;
+  height: 60rpx;
+  background: #667eea;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: bold;
+  margin-right: 30rpx;
+}
+
+.timeline-info {
+  flex: 1;
+}
+
+.step-title {
+  font-size: 26rpx;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.step-time {
+  font-size: 22rpx;
+  color: #666;
+}
+
+/* 政策信息 */
+.policy-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  padding: 40rpx 40rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.policy-content {
+  padding: 0 40rpx 30rpx;
+}
+
+.policy-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+}
+
+.policy-icon {
+  font-size: 28rpx;
+  margin-right: 16rpx;
+  margin-top: 4rpx;
+}
+
+.policy-text {
+  font-size: 24rpx;
+  color: #555;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.policy-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 40rpx 40rpx;
+  color: #667eea;
+  font-size: 26rpx;
+  cursor: pointer;
+}
+
+.arrow {
+  margin-left: 8rpx;
+}
+
+/* 提交区域 */
+.submit-section {
+  padding: 40rpx;
+  background: white;
+  margin-top: 40rpx;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 30rpx;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.submit-btn.enabled {
+  background: #667eea;
+  color: white;
+}
+
+.submit-btn.disabled {
+  background: #e9ecef;
+  color: #999;
+}
+
+.submit-tips {
+  text-align: center;
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 客服联系 */
+.contact-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  padding: 40rpx 40rpx 20rpx;
+  text-align: center;
+}
+
+.contact-content {
+  padding: 0 40rpx 40rpx;
+  text-align: center;
+}
+
+.contact-desc {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 30rpx;
+}
+
+.contact-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.contact-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 24rpx;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.contact-btn.online {
+  background: #667eea;
+  color: white;
+}
+
+.contact-btn.phone {
+  background: #28a745;
+  color: white;
+}
+
+.btn-icon {
+  font-size: 28rpx;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .reason-options {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .contact-buttons {
+    flex-direction: column;
+  }
+
+  .card {
+    margin: 20rpx 20rpx;
+  }
+
+  .page-header {
+    padding: 40rpx 30rpx 30rpx;
+  }
+}

@@ -1,0 +1,330 @@
+/* 收货地址页面样式 */
+.container {
+  background: #f5f7fa;
+  min-height: 100vh;
+  position: relative;
+  padding-bottom: 140rpx; /* 增加底部间距避免遮挡 */
+}
+
+.address-list {
+  height: calc(100vh - 140rpx); /* 调整高度适应底部按钮 */
+  padding: 20rpx;
+  padding-bottom: 40rpx; /* 额外的底部间距 */
+}
+
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.address-item {
+  background: white;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+
+.address-item.default {
+  border: 2rpx solid #667eea;
+}
+
+.address-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.contact-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.phone {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.default-badge {
+  background: #667eea;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.address-detail {
+  margin-bottom: 20rpx;
+}
+
+.region {
+  font-size: 26rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.detail {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.4;
+}
+
+.address-actions {
+  display: flex;
+  gap: 16rpx;
+  justify-content: flex-end;
+}
+
+.action-btn {
+  height: 60rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #e0e0e0;
+  background: white;
+  color: #666;
+}
+
+.action-btn.primary {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.add-address-btn {
+  position: fixed;
+  bottom: 40rpx;
+  left: 40rpx;
+  right: 40rpx;
+  height: 88rpx;
+  background: #667eea;
+  color: white;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.3);
+}
+
+.add-icon {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.add-text {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999; /* 提高z-index确保弹窗在最上层 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx; /* 添加内边距防止弹窗贴边 */
+}
+
+.modal-content {
+  background: white;
+  border-radius: 20rpx;
+  width: 100%;
+  max-width: 600rpx; /* 限制最大宽度 */
+  max-height: 85vh; /* 调整最大高度 */
+  overflow-y: auto;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3); /* 增加阴影效果 */
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 32rpx 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 32rpx;
+  color: #999;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.address-form {
+  padding: 32rpx;
+}
+
+.form-group {
+  margin-bottom: 32rpx;
+}
+
+.label {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.input, .textarea {
+  width: 100%;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #333;
+  background: #f8f9fa;
+}
+
+.textarea {
+  min-height: 120rpx;
+  resize: none;
+}
+
+.picker-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.arrow {
+  color: #999;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.save-btn {
+  width: 100%;
+  height: 88rpx;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-top: 20rpx;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .container {
+    padding-bottom: 120rpx;
+  }
+
+  .address-list {
+    height: calc(100vh - 120rpx);
+    padding: 16rpx;
+    padding-bottom: 30rpx;
+  }
+
+  .address-item {
+    padding: 20rpx;
+    margin-bottom: 16rpx;
+  }
+
+  .add-address-btn {
+    left: 30rpx;
+    right: 30rpx;
+    bottom: 30rpx;
+    height: 80rpx;
+  }
+
+  .modal-overlay {
+    padding: 20rpx;
+  }
+
+  .modal-content {
+    max-height: 90vh;
+  }
+
+  .address-form {
+    padding: 24rpx;
+  }
+
+  .form-group {
+    margin-bottom: 24rpx;
+  }
+}
+
+/* iPhone SE 等小屏幕设备 */
+@media (max-width: 320px) {
+  .address-list {
+    height: calc(100vh - 100rpx);
+    padding: 12rpx;
+  }
+
+  .add-address-btn {
+    height: 72rpx;
+    left: 20rpx;
+    right: 20rpx;
+    bottom: 20rpx;
+  }
+
+  .add-text {
+    font-size: 24rpx;
+  }
+
+  .add-icon {
+    font-size: 28rpx;
+  }
+}

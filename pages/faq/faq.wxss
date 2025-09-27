@@ -1,0 +1,506 @@
+/* FAQ常见问题页面样式 */
+
+.container {
+  padding: 0;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 页面标题 */
+.page-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 60rpx 40rpx 40rpx;
+  text-align: center;
+}
+
+.header-content .title {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.header-content .subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 搜索区域 */
+.search-section {
+  background: white;
+  padding: 30rpx 40rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.search-input-container {
+  position: relative;
+  background: #f8f9fa;
+  border-radius: 50rpx;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.search-input {
+  flex: 1;
+  padding: 24rpx 30rpx;
+  font-size: 28rpx;
+  border: none;
+  background: transparent;
+}
+
+.search-icon {
+  padding: 24rpx 30rpx;
+  color: #667eea;
+  font-size: 32rpx;
+  cursor: pointer;
+}
+
+/* 分类标签 */
+.category-tabs {
+  background: white;
+  padding: 30rpx 40rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.category-tab {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  background: #f8f9fa;
+  border-radius: 40rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.category-tab.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.tab-icon {
+  font-size: 28rpx;
+}
+
+.tab-text {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* FAQ列表 */
+.faq-list {
+  padding: 0 40rpx 40rpx;
+}
+
+.faq-item {
+  background: white;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+/* 问题部分 */
+.faq-question {
+  padding: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  background: white;
+  transition: background 0.3s ease;
+}
+
+.faq-question:active {
+  background: #f8f9fa;
+}
+
+.question-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 20rpx;
+}
+
+.question-icon {
+  font-size: 32rpx;
+  color: #667eea;
+}
+
+.question-text {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #2c3e50;
+  line-height: 1.5;
+}
+
+.toggle-icon {
+  color: #667eea;
+  font-size: 24rpx;
+  transition: transform 0.3s ease;
+  min-width: 40rpx;
+  text-align: center;
+}
+
+.toggle-icon.expanded {
+  transform: rotate(180deg);
+}
+
+/* 答案部分 */
+.faq-answer {
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.faq-answer.collapsed {
+  max-height: 0;
+}
+
+.faq-answer.expanded {
+  max-height: 2000rpx;
+}
+
+.answer-content {
+  padding: 0 30rpx 30rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.answer-text {
+  font-size: 28rpx;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 30rpx;
+}
+
+/* 步骤列表 */
+.answer-steps {
+  margin-bottom: 30rpx;
+}
+
+.steps-title {
+  font-size: 26rpx;
+  color: #667eea;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.step-number {
+  background: #667eea;
+  color: white;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.step-text {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* 相关链接 */
+.related-links {
+  margin-bottom: 30rpx;
+}
+
+.links-title {
+  font-size: 26rpx;
+  color: #667eea;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  margin-bottom: 12rpx;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.link-item:active {
+  background: #e9ecef;
+}
+
+.link-text {
+  font-size: 26rpx;
+  color: #667eea;
+}
+
+.link-arrow {
+  font-size: 24rpx;
+  color: #667eea;
+}
+
+/* 答案操作 */
+.answer-actions {
+  border-top: 1rpx solid #f0f0f0;
+  padding-top: 20rpx;
+}
+
+.helpful-section {
+  text-align: center;
+}
+
+.helpful-text {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.helpful-buttons {
+  display: flex;
+  gap: 20rpx;
+  justify-content: center;
+}
+
+.helpful-btn {
+  padding: 16rpx 32rpx;
+  border-radius: 40rpx;
+  font-size: 24rpx;
+  border: 2rpx solid #e9ecef;
+  background: white;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.helpful-btn.yes.active {
+  background: #28a745;
+  color: white;
+  border-color: #28a745;
+}
+
+.helpful-btn.no.active {
+  background: #dc3545;
+  color: white;
+  border-color: #dc3545;
+}
+
+/* 无结果状态 */
+.no-results {
+  text-align: center;
+  padding: 80rpx 40rpx;
+  background: white;
+  border-radius: 16rpx;
+  margin: 0 40rpx;
+}
+
+.no-results-icon {
+  font-size: 80rpx;
+  margin-bottom: 30rpx;
+}
+
+.no-results-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 20rpx;
+}
+
+.no-results-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 40rpx;
+}
+
+.contact-service-btn {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 24rpx 48rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+}
+
+/* 联系客服区域 */
+.contact-section {
+  margin: 40rpx;
+  padding: 40rpx;
+  text-align: center;
+}
+
+.contact-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.contact-icon {
+  font-size: 40rpx;
+}
+
+.contact-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.contact-desc {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+  line-height: 1.5;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 20rpx;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+
+.contact-btn {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 24rpx 40rpx;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.contact-btn.online {
+  background: #667eea;
+  color: white;
+}
+
+.contact-btn.phone {
+  background: #28a745;
+  color: white;
+}
+
+.btn-icon {
+  font-size: 28rpx;
+}
+
+.service-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 热门问题 */
+.hot-questions {
+  margin: 40rpx;
+  background: white;
+  border-radius: 16rpx;
+  padding: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.hot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.hot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.hot-item:active {
+  background: #e9ecef;
+}
+
+.hot-question {
+  font-size: 26rpx;
+  color: #2c3e50;
+  flex: 1;
+  line-height: 1.5;
+}
+
+.hot-views {
+  font-size: 22rpx;
+  color: #999;
+  white-space: nowrap;
+  margin-left: 20rpx;
+}
+
+/* 通用卡片样式 */
+.card {
+  background: white;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .page-header {
+    padding: 40rpx 30rpx 30rpx;
+  }
+
+  .header-content .title {
+    font-size: 42rpx;
+  }
+
+  .search-section,
+  .category-tabs,
+  .faq-list,
+  .contact-section,
+  .hot-questions {
+    margin: 20rpx;
+    padding: 30rpx;
+  }
+
+  .category-tabs {
+    gap: 16rpx;
+  }
+
+  .category-tab {
+    padding: 12rpx 20rpx;
+  }
+
+  .contact-actions {
+    flex-direction: column;
+    gap: 16rpx;
+  }
+
+  .contact-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

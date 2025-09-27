@@ -1,0 +1,153 @@
+<!-- 登录页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="logo">
+      <image src="/images/logo.png" class="logo-image" mode="aspectFit" />
+    </view>
+    <view class="header-title">欢迎回来</view>
+    <view class="header-subtitle">登录您的会员账户</view>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="login-form">
+    <!-- 登录方式切换 -->
+    <view class="login-tabs">
+      <view class="login-tab {{loginType === 'phone' ? 'active' : ''}}"
+            bindtap="switchLoginType" data-type="phone">
+        手机登录
+      </view>
+      <view class="login-tab {{loginType === 'wechat' ? 'active' : ''}}"
+            bindtap="switchLoginType" data-type="wechat">
+        微信登录
+      </view>
+    </view>
+
+    <!-- 手机号登录 -->
+    <view class="phone-login" wx:if="{{loginType === 'phone'}}">
+      <view class="form-group">
+        <view class="input-wrapper">
+          <view class="input-icon">📱</view>
+          <input class="form-input"
+                 type="number"
+                 placeholder="请输入手机号"
+                 value="{{formData.phone}}"
+                 bindinput="onInputChange"
+                 data-field="phone"
+                 maxlength="11" />
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="input-wrapper">
+          <view class="input-icon">🔐</view>
+          <input class="form-input"
+                 type="password"
+                 placeholder="请输入密码"
+                 value="{{formData.password}}"
+                 bindinput="onInputChange"
+                 data-field="password" />
+        </view>
+      </view>
+
+      <!-- 验证码登录选项 -->
+      <view class="code-login-option" wx:if="{{!usePassword}}">
+        <view class="form-group">
+          <view class="input-wrapper code-input">
+            <view class="input-icon">✅</view>
+            <input class="form-input"
+                   type="number"
+                   placeholder="请输入验证码"
+                   value="{{formData.code}}"
+                   bindinput="onInputChange"
+                   data-field="code"
+                   maxlength="6" />
+            <button class="code-btn {{codeButtonDisabled ? 'disabled' : ''}}"
+                    bindtap="getVerificationCode"
+                    disabled="{{codeButtonDisabled}}">
+              {{codeButtonText}}
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 登录方式切换 -->
+      <view class="login-method-switch">
+        <text class="switch-text" bindtap="toggleLoginMethod">
+          {{usePassword ? '使用验证码登录' : '使用密码登录'}}
+        </text>
+      </view>
+
+      <!-- 登录按钮 -->
+      <button class="login-btn {{canLogin ? '' : 'disabled'}}"
+              bindtap="onPhoneLogin"
+              disabled="{{!canLogin}}">
+        登录
+      </button>
+
+      <!-- 忘记密码和注册 -->
+      <view class="login-links">
+        <text class="link-text" bindtap="goToResetPassword">忘记密码？</text>
+        <text class="link-text" bindtap="goToRegister">注册新账户</text>
+      </view>
+    </view>
+
+    <!-- 微信登录 -->
+    <view class="wechat-login" wx:if="{{loginType === 'wechat'}}">
+      <view class="wechat-login-content">
+        <view class="wechat-icon">
+          <image src="/images/wechat-logo.png" class="wechat-logo" mode="aspectFit" />
+        </view>
+        <view class="wechat-title">微信快速登录</view>
+        <view class="wechat-desc">使用微信账号快速登录，安全便捷</view>
+
+        <button class="wechat-login-btn" bindtap="wechatLogin">
+          <view class="wechat-btn-content">
+            <text class="wechat-btn-icon">🔗</text>
+            <text class="wechat-btn-text">微信授权登录</text>
+          </view>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 服务协议 -->
+  <view class="terms-section">
+    <view class="terms-checkbox">
+      <checkbox-group bindchange="onTermsChange">
+        <label class="checkbox-label">
+          <checkbox value="agreed" checked="{{agreedToTerms}}" color="#667eea" />
+          <text class="checkbox-text">我已阅读并同意</text>
+        </label>
+      </checkbox-group>
+    </view>
+    <view class="terms-links">
+      <text class="terms-link" bindtap="showTerms">《用户服务协议》</text>
+      <text class="terms-separator">和</text>
+      <text class="terms-link" bindtap="showPrivacy">《隐私政策》</text>
+    </view>
+  </view>
+
+  <!-- 快速入口 -->
+  <view class="quick-actions">
+    <view class="quick-action-title">或者</view>
+    <view class="quick-action-list">
+      <view class="quick-action-item" bindtap="guestLogin">
+        <view class="action-icon">👤</view>
+        <text class="action-text">游客体验</text>
+      </view>
+      <view class="quick-action-item" bindtap="goToRegister">
+        <view class="action-icon">✨</view>
+        <text class="action-text">立即注册</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 加载遮罩 -->
+<view class="loading-overlay" wx:if="{{showLoading}}">
+  <view class="loading-content">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">{{loadingText}}</text>
+  </view>
+</view>

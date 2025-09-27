@@ -1,0 +1,137 @@
+<!-- FAQ常见问题页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-content">
+      <view class="title">💡 常见问题</view>
+      <view class="subtitle">为您解答使用过程中的常见疑问</view>
+    </view>
+  </view>
+
+  <!-- 搜索框 -->
+  <view class="search-section">
+    <view class="search-bar">
+      <view class="search-input-container">
+        <input class="search-input"
+               placeholder="搜索您遇到的问题..."
+               value="{{searchKeyword}}"
+               bindinput="onSearchInput"
+               bindconfirm="onSearchConfirm" />
+        <view class="search-icon" bindtap="onSearchConfirm">🔍</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 问题分类 -->
+  <view class="category-tabs">
+    <view wx:for="{{categories}}" wx:key="key"
+          class="category-tab {{currentCategory === item.key ? 'active' : ''}}"
+          bindtap="onCategoryChange"
+          data-category="{{item.key}}">
+      <view class="tab-icon">{{item.icon}}</view>
+      <text class="tab-text">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- FAQ列表 -->
+  <view class="faq-list">
+    <view wx:for="{{filteredFAQs}}" wx:key="id" class="faq-item card">
+      <view class="faq-question" bindtap="onToggleFAQ" data-index="{{index}}">
+        <view class="question-content">
+          <view class="question-icon">❓</view>
+          <text class="question-text">{{item.question}}</text>
+        </view>
+        <view class="toggle-icon {{item.expanded ? 'expanded' : ''}}">
+          <text>{{item.expanded ? '▲' : '▼'}}</text>
+        </view>
+      </view>
+
+      <!-- 答案内容 -->
+      <view class="faq-answer {{item.expanded ? 'expanded' : 'collapsed'}}">
+        <view class="answer-content">
+          <view class="answer-text">{{item.answer}}</view>
+
+          <!-- 详细步骤 -->
+          <view wx:if="{{item.steps && item.steps.length > 0}}" class="answer-steps">
+            <view class="steps-title">详细步骤：</view>
+            <view wx:for="{{item.steps}}" wx:key="index" wx:for-item="step" class="step-item">
+              <view class="step-number">{{index + 1}}</view>
+              <text class="step-text">{{step}}</text>
+            </view>
+          </view>
+
+          <!-- 相关链接 -->
+          <view wx:if="{{item.relatedLinks && item.relatedLinks.length > 0}}" class="related-links">
+            <view class="links-title">相关链接：</view>
+            <view wx:for="{{item.relatedLinks}}" wx:key="index" wx:for-item="link"
+                  class="link-item" bindtap="onLinkTap" data-link="{{link}}">
+              <text class="link-text">{{link.title}}</text>
+              <text class="link-arrow">→</text>
+            </view>
+          </view>
+
+          <!-- 反馈按钮 -->
+          <view class="answer-actions">
+            <view class="helpful-section">
+              <text class="helpful-text">这个回答对您有帮助吗？</text>
+              <view class="helpful-buttons">
+                <button class="helpful-btn yes {{item.userFeedback === 'yes' ? 'active' : ''}}"
+                        bindtap="onFeedback" data-index="{{index}}" data-type="yes">
+                  👍 有帮助
+                </button>
+                <button class="helpful-btn no {{item.userFeedback === 'no' ? 'active' : ''}}"
+                        bindtap="onFeedback" data-index="{{index}}" data-type="no">
+                  👎 没帮助
+                </button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 没有找到问题时的提示 -->
+  <view wx:if="{{filteredFAQs.length === 0 && searchKeyword}}" class="no-results">
+    <view class="no-results-icon">🤔</view>
+    <view class="no-results-title">没有找到相关问题</view>
+    <view class="no-results-desc">请尝试其他关键词搜索，或联系客服获得帮助</view>
+    <button class="contact-service-btn" bindtap="contactService">联系客服</button>
+  </view>
+
+  <!-- 联系客服 -->
+  <view class="contact-section card">
+    <view class="contact-header">
+      <view class="contact-icon">💬</view>
+      <view class="contact-title">没有找到您需要的答案？</view>
+    </view>
+    <view class="contact-desc">我们的客服团队随时为您提供专业帮助</view>
+    <view class="contact-actions">
+      <button class="contact-btn online" bindtap="onlineService">
+        <view class="btn-icon">💻</view>
+        <text>在线客服</text>
+      </button>
+      <button class="contact-btn phone" bindtap="phoneService">
+        <view class="btn-icon">📞</view>
+        <text>电话客服</text>
+      </button>
+    </view>
+    <view class="service-time">
+      <text class="time-text">服务时间：周一至周日 9:00-22:00</text>
+    </view>
+  </view>
+
+  <!-- 热门问题推荐 -->
+  <view class="hot-questions">
+    <view class="section-title">🔥 热门问题</view>
+    <view class="hot-list">
+      <view wx:for="{{hotQuestions}}" wx:key="id"
+            class="hot-item"
+            bindtap="onHotQuestionTap"
+            data-question="{{item}}">
+        <view class="hot-question">{{item.question}}</view>
+        <view class="hot-views">{{item.views}} 次查看</view>
+      </view>
+    </view>
+  </view>
+</view>

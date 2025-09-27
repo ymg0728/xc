@@ -1,0 +1,448 @@
+<!-- 商品详情页 -->
+<view class="container">
+  <!-- 商品图片视频轮播 -->
+  <view class="product-images">
+    <swiper class="image-swiper"
+            indicator-dots="{{productMedia.length > 1}}"
+            indicator-color="rgba(255,255,255,0.4)"
+            indicator-active-color="#fff"
+            autoplay="false"
+            interval="60000"
+            duration="300"
+            bindchange="onMediaChange">
+      <swiper-item wx:for="{{productMedia}}" wx:key="index">
+        <!-- 视频展示 -->
+        <view wx:if="{{item.type === 'video'}}" class="media-container video-container">
+          <video id="product-video-{{index}}"
+                 src="{{item.url}}"
+                 class="product-video"
+                 poster="{{item.poster}}"
+                 controls="{{true}}"
+                 autoplay="{{false}}"
+                 loop="{{false}}"
+                 muted="{{false}}"
+                 direction="{{0}}"
+                 show-center-play-btn="{{true}}"
+                 show-play-btn="{{true}}"
+                 show-fullscreen-btn="{{true}}"
+                 show-progress="{{true}}"
+                 show-mute-btn="{{true}}"
+                 enable-progress-gesture="{{true}}"
+                 object-fit="contain"
+                 bindplay="onVideoPlay"
+                 bindpause="onVideoPause"
+                 bindended="onVideoEnded"
+                 binderror="onVideoError"
+                 bindtimeupdate="onVideoTimeUpdate"
+                 bindloadedmetadata="onVideoLoaded"
+                 data-index="{{index}}">
+          </video>
+
+          <!-- 视频信息叠加层 -->
+          <view class="video-overlay">
+            <!-- 视频标题和时长 -->
+            <view class="media-type-indicator video-indicator">
+              📹 {{item.duration || '视频'}}
+            </view>
+
+            <!-- 视频描述（仅在暂停时显示） -->
+            <view class="video-description" wx:if="{{item.description && currentMediaIndex === index && videoPaused}}">
+              <view class="video-title">{{item.title}}</view>
+              <view class="video-desc-text">{{item.description}}</view>
+            </view>
+
+            <!-- 播放次数统计（可选） -->
+            <view class="video-stats" wx:if="{{item.playCount}}">
+              👁️ {{item.playCount}} 次播放
+            </view>
+
+            <!-- 切换提示 -->
+            <view class="switch-hint" wx:if="{{currentMediaIndex === index}}">
+              ← 滑动查看更多图片 →
+            </view>
+          </view>
+        </view>
+
+        <!-- 图片展示 -->
+        <view wx:else class="media-container image-container">
+          <image src="{{item.url}}"
+                 class="product-image"
+                 mode="aspectFill"
+                 bindtap="previewImage"
+                 data-index="{{index}}"
+                 data-type="product-images"
+                 bindload="onImageLoad"
+                 binderror="onImageError" />
+          <!-- 图片标识 -->
+          <view class="media-type-indicator image-indicator">
+            🖼️ 图片
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 媒体指示器 -->
+    <view class="image-indicator" wx:if="{{productMedia.length > 1}}">
+      <text class="indicator-text">{{currentMediaIndex + 1}}/{{productMedia.length}}</text>
+      <text class="media-type-text">{{currentMediaType}}</text>
+    </view>
+
+    <!-- 商品标签 -->
+    <view class="product-badges">
+      <view class="badge hot" wx:if="{{product.isHot}}">🔥 热销</view>
+      <view class="badge new" wx:if="{{product.isNew}}">✨ 新品</view>
+      <view class="badge discount" wx:if="{{product.discount}}">💰 限时优惠</view>
+    </view>
+  </view>
+
+  <!-- 商品基本信息 -->
+  <view class="product-info card">
+    <view class="product-header">
+      <view class="product-name-section">
+        <view class="product-name">{{product.name}}</view>
+      </view>
+      <view class="action-icons">
+        <button class="icon-btn favorite-btn {{isFavorited ? 'favorited' : ''}}" bindtap="toggleFavorite">
+          {{isFavorited ? '❤️' : '🤍'}}
+        </button>
+        <button class="icon-btn share-btn" bindtap="showShareModal">
+          📤
+        </button>
+      </view>
+      <view class="product-desc">{{product.description}}</view>
+      <!-- 首次购买提示 -->
+      <view wx:if="{{isFirstTimePurchase}}" class="first-time-notice">
+        🎉 首次购买专享优惠！立减¥{{firstTimeDiscount}}
+      </view>
+    </view>
+
+    <view class="price-section">
+      <view class="current-price">¥{{currentPrice}}</view>
+      <view wx:if="{{selectedVariant && selectedVariant.originalPrice > selectedVariant.price}}" class="variant-original-price">原价 ¥{{selectedVariant.originalPrice}}</view>
+      <view wx:if="{{memberPrice < currentPrice}}" class="member-price">会员价 ¥{{memberPrice}}</view>
+      <view wx:elif="{{product.originalPrice > product.price}}" class="original-price">原价 ¥{{product.originalPrice}}</view>
+      <view wx:if="{{selectedVariant}}" class="variant-hint">当前：{{selectedVariant.name}}</view>
+    </view>
+
+    <view class="product-tags">
+      <text wx:for="{{product.tags}}" wx:key="*this" class="tag">{{item}}</text>
+    </view>
+
+    <!-- 防护服专用特性展示 -->
+    <view wx:if="{{product.name.includes('防护服') || product.name.includes('隔离衣')}}" class="protection-features">
+      <view class="features-title">🛡️ 防护特性</view>
+      <view class="features-grid">
+        <view class="feature-item">
+          <view class="feature-icon">🧪</view>
+          <view class="feature-text">医用级别</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">🔄</view>
+          <view class="feature-text">反穿式设计</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">🌿</view>
+          <view class="feature-text">SMS无纺布</view>
+        </view>
+        <view class="feature-item">
+          <view class="feature-icon">🔒</view>
+          <view class="feature-text">一次性使用</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="product-stats">
+      <text class="sales">已售 {{product.sales}}件</text>
+      <text class="stock">库存 {{totalStock}}件</text>
+    </view>
+  </view>
+
+  <!-- 规格选择 -->
+  <view class="specs-section card">
+    <!-- 颜色选择 -->
+    <view wx:if="{{product.colors && product.colors.length > 0}}" class="spec-group">
+      <view class="spec-title">颜色</view>
+      <view class="spec-options">
+        <view
+          wx:for="{{product.colors}}"
+          wx:key="name"
+          class="spec-option color-option {{selectedColor.name === item.name ? 'selected' : ''}} {{item.stock <= 0 ? 'disabled' : ''}}"
+          bindtap="selectColor"
+          data-color="{{item}}"
+        >
+          <view class="color-preview" style="background-color: {{item.code}};"></view>
+          <view class="color-name">{{item.name}}</view>
+          <view wx:if="{{item.stock <= 0}}" class="stock-empty">无货</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 尺码/规格选择 -->
+    <view wx:if="{{product.sizes && product.sizes.length > 0}}" class="spec-group">
+      <view class="spec-title">规格</view>
+      <view class="spec-options">
+        <view
+          wx:for="{{product.sizes}}"
+          wx:key="name"
+          class="spec-option size-option {{selectedSize.name === item.name ? 'selected' : ''}} {{item.stock <= 0 ? 'disabled' : ''}}"
+          bindtap="selectSize"
+          data-size="{{item}}"
+        >
+          <view class="size-name">{{item.name}}</view>
+          <view wx:if="{{item.priceAdd > 0}}" class="price-add">+¥{{item.priceAdd}}</view>
+          <view wx:if="{{item.stock <= 0}}" class="stock-empty">无货</view>
+          <view wx:else class="size-stock">{{item.stock}}件</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 产品变体选择 -->
+    <view wx:if="{{product.variants && product.variants.length > 0}}" class="spec-group">
+      <view class="spec-title">套餐规格</view>
+      <view class="variant-options">
+        <view
+          wx:for="{{product.variants}}"
+          wx:key="name"
+          class="variant-option {{selectedVariant.name === item.name ? 'selected' : ''}}"
+          bindtap="selectVariant"
+          data-variant="{{item}}"
+        >
+          <view class="variant-main">
+            <view class="variant-name">{{item.name}}</view>
+            <view class="variant-quantity">{{item.quantity}}件装</view>
+          </view>
+          <view class="variant-pricing">
+            <view class="variant-price">¥{{item.price}}</view>
+            <view wx:if="{{item.originalPrice && item.originalPrice > item.price}}" class="variant-original-price">¥{{item.originalPrice}}</view>
+          </view>
+          <view wx:if="{{item.originalPrice && item.originalPrice > item.price}}" class="variant-discount">
+            省¥{{item.originalPrice - item.price}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 数量选择 -->
+    <view class="quantity-section">
+      <view class="spec-title">数量</view>
+      <view class="quantity-controls">
+        <view class="quantity-btn {{quantity <= 1 ? 'disabled' : ''}}" bindtap="decreaseQuantity">-</view>
+        <input type="number" class="quantity-input" value="{{quantity}}" bindinput="onQuantityInput" />
+        <view class="quantity-btn {{quantity >= maxQuantity ? 'disabled' : ''}}" bindtap="increaseQuantity">+</view>
+      </view>
+      <view class="quantity-hint">最多可购买 {{maxQuantity}} 件</view>
+    </view>
+  </view>
+
+  <!-- 商品详细规格 -->
+  <view class="specifications-section card">
+    <view class="section-title">商品规格</view>
+    <view class="spec-table">
+      <view wx:for="{{specificationsList}}" wx:key="key" class="spec-row">
+        <view class="spec-key">{{item.key}}</view>
+        <view class="spec-value">{{item.value}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品图文详情 -->
+  <view class="product-details card">
+    <view class="section-title">📋 商品详情</view>
+
+    <!-- 防护服专业信息展示 -->
+    <view wx:if="{{product.name.includes('防护服') || product.name.includes('隔离衣')}}" class="professional-info">
+      <view class="info-grid">
+        <view class="info-item">
+          <view class="info-label">材质</view>
+          <view class="info-value">SMS无纺布</view>
+        </view>
+        <view class="info-item">
+          <view class="info-label">克重</view>
+          <view class="info-value">45g/m²</view>
+        </view>
+        <view class="info-item">
+          <view class="info-label">尺寸</view>
+          <view class="info-value">120*140cm</view>
+        </view>
+        <view class="info-item">
+          <view class="info-label">类型</view>
+          <view class="info-value">反穿式</view>
+        </view>
+        <view class="info-item">
+          <view class="info-label">标准</view>
+          <view class="info-value">医用级别</view>
+        </view>
+        <view class="info-item">
+          <view class="info-label">用途</view>
+          <view class="info-value">一次性使用</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 详情图片展示 -->
+    <view class="detail-images">
+      <view wx:for="{{productDetailImages}}" wx:key="index" class="detail-image-wrapper">
+        <image src="{{item.url}}"
+               class="detail-image"
+               mode="widthFix"
+               bindtap="previewDetailImage"
+               data-index="{{index}}"
+               data-type="detail-images"
+               lazy-load="true"
+               binderror="onImageError" />
+        <view class="image-description" wx:if="{{item.desc}}">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <!-- 详情文字描述 -->
+    <view class="detail-description">
+      <view class="desc-section">
+        <view class="desc-title">🌟 产品亮点</view>
+        <view class="desc-content">
+          <text>{{product.detailDescription || '这款产品采用先进工艺制造，品质卓越，性能优异。为您带来非凡的使用体验，是您的理想选择。'}}</text>
+        </view>
+      </view>
+
+      <view class="desc-section">
+        <view class="desc-title">✨ 产品特色</view>
+        <view class="feature-list">
+          <view wx:for="{{product.features || ['🏆 高品质材料，品质保证', '🔧 精工细作，匠心工艺', '💫 完美体验，超越期待', '🤝 贴心服务，全程保障']}}" wx:key="index" class="feature-item">
+            <text class="feature-icon">✓</text>
+            <text class="feature-text">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 新增：产品规格优势 -->
+      <view class="desc-section">
+        <view class="desc-title">📊 规格优势</view>
+        <view class="spec-highlights">
+          <view class="spec-highlight" wx:if="{{product.specifications.processor}}">
+            <text class="highlight-label">处理器</text>
+            <text class="highlight-value">{{product.specifications.processor}}</text>
+          </view>
+          <view class="spec-highlight" wx:if="{{product.specifications.camera}}">
+            <text class="highlight-label">摄像头</text>
+            <text class="highlight-value">{{product.specifications.camera}}</text>
+          </view>
+          <view class="spec-highlight" wx:if="{{product.specifications.screenSize}}">
+            <text class="highlight-label">屏幕</text>
+            <text class="highlight-value">{{product.specifications.screenSize}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 新增：使用场景 -->
+      <view class="desc-section">
+        <view class="desc-title">🎯 适用场景</view>
+        <view wx:if="{{product.name.includes('防护服') || product.name.includes('隔离衣')}}" class="usage-scenarios">
+          <view class="scenario-item">🏥 医院门诊科室</view>
+          <view class="scenario-item">🔬 实验室研究</view>
+          <view class="scenario-item">🦷 牙科诊所检查</view>
+          <view class="scenario-item">👨‍⚕️ 医护人员专用</view>
+          <view class="scenario-item">🧪 病理检验科</view>
+          <view class="scenario-item">🚑 急诊医疗救护</view>
+        </view>
+        <view wx:else class="usage-scenarios">
+          <view class="scenario-item">📱 日常通讯办公</view>
+          <view class="scenario-item">🎮 娱乐游戏体验</view>
+          <view class="scenario-item">📷 摄影创作记录</view>
+          <view class="scenario-item">💼 商务差旅必备</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户评价 -->
+  <view class="reviews-section card">
+    <view class="section-title">用户评价</view>
+    <view class="reviews-summary">
+      <view class="rating-overview">
+        <text class="rating-score">{{product.rating || '4.8'}}</text>
+        <view class="rating-stars">
+          <text wx:for="{{5}}" wx:key="index" class="star {{index < (product.rating || 4.8) ? 'filled' : ''}}">★</text>
+        </view>
+        <text class="rating-count">({{product.reviewCount || 156}}人评价)</text>
+      </view>
+    </view>
+
+    <!-- 评价列表 -->
+    <view class="reviews-list">
+      <view wx:for="{{mockReviews}}" wx:key="id" class="review-item">
+        <view class="review-header">
+          <image src="{{item.avatar}}" class="review-avatar" />
+          <view class="review-info">
+            <text class="review-name">{{item.username}}</text>
+            <view class="review-stars">
+              <text wx:for="{{5}}" wx:key="index" class="star {{index < item.rating ? 'filled' : ''}}">★</text>
+            </view>
+          </view>
+          <text class="review-date">{{item.date}}</text>
+        </view>
+        <view class="review-content">{{item.content}}</view>
+        <view class="review-images" wx:if="{{item.images && item.images.length > 0}}">
+          <image wx:for="{{item.images}}" wx:key="index"
+                 src="{{item}}"
+                 class="review-image"
+                 bindtap="previewReviewImage"
+                 data-images="{{item.images}}"
+                 data-index="{{index}}" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 购买操作栏 -->
+  <view class="action-bar">
+    <view class="action-left">
+      <view class="total-price">
+        <text class="price-label">小计：</text>
+        <text class="price-value">¥{{totalPrice}}</text>
+        <text wx:if="{{memberTotalPrice < totalPrice}}" class="member-total">会员价 ¥{{memberTotalPrice}}</text>
+      </view>
+    </view>
+    <view class="action-buttons">
+      <button class="cart-btn" bindtap="addToCart" disabled="{{!canAddToCart}}">
+        🛒 加入购物车
+      </button>
+      <button class="buy-btn" bindtap="buyNow" disabled="{{!canBuyNow}}">
+        立即购买
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 分享弹窗 -->
+<view wx:if="{{showShareModal}}" class="modal-overlay" bindtap="hideShareModal">
+  <view class="share-modal" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">分享商品</text>
+      <text class="modal-close" bindtap="hideShareModal">✕</text>
+    </view>
+
+    <view class="share-options">
+      <view class="share-option" bindtap="shareToFriend">
+        <view class="share-icon wechat-friend">👥</view>
+        <text class="share-text">微信好友</text>
+      </view>
+
+      <view class="share-option" bindtap="shareToMoments">
+        <view class="share-icon wechat-moments">🌐</view>
+        <text class="share-text">朋友圈</text>
+      </view>
+
+      <view class="share-option" bindtap="copyProductLink">
+        <view class="share-icon copy-link">🔗</view>
+        <text class="share-text">复制链接</text>
+      </view>
+    </view>
+
+    <view class="share-preview">
+      <image src="{{product.image}}" class="share-preview-image" mode="aspectFill" />
+      <view class="share-preview-content">
+        <text class="share-preview-title">{{product.name}}</text>
+        <text class="share-preview-price">¥{{currentPrice}}</text>
+      </view>
+    </view>
+  </view>
+</view>

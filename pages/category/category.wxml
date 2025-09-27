@@ -1,0 +1,271 @@
+<!-- 🌲 现代化分类页面 - 优化空间利用率 -->
+<view class="page-container">
+
+  <!-- 顶部搜索栏 -->
+  <view class="search-header">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜索商品..."
+        bindinput="onSearchInput"
+        value="{{searchKeyword}}"
+      />
+      <text wx:if="{{searchKeyword}}" class="clear-icon" bindtap="clearSearch">✕</text>
+    </view>
+  </view>
+
+  <!-- 面包屑导航 -->
+  <view class="breadcrumb-nav" wx:if="{{breadcrumbs.length > 1}}">
+    <view
+      wx:for="{{breadcrumbs}}"
+      wx:key="id"
+      class="breadcrumb-item {{index === breadcrumbs.length - 1 ? 'current' : ''}}"
+      bindtap="onBreadcrumbTap"
+      data-breadcrumb="{{item}}"
+      data-index="{{index}}"
+    >
+      <text class="breadcrumb-text">{{item.name}}</text>
+      <text wx:if="{{index < breadcrumbs.length - 1}}" class="breadcrumb-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 主要内容区域 -->
+  <view class="main-wrapper">
+
+    <!-- 左侧分类导航 - 精简版 -->
+    <view class="category-sidebar-compact">
+      <scroll-view class="category-nav-compact" scroll-y="true">
+        <view
+          wx:for="{{categoryTree}}"
+          wx:key="id"
+          wx:for-item="item"
+          class="compact-category-item {{currentCategory.level1 === item.id ? 'active' : ''}}"
+          bindtap="onCategoryTap"
+          data-category="{{item}}"
+          data-level="1"
+        >
+          <text class="compact-category-icon">{{item.icon}}</text>
+          <text class="compact-category-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 右侧内容区域 -->
+    <view class="content-area">
+
+      <!-- 当前分类的子分类 - 横向滚动 -->
+      <view wx:if="{{currentSubCategories.length > 0}}" class="sub-categories-section">
+        <view class="section-title">
+          <text class="title-text">{{currentCategoryName}}分类</text>
+        </view>
+        <scroll-view
+          class="sub-categories-scroll"
+          scroll-x="true"
+          show-scrollbar="false"
+        >
+          <view class="sub-categories-container">
+            <view
+              wx:for="{{currentSubCategories}}"
+              wx:key="id"
+              wx:for-item="subCategory"
+              class="sub-category-chip {{currentCategory.level2 === subCategory.id ? 'active' : ''}}"
+              bindtap="onCategoryTap"
+              data-category="{{subCategory}}"
+              data-level="2"
+            >
+              <text class="chip-icon">{{subCategory.icon}}</text>
+              <text class="chip-name">{{subCategory.name}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 三级分类标签 -->
+      <view wx:if="{{currentThirdCategories.length > 0}}" class="third-categories-section">
+        <view class="tags-container">
+          <view
+            wx:for="{{currentThirdCategories}}"
+            wx:key="id"
+            wx:for-item="thirdCategory"
+            class="category-tag {{currentCategory.level3 === thirdCategory.id ? 'active' : ''}}"
+            bindtap="onCategoryTap"
+            data-category="{{thirdCategory}}"
+            data-level="3"
+          >
+            {{thirdCategory.name}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 筛选工具栏 -->
+      <view class="filter-toolbar">
+        <scroll-view class="filter-scroll" scroll-x="true" show-scrollbar="false">
+          <view class="filter-container">
+            <view
+              wx:for="{{filterOptions}}"
+              wx:key="key"
+              class="filter-chip {{currentFilter === item.key ? 'active' : ''}}"
+              bindtap="onFilterTap"
+              data-filter="{{item.key}}"
+            >
+              {{item.name}}
+            </view>
+          </view>
+        </scroll-view>
+
+        <view class="sort-action" bindtap="showSortOptions">
+          <text class="sort-text">{{currentSort.name}}</text>
+          <text class="sort-arrow">▼</text>
+        </view>
+      </view>
+
+      <!-- 分类商品展示 - 每个分类只显示2个商品 -->
+      <view class="products-by-category">
+
+        <!-- 当前选中分类的商品 -->
+        <view wx:if="{{filteredProducts.length > 0}}" class="category-products-section">
+          <view class="section-header">
+            <text class="section-title">{{currentCategoryDisplayName}}</text>
+            <text class="product-count">({{totalProductCount}}件商品)</text>
+          </view>
+
+          <!-- 商品网格 - 2列布局 -->
+          <view class="products-grid">
+            <view
+              wx:for="{{displayProducts}}"
+              wx:key="id"
+              class="product-card"
+              bindtap="goToProductDetail"
+              data-product="{{item}}"
+            >
+              <view class="product-image-container">
+                <image
+                  class="product-image"
+                  src="{{item.image}}"
+                  mode="aspectFill"
+                  lazy-load="true"
+                />
+                <view wx:if="{{item.discount}}" class="discount-badge">
+                  {{item.discount}}折
+                </view>
+              </view>
+
+              <view class="product-info">
+                <text class="product-name">{{item.name}}</text>
+                <view class="price-row">
+                  <text class="current-price">¥{{item.price}}</text>
+                  <text wx:if="{{item.originalPrice > item.price}}" class="original-price">¥{{item.originalPrice}}</text>
+                </view>
+                <view class="product-meta">
+                  <text class="sales-count">已售{{item.sales}}+</text>
+                  <text class="rating">⭐{{item.rating}}</text>
+                </view>
+              </view>
+
+              <view class="quick-actions">
+                <button
+                  class="add-cart-btn"
+                  bindtap="addToCart"
+                  data-product="{{item}}"
+                  catchtap="true"
+                >
+                  +
+                </button>
+              </view>
+            </view>
+          </view>
+
+          <!-- 查看更多按钮 -->
+          <view wx:if="{{filteredProducts.length > displayProducts.length}}" class="view-more-section">
+            <button class="view-more-btn" bindtap="loadMoreProducts">
+              查看全部{{totalProductCount}}件商品
+              <text class="more-icon">→</text>
+            </button>
+          </view>
+        </view>
+
+        <!-- 如果是在根分类，显示所有分类的推荐商品 -->
+        <view wx:elif="{{!currentCategory.level1 && categoryProductSummary.length > 0}}" class="categories-overview">
+          <view
+            wx:for="{{categoryProductSummary}}"
+            wx:key="categoryId"
+            class="category-preview-section"
+          >
+            <view class="preview-header">
+              <view class="preview-title">
+                <text class="category-icon">{{item.icon}}</text>
+                <text class="category-name">{{item.name}}</text>
+                <text class="product-count">({{item.totalProducts}})</text>
+              </view>
+              <view
+                class="view-all-link"
+                bindtap="viewAllInCategory"
+                data-category="{{item.categoryId}}"
+              >
+                查看全部 →
+              </view>
+            </view>
+
+            <!-- 每个分类只显示2个精选商品 -->
+            <view class="preview-products">
+              <view
+                wx:for="{{item.featuredProducts}}"
+                wx:key="id"
+                wx:for-item="product"
+                class="preview-product-card"
+                bindtap="goToProductDetail"
+                data-product="{{product}}"
+              >
+                <image
+                  class="preview-product-image"
+                  src="{{product.image}}"
+                  mode="aspectFill"
+                />
+                <view class="preview-product-info">
+                  <text class="preview-product-name">{{product.name}}</text>
+                  <text class="preview-product-price">¥{{product.price}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view wx:else class="empty-state">
+          <text class="empty-icon">📦</text>
+          <text class="empty-text">暂无商品</text>
+          <text class="empty-subtitle">试试其他分类或搜索</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 排序选择弹窗 -->
+  <view wx:if="{{showSortModal}}" class="modal-overlay" bindtap="closeSortModal">
+    <view class="sort-modal" catchtap="preventClose">
+      <view class="modal-header">
+        <text class="modal-title">排序方式</text>
+        <text class="modal-close" bindtap="closeSortModal">✕</text>
+      </view>
+      <view class="sort-options">
+        <view
+          wx:for="{{sortOptions}}"
+          wx:key="key"
+          class="sort-option {{currentSort.key === item.key ? 'selected' : ''}}"
+          bindtap="selectSort"
+          data-sort="{{item}}"
+        >
+          <text class="option-text">{{item.name}}</text>
+          <text wx:if="{{currentSort.key === item.key}}" class="option-check">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多指示器 -->
+  <view wx:if="{{loading}}" class="loading-indicator">
+    <text class="loading-text">⏳ 加载中...</text>
+  </view>
+
+</view>

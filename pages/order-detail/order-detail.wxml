@@ -1,0 +1,230 @@
+<!-- 订单详情页面 -->
+<view class="container">
+  <!-- 订单状态卡片 -->
+  <view class="status-card">
+    <view class="status-icon {{orderInfo.status}}">
+      <text wx:if="{{orderInfo.status === 'pending_payment'}}">💰</text>
+      <text wx:elif="{{orderInfo.status === 'pending_shipment'}}">📦</text>
+      <text wx:elif="{{orderInfo.status === 'shipped'}}">🚚</text>
+      <text wx:elif="{{orderInfo.status === 'pending_review'}}">⭐</text>
+      <text wx:else>✅</text>
+    </view>
+    <view class="status-info">
+      <view class="status-title">{{orderInfo.statusText}}</view>
+      <view class="status-desc">
+        <text wx:if="{{orderInfo.status === 'pending_payment'}}">请在24小时内完成支付</text>
+        <text wx:elif="{{orderInfo.status === 'pending_shipment'}}">商家正在准备发货</text>
+        <text wx:elif="{{orderInfo.status === 'shipped'}}">商品正在配送中，请注意查收</text>
+        <text wx:elif="{{orderInfo.status === 'pending_review'}}">交易完成，快来评价商品吧</text>
+        <text wx:else>交易完成，感谢您的购买</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 物流信息 -->
+  <view wx:if="{{orderInfo.status === 'shipped' || orderInfo.status === 'pending_review' || orderInfo.status === 'completed'}}" class="logistics-card card">
+    <view class="card-header">
+      <text class="card-title">物流信息</text>
+      <text class="logistics-company">{{logisticsInfo.company}}</text>
+    </view>
+    <view class="logistics-content" bindtap="viewFullLogistics">
+      <view class="logistics-item">
+        <view class="logistics-time">{{logisticsInfo.latestTime}}</view>
+        <view class="logistics-desc">{{logisticsInfo.latestStatus}}</view>
+      </view>
+      <view class="logistics-number">运单号：{{logisticsInfo.trackingNumber}}</view>
+      <view class="logistics-more">查看完整物流信息 ></view>
+    </view>
+  </view>
+
+  <!-- 收货地址 -->
+  <view class="address-card card">
+    <view class="card-header">
+      <text class="card-title">收货信息</text>
+    </view>
+    <view class="address-content">
+      <view class="address-info">
+        <view class="address-name-phone">
+          <text class="address-name">{{orderInfo.address.name}}</text>
+          <text class="address-phone">{{orderInfo.address.phone}}</text>
+        </view>
+        <view class="address-detail">{{orderInfo.address.detail}}</view>
+      </view>
+      <view class="address-icon">📍</view>
+    </view>
+  </view>
+
+  <!-- 商品信息 -->
+  <view class="products-card card">
+    <view class="card-header">
+      <text class="card-title">商品信息</text>
+      <text class="products-count">共{{orderInfo.products.length}}件商品</text>
+    </view>
+    <view class="products-list">
+      <view wx:for="{{orderInfo.products}}" wx:key="productId" class="product-item">
+        <view class="product-image" bindtap="goToProduct" data-id="{{item.productId}}">
+          <image
+            src="{{item.image}}"
+            mode="aspectFill"
+            class="product-img"
+            lazy-load="true"
+            binderror="onImageError"
+            data-src="{{item.image}}"
+          />
+        </view>
+        <view class="product-info">
+          <view class="product-name" bindtap="goToProduct" data-id="{{item.productId}}">{{item.name}}</view>
+          <view class="product-spec">{{item.spec}}</view>
+          <view class="product-price-qty">
+            <view class="product-price">
+              <text class="current-price">¥{{item.price}}</text>
+              <text wx:if="{{item.originalPrice > item.price}}" class="original-price">¥{{item.originalPrice}}</text>
+            </view>
+            <text class="product-quantity">×{{item.quantity}}</text>
+          </view>
+        </view>
+        <view wx:if="{{orderInfo.status === 'pending_review' || orderInfo.status === 'completed'}}" class="product-actions">
+          <button class="review-btn" bindtap="reviewProduct" data-product="{{item}}">
+            {{item.isReviewed ? '查看评价' : '去评价'}}
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="order-info-card card">
+    <view class="card-header">
+      <text class="card-title">订单信息</text>
+    </view>
+    <view class="order-info-content">
+      <view class="info-row">
+        <text class="info-label">订单号码</text>
+        <text class="info-value" bindtap="copyOrderNumber">{{orderInfo.orderNumber}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{orderInfo.createTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{orderInfo.payTime}}">
+        <text class="info-label">支付时间</text>
+        <text class="info-value">{{orderInfo.payTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{orderInfo.shipTime}}">
+        <text class="info-label">发货时间</text>
+        <text class="info-value">{{orderInfo.shipTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{orderInfo.receiveTime}}">
+        <text class="info-label">收货时间</text>
+        <text class="info-value">{{orderInfo.receiveTime}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付方式</text>
+        <text class="info-value">{{orderInfo.paymentMethod || '微信支付'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 费用明细 -->
+  <view class="amount-card card">
+    <view class="card-header">
+      <text class="card-title">费用明细</text>
+    </view>
+    <view class="amount-content">
+      <view class="amount-row">
+        <text class="amount-label">商品金额</text>
+        <text class="amount-value">¥{{orderInfo.productAmount}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{orderInfo.discountAmount > 0}}">
+        <text class="amount-label">会员优惠</text>
+        <text class="amount-discount">-¥{{orderInfo.discountAmount}}</text>
+      </view>
+      <view class="amount-row" wx:if="{{orderInfo.couponAmount > 0}}">
+        <text class="amount-label">优惠券</text>
+        <text class="amount-discount">-¥{{orderInfo.couponAmount}}</text>
+      </view>
+      <view class="amount-row">
+        <text class="amount-label">运费</text>
+        <text class="amount-value">{{orderInfo.shippingFee > 0 ? '¥' + orderInfo.shippingFee : '免运费'}}</text>
+      </view>
+      <view class="amount-row total">
+        <text class="amount-label">实付金额</text>
+        <text class="amount-total">¥{{orderInfo.totalAmount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单操作 -->
+  <view class="order-actions">
+    <!-- 待付款状态 -->
+    <block wx:if="{{orderInfo.status === 'pending_payment'}}">
+      <button class="action-btn secondary" bindtap="cancelOrder">取消订单</button>
+      <button class="action-btn" bindtap="contactService">联系客服</button>
+      <button class="action-btn primary" bindtap="payOrder">立即支付</button>
+    </block>
+
+    <!-- 待发货状态 -->
+    <block wx:elif="{{orderInfo.status === 'pending_shipment'}}">
+      <button class="action-btn secondary" bindtap="applyRefund">申请退款</button>
+      <button class="action-btn" bindtap="contactService">联系客服</button>
+    </block>
+
+    <!-- 待收货状态 -->
+    <block wx:elif="{{orderInfo.status === 'shipped'}}">
+      <button class="action-btn secondary" bindtap="applyAfterSaleService">申请售后</button>
+      <button class="action-btn" bindtap="viewFullLogistics">查看物流</button>
+      <button class="action-btn primary" bindtap="confirmReceive">确认收货</button>
+    </block>
+
+    <!-- 待评价状态 -->
+    <block wx:elif="{{orderInfo.status === 'pending_review'}}">
+      <button class="action-btn secondary" bindtap="applyAfterSaleService">申请售后</button>
+      <button class="action-btn" bindtap="buyAgain">再次购买</button>
+      <button class="action-btn primary" bindtap="reviewOrder">去评价</button>
+    </block>
+
+    <!-- 已完成状态 -->
+    <block wx:else>
+      <button class="action-btn secondary" bindtap="applyAfterSaleService">申请售后</button>
+      <button class="action-btn" bindtap="buyAgain">再次购买</button>
+      <button class="action-btn primary" bindtap="contactService">联系客服</button>
+    </block>
+  </view>
+
+  <!-- 客服提示 -->
+  <view class="service-tip">
+    <text class="tip-icon">💡</text>
+    <text class="tip-text">如有问题，您可以</text>
+    <text class="tip-link" bindtap="contactService">联系客服</text>
+  </view>
+</view>
+
+<!-- 支付弹窗 -->
+<view wx:if="{{showPaymentModal}}" class="modal-overlay" bindtap="hidePaymentModal">
+  <view class="payment-modal" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">选择支付方式</text>
+      <text class="modal-close" bindtap="hidePaymentModal">✕</text>
+    </view>
+    <view class="payment-methods">
+      <view
+        wx:for="{{paymentMethods}}"
+        wx:key="id"
+        class="payment-method {{selectedPaymentMethod === item.id ? 'selected' : ''}}"
+        bindtap="selectPaymentMethod"
+        data-method="{{item.id}}"
+      >
+        <view class="method-icon">{{item.icon}}</view>
+        <view class="method-info">
+          <view class="method-name">{{item.name}}</view>
+          <view class="method-desc">{{item.desc}}</view>
+        </view>
+        <view class="method-check">{{selectedPaymentMethod === item.id ? '✓' : ''}}</view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="payment-amount">应付金额：<text class="amount">¥{{orderInfo.totalAmount}}</text></view>
+      <button class="confirm-pay-btn" bindtap="confirmPayment">确认支付</button>
+    </view>
+  </view>
+</view>

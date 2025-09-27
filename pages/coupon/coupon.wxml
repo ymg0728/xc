@@ -1,0 +1,137 @@
+<!-- 优惠券页面 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="header">
+    <view class="header-content">
+      <text class="header-title">我的优惠券</text>
+      <text class="header-subtitle">精选好券，限时优惠</text>
+    </view>
+    <view class="coupon-stats">
+      <view class="stat-item">
+        <text class="stat-number">{{availableCoupons}}</text>
+        <text class="stat-label">可用</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{expiredCoupons}}</text>
+        <text class="stat-label">已过期</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 优惠券分类标签 -->
+  <view class="coupon-tabs">
+    <view
+      wx:for="{{couponTabs}}"
+      wx:key="key"
+      class="tab-item {{currentTab === item.key ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-tab="{{item.key}}"
+    >
+      <text class="tab-text">{{item.name}}</text>
+      <view wx:if="{{item.count > 0}}" class="tab-badge">{{item.count}}</view>
+    </view>
+  </view>
+
+  <!-- 优惠券列表 -->
+  <scroll-view class="coupon-list" scroll-y="true" enable-pull-down-refresh bindpulling="onPullDownRefresh">
+    <!-- 空状态 -->
+    <view wx:if="{{filteredCoupons.length === 0 && !loading}}" class="empty-state">
+      <view class="empty-icon">🎫</view>
+      <view class="empty-text">暂无{{currentTabText}}优惠券</view>
+      <view class="empty-desc">去领取更多优惠券吧~</view>
+      <button class="get-coupons-btn" bindtap="getCoupons">领取优惠券</button>
+    </view>
+
+    <!-- 优惠券列表 -->
+    <view wx:for="{{filteredCoupons}}" wx:key="id" class="coupon-card">
+      <view class="coupon-left {{item.status}}">
+        <view class="coupon-amount">
+          <text class="amount-symbol">¥</text>
+          <text class="amount-value">{{item.amount}}</text>
+        </view>
+        <view class="coupon-condition">满{{item.minAmount}}元可用</view>
+      </view>
+
+      <view class="coupon-right">
+        <view class="coupon-info">
+          <text class="coupon-name">{{item.name}}</text>
+          <text class="coupon-desc">{{item.description}}</text>
+          <view class="coupon-validity">
+            <text class="validity-text">有效期至 {{item.expireTime}}</text>
+          </view>
+        </view>
+
+        <view class="coupon-actions">
+          <!-- 可用状态 -->
+          <button
+            wx:if="{{item.status === 'available'}}"
+            class="action-btn use"
+            bindtap="useCoupon"
+            data-coupon="{{item}}"
+          >
+            立即使用
+          </button>
+
+          <!-- 已使用状态 -->
+          <view wx:elif="{{item.status === 'used'}}" class="status-badge used">已使用</view>
+
+          <!-- 已过期状态 -->
+          <view wx:elif="{{item.status === 'expired'}}" class="status-badge expired">已过期</view>
+        </view>
+      </view>
+
+      <!-- 优惠券装饰边框 -->
+      <view class="coupon-decoration">
+        <view class="decoration-dot top"></view>
+        <view class="decoration-dot bottom"></view>
+      </view>
+    </view>
+
+    <!-- 加载状态 -->
+    <view wx:if="{{loading}}" class="loading">
+      <text>加载中...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 领取优惠券按钮 -->
+  <view class="floating-action">
+    <button class="floating-btn" bindtap="showCouponCenter">
+      <text class="floating-icon">🎁</text>
+      <text class="floating-text">领券中心</text>
+    </button>
+  </view>
+</view>
+
+<!-- 领券中心弹窗 -->
+<view wx:if="{{showCouponModal}}" class="modal-overlay" bindtap="hideCouponModal">
+  <view class="modal-content" catchtap="true">
+    <view class="modal-header">
+      <text class="modal-title">领券中心</text>
+      <text class="modal-close" bindtap="hideCouponModal">✕</text>
+    </view>
+
+    <view class="available-coupons">
+      <text class="section-title">可领取的优惠券</text>
+
+      <view wx:for="{{availableToReceive}}" wx:key="id" class="receive-coupon-item">
+        <view class="receive-coupon-left">
+          <view class="receive-amount">
+            <text class="receive-symbol">¥</text>
+            <text class="receive-value">{{item.amount}}</text>
+          </view>
+          <text class="receive-condition">满{{item.minAmount}}元可用</text>
+        </view>
+
+        <view class="receive-coupon-right">
+          <text class="receive-name">{{item.name}}</text>
+          <text class="receive-desc">{{item.description}}</text>
+          <text class="receive-validity">有效期{{item.validityDays}}天</text>
+        </view>
+
+        <button class="receive-btn" bindtap="receiveCoupon" data-coupon="{{item}}">
+          领取
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

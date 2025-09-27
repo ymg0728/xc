@@ -1,0 +1,387 @@
+/* 订单管理页面样式 */
+.container {
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+/* 状态筛选标签 */
+.status-tabs {
+  background: white;
+  display: flex;
+  padding: 0 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 12rpx;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.tab-item.active .tab-text {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background: #667eea;
+  border-radius: 2rpx;
+}
+
+.tab-text {
+  font-size: 28rpx;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.tab-badge {
+  position: absolute;
+  top: 12rpx;
+  right: 20rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  background: #ff4757;
+  color: white;
+  font-size: 20rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8rpx;
+}
+
+/* 订单列表 */
+.order-list {
+  height: calc(100vh - 120rpx);
+  padding: 20rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  background: white;
+  border-radius: 16rpx;
+  margin-top: 40rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.go-shopping-btn {
+  width: 200rpx;
+  height: 72rpx;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 36rpx;
+  font-size: 28rpx;
+  line-height: 72rpx;
+}
+
+/* 订单项 */
+.order-item {
+  background: white;
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.order-info {
+  flex: 1;
+}
+
+.order-number {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.order-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.order-status {
+  font-size: 26rpx;
+  font-weight: 500;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.order-status.pending_payment {
+  color: #ff9500;
+  background: rgba(255, 149, 0, 0.1);
+}
+
+.order-status.pending_shipment {
+  color: #007aff;
+  background: rgba(0, 122, 255, 0.1);
+}
+
+.order-status.shipped {
+  color: #34c759;
+  background: rgba(52, 199, 89, 0.1);
+}
+
+.order-status.pending_review {
+  color: #ff3b30;
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.order-status.completed {
+  color: #8e8e93;
+  background: rgba(142, 142, 147, 0.1);
+}
+
+/* 商品信息 */
+.product-section {
+  padding: 0 24rpx;
+}
+
+.product-item {
+  display: flex;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f8f8f8;
+}
+
+.product-item:last-child {
+  border-bottom: none;
+}
+
+.product-image {
+  width: 120rpx;
+  height: 120rpx;
+  background: #f5f5f5;
+  border-radius: 12rpx;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.product-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12rpx;
+  background: #f8f8f8;
+}
+
+.placeholder {
+  font-size: 36rpx;
+  color: #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.product-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-spec {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 12rpx;
+}
+
+.product-price-qty {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-size: 28rpx;
+  color: #ff4757;
+  font-weight: 600;
+}
+
+.quantity {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 价格信息 */
+.order-amount {
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+  background: #fafafa;
+}
+
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.amount-row:last-child {
+  margin-bottom: 0;
+}
+
+.amount-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.amount-value {
+  font-size: 24rpx;
+  color: #333;
+}
+
+.discount-value {
+  font-size: 24rpx;
+  color: #34c759;
+}
+
+.amount-row.total {
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx dashed #e0e0e0;
+}
+
+.total-amount {
+  font-size: 32rpx;
+  color: #ff4757;
+  font-weight: bold;
+}
+
+/* 操作按钮 */
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  height: 64rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+  border-radius: 32rpx;
+  border: 1rpx solid #e0e0e0;
+  background: white;
+  color: #666;
+  min-width: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn.primary {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.action-btn.cancel {
+  color: #ff4757;
+  border-color: #ff4757;
+}
+
+.action-btn.cancel:active {
+  background: rgba(255, 71, 87, 0.1);
+}
+
+/* 加载状态 */
+.loading, .no-more {
+  text-align: center;
+  padding: 40rpx;
+  color: #999;
+  font-size: 24rpx;
+}
+
+/* 响应式适配 */
+@media (max-width: 375px) {
+  .order-list {
+    padding: 16rpx;
+  }
+
+  .order-item {
+    margin-bottom: 20rpx;
+  }
+
+  .order-header {
+    padding: 20rpx;
+  }
+
+  .product-section {
+    padding: 0 20rpx;
+  }
+
+  .order-amount {
+    padding: 20rpx;
+  }
+
+  .order-actions {
+    padding: 20rpx;
+    gap: 12rpx;
+  }
+
+  .action-btn {
+    min-width: 100rpx;
+    padding: 0 20rpx;
+  }
+}

@@ -1,0 +1,97 @@
+<!-- 会员等级页面 -->
+<view class="container">
+  <!-- 当前等级卡片 -->
+  <view class="current-level-card">
+    <view class="level-bg" style="background: linear-gradient(135deg, {{currentMemberConfig.color}} 0%, {{currentMemberConfig.color}}88 100%);">
+      <view class="level-content">
+        <view class="level-info">
+          <view class="level-name">{{currentMemberConfig.name}}</view>
+          <view class="level-desc">您当前的会员等级</view>
+        </view>
+        <view class="level-icon">👑</view>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="progress-section" wx:if="{{nextLevel}}">
+        <view class="progress-info">
+          <text class="progress-text">距离{{nextLevel.name}}还需</text>
+          <text class="progress-value">{{needPoints}}积分</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{progressPercent}}%; background: {{nextLevel.color}};"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 会员等级列表 -->
+  <view class="member-levels-section card">
+    <view class="section-title">会员体系</view>
+
+    <view class="levels-list">
+      <view wx:for="{{memberLevels}}" wx:key="level" class="level-item {{currentLevel === item.level ? 'active' : ''}}">
+        <!-- 等级头部 -->
+        <view class="level-header">
+          <view class="level-basic-info">
+            <view class="level-badge" style="background: {{item.color}};">
+              <text class="level-badge-text">{{item.name}}</text>
+            </view>
+            <view class="level-discount">
+              <text class="discount-text">{{item.discountText}}</text>
+            </view>
+          </view>
+
+          <view class="level-status">
+            <view class="current-tag" wx:if="{{currentLevel === item.level}}">当前</view>
+            <view class="upgrade-btn {{currentLevel === item.level ? 'current' : ''}}"
+                  wx:if="{{currentLevel !== item.level}}"
+                  bindtap="onUpgradeLevel"
+                  data-level="{{item.level}}">
+              立即升级
+            </view>
+          </view>
+        </view>
+
+        <!-- 等级详情 -->
+        <view class="level-details">
+          <!-- 特权列表 -->
+          <view class="privileges-list">
+            <view class="privileges-title">会员特权</view>
+            <view class="privilege-items">
+              <view wx:for="{{item.privileges}}" wx:key="index" wx:for-item="privilege" class="privilege-item">
+                <view class="privilege-icon">✓</view>
+                <text class="privilege-text">{{privilege}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分获取方式 -->
+  <view class="points-section card">
+    <view class="section-title">积分获取</view>
+    <view class="points-methods">
+      <view wx:for="{{pointsMethods}}" wx:key="key" class="points-method">
+        <view class="method-icon" style="background: {{item.color}};">{{item.icon}}</view>
+        <view class="method-info">
+          <view class="method-name">{{item.name}}</view>
+          <view class="method-desc">{{item.desc}}</view>
+        </view>
+        <view class="method-points">+{{item.points}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 会员权益说明 -->
+  <view class="benefits-section card">
+    <view class="section-title">会员权益说明</view>
+    <view class="benefits-content">
+      <view class="benefit-item" wx:for="{{benefitsInfo}}" wx:key="index">
+        <view class="benefit-title">{{item.title}}</view>
+        <view class="benefit-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+</view>

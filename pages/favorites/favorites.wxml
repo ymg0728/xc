@@ -1,0 +1,36 @@
+<!-- 我的收藏页面 -->
+<view class="container">
+  <view class="header">
+    <text class="title">我的收藏</text>
+    <text class="subtitle">{{favorites.length}}件商品</text>
+  </view>
+
+  <!-- 收藏列表 -->
+  <scroll-view class="favorites-list" scroll-y="true">
+    <view wx:if="{{favorites.length === 0}}" class="empty-state">
+      <view class="empty-icon">❤️</view>
+      <view class="empty-text">还没有收藏任何商品</view>
+      <view class="empty-desc">快去首页收藏喜欢的商品吧</view>
+      <button class="go-shopping-btn" bindtap="goShopping">去逛逛</button>
+    </view>
+
+    <view wx:for="{{favorites}}" wx:key="id" class="favorite-item" bindtap="viewProduct" data-product="{{item}}">
+      <image src="{{item.image || 'https://picsum.photos/300/300?random=' + item.id}}" class="product-image" mode="aspectFill" lazy-load="true" />
+
+      <view class="product-info">
+        <view class="product-name">{{item.name}}</view>
+        <view class="product-price">¥{{item.price}}</view>
+        <view class="add-time">{{item.addTimeText}}</view>
+      </view>
+
+      <view class="product-actions" catchtap="true">
+        <button class="action-btn unfavorite-btn" bindtap="removeFavorite" data-id="{{item.id}}">
+          💔 移除
+        </button>
+        <button class="action-btn cart-btn" bindtap="addToCart" data-product="{{item}}">
+          🛒 购买
+        </button>
+      </view>
+    </view>
+  </scroll-view>
+</view>

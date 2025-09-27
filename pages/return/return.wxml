@@ -1,0 +1,247 @@
+<!-- 退换货页面 -->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-content">
+      <view class="title">🔄 退换货</view>
+      <view class="subtitle">为您提供便捷的退换货服务</view>
+    </view>
+  </view>
+
+  <!-- 申请类型选择 -->
+  <view class="type-selector card">
+    <view class="selector-title">申请类型</view>
+    <view class="type-options">
+      <view wx:for="{{typeOptions}}" wx:key="type"
+            class="type-option {{currentType === item.type ? 'active' : ''}}"
+            bindtap="onTypeChange"
+            data-type="{{item.type}}">
+        <view class="option-icon">{{item.icon}}</view>
+        <view class="option-content">
+          <view class="option-title">{{item.title}}</view>
+          <view class="option-desc">{{item.description}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单选择 -->
+  <view class="order-selector card">
+    <view class="selector-title">
+      <text>选择订单</text>
+      <text class="refresh-btn" bindtap="refreshOrders">🔄 刷新</text>
+    </view>
+    <view wx:if="{{orders.length === 0}}" class="no-orders">
+      <view class="no-orders-icon">📦</view>
+      <view class="no-orders-text">暂无可申请{{currentType === 'return' ? '退货' : '换货'}}的订单</view>
+      <button class="view-orders-btn" bindtap="goToOrders">查看我的订单</button>
+    </view>
+    <view wx:else class="orders-list">
+      <view wx:for="{{orders}}" wx:key="id"
+            class="order-item {{selectedOrder.id === item.id ? 'selected' : ''}}"
+            bindtap="onOrderSelect"
+            data-order="{{item}}">
+        <view class="order-info">
+          <view class="order-header">
+            <view class="order-number">订单号：{{item.orderNumber}}</view>
+            <view class="order-status">{{item.status}}</view>
+          </view>
+          <view class="order-products">
+            <view wx:for="{{item.products}}" wx:key="id" wx:for-item="product" class="product-item">
+              <image class="product-image" src="{{product.image}}" mode="aspectFill" />
+              <view class="product-info">
+                <view class="product-name">{{product.name}}</view>
+                <view class="product-spec">{{product.spec}}</view>
+                <view class="product-price">¥{{product.price}} × {{product.quantity}}</view>
+              </view>
+              <checkbox class="product-checkbox"
+                        checked="{{product.selected}}"
+                        bindchange="onProductSelect"
+                        data-order-id="{{item.id}}"
+                        data-product-id="{{product.id}}" />
+            </view>
+          </view>
+          <view class="order-total">
+            <text>总金额：¥{{item.totalAmount}}</text>
+            <text class="order-date">{{item.orderDate}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退换货原因 -->
+  <view wx:if="{{selectedOrder.id}}" class="reason-selector card">
+    <view class="selector-title">{{currentType === 'return' ? '退货' : '换货'}}原因</view>
+    <view class="reason-options">
+      <view wx:for="{{reasonOptions}}" wx:key="reason"
+            class="reason-option {{selectedReason === item.reason ? 'active' : ''}}"
+            bindtap="onReasonSelect"
+            data-reason="{{item.reason}}">
+        <view class="option-icon">{{item.icon}}</view>
+        <view class="option-text">{{item.text}}</view>
+        <view class="option-check">{{selectedReason === item.reason ? '✓' : ''}}</view>
+      </view>
+    </view>
+    <view class="custom-reason">
+      <view class="custom-reason-title">详细描述（选填）</view>
+      <textarea class="custom-reason-input"
+                placeholder="请详细描述您遇到的问题，有助于我们更好地为您处理..."
+                value="{{customReason}}"
+                bindinput="onCustomReasonInput"
+                maxlength="200" />
+      <view class="input-counter">{{customReason.length}}/200</view>
+    </view>
+  </view>
+
+  <!-- 凭证上传 -->
+  <view wx:if="{{selectedOrder.id && selectedReason}}" class="evidence-upload card">
+    <view class="upload-title">
+      <text>上传凭证</text>
+      <text class="upload-tip">（选填，有助于快速处理）</text>
+    </view>
+    <view class="upload-content">
+      <view class="upload-grid">
+        <view wx:for="{{uploadedImages}}" wx:key="index" class="upload-item">
+          <image class="uploaded-image" src="{{item}}" mode="aspectFill" />
+          <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">×</view>
+        </view>
+        <view wx:if="{{uploadedImages.length < 6}}" class="upload-btn" bindtap="uploadImage">
+          <view class="upload-icon">📷</view>
+          <view class="upload-text">添加图片</view>
+        </view>
+      </view>
+      <view class="upload-tips">
+        <view class="tip-item">• 最多上传6张图片</view>
+        <view class="tip-item">• 支持JPG、PNG格式</view>
+        <view class="tip-item">• 每张图片不超过5MB</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退换货方式 -->
+  <view wx:if="{{selectedOrder.id && selectedReason}}" class="method-selector card">
+    <view class="selector-title">{{currentType === 'return' ? '退货' : '换货'}}方式</view>
+    <view class="method-options">
+      <view wx:for="{{methodOptions}}" wx:key="method"
+            class="method-option {{selectedMethod === item.method ? 'active' : ''}}"
+            bindtap="onMethodSelect"
+            data-method="{{item.method}}">
+        <view class="option-icon">{{item.icon}}</view>
+        <view class="option-content">
+          <view class="option-title">{{item.title}}</view>
+          <view class="option-desc">{{item.description}}</view>
+          <view wx:if="{{item.fee}}" class="option-fee">{{item.fee}}</view>
+        </view>
+        <view class="option-check">{{selectedMethod === item.method ? '✓' : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系信息 -->
+  <view wx:if="{{selectedOrder.id && selectedReason && selectedMethod}}" class="contact-info card">
+    <view class="info-title">联系信息</view>
+    <view class="form-group">
+      <view class="form-label">联系人 *</view>
+      <input class="form-input"
+             placeholder="请输入联系人姓名"
+             value="{{contactInfo.name}}"
+             bindinput="onContactNameInput" />
+    </view>
+    <view class="form-group">
+      <view class="form-label">联系电话 *</view>
+      <input class="form-input"
+             placeholder="请输入联系电话"
+             value="{{contactInfo.phone}}"
+             bindinput="onContactPhoneInput"
+             type="number" />
+    </view>
+    <view wx:if="{{selectedMethod === 'pickup'}}" class="form-group">
+      <view class="form-label">取件地址 *</view>
+      <textarea class="form-textarea"
+                placeholder="请输入详细的取件地址..."
+                value="{{contactInfo.address}}"
+                bindinput="onContactAddressInput" />
+    </view>
+  </view>
+
+  <!-- 预期处理时间 -->
+  <view wx:if="{{selectedOrder.id && selectedReason}}" class="timeline-info card">
+    <view class="timeline-title">📅 预期处理时间</view>
+    <view class="timeline-content">
+      <view class="timeline-item">
+        <view class="timeline-step">1</view>
+        <view class="timeline-info">
+          <view class="step-title">提交申请</view>
+          <view class="step-time">立即</view>
+        </view>
+      </view>
+      <view class="timeline-item">
+        <view class="timeline-step">2</view>
+        <view class="timeline-info">
+          <view class="step-title">审核申请</view>
+          <view class="step-time">1-2个工作日</view>
+        </view>
+      </view>
+      <view class="timeline-item">
+        <view class="timeline-step">3</view>
+        <view class="timeline-info">
+          <view class="step-title">{{currentType === 'return' ? '退货取件' : '换货处理'}}</view>
+          <view class="step-time">2-3个工作日</view>
+        </view>
+      </view>
+      <view class="timeline-item">
+        <view class="timeline-step">4</view>
+        <view class="timeline-info">
+          <view class="step-title">{{currentType === 'return' ? '退款到账' : '发出新商品'}}</view>
+          <view class="step-time">3-7个工作日</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退换货政策 -->
+  <view class="policy-info card">
+    <view class="policy-title">📋 {{currentType === 'return' ? '退货' : '换货'}}政策</view>
+    <view class="policy-content">
+      <view wx:for="{{policyItems}}" wx:key="index" class="policy-item">
+        <view class="policy-icon">{{item.icon}}</view>
+        <view class="policy-text">{{item.text}}</view>
+      </view>
+    </view>
+    <view class="policy-link" bindtap="viewFullPolicy">
+      <text>查看完整政策</text>
+      <text class="arrow">→</text>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <view class="submit-section">
+    <button class="submit-btn {{canSubmit ? 'enabled' : 'disabled'}}"
+            bindtap="submitApplication"
+            disabled="{{!canSubmit || submitting}}">
+      {{submitting ? '提交中...' : '提交申请'}}
+    </button>
+    <view class="submit-tips">
+      <text>提交后，我们将在1-2个工作日内审核您的申请</text>
+    </view>
+  </view>
+
+  <!-- 客服联系 -->
+  <view class="service-contact card">
+    <view class="contact-title">需要帮助？</view>
+    <view class="contact-content">
+      <view class="contact-desc">如有疑问，请联系我们的客服团队</view>
+      <view class="contact-buttons">
+        <button class="contact-btn online" bindtap="contactOnlineService">
+          <view class="btn-icon">💬</view>
+          <text>在线客服</text>
+        </button>
+        <button class="contact-btn phone" bindtap="contactPhoneService">
+          <view class="btn-icon">📞</view>
+          <text>电话客服</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

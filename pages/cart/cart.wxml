@@ -1,0 +1,143 @@
+<!-- 购物车页面 -->
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-spinner">
+      <text>⏳</text>
+    </view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空购物车状态 -->
+  <view wx:elif="{{isEmpty}}" class="empty-cart">
+    <view class="empty-icon">🛒</view>
+    <text class="empty-title">购物车是空的</text>
+    <text class="empty-desc">快去挑选喜欢的商品吧</text>
+    <button class="continue-btn" bindtap="continueShopping">去购物</button>
+  </view>
+
+  <!-- 购物车内容 -->
+  <view wx:else class="cart-content">
+    <!-- 头部工具栏 -->
+    <view class="cart-header">
+      <view class="header-left">
+        <text class="item-count">共{{cartItems.length}}件商品</text>
+      </view>
+      <view class="header-right">
+        <text class="edit-btn {{editMode ? 'active' : ''}}" bindtap="toggleEditMode">
+          {{editMode ? '完成' : '编辑'}}
+        </text>
+        <text class="clear-btn" bindtap="clearCart">清空</text>
+      </view>
+    </view>
+
+    <!-- 商品列表 -->
+    <scroll-view class="cart-list" scroll-y enable-back-to-top>
+      <view class="cart-item" wx:for="{{cartItems}}" wx:key="id" data-index="{{index}}">
+        <!-- 选择框 -->
+        <view class="item-selector" bindtap="onItemSelect" data-index="{{index}}">
+          <view class="checkbox {{item.selected ? 'checked' : ''}}">
+            <text wx:if="{{item.selected}}" class="check-icon">✓</text>
+          </view>
+        </view>
+
+        <!-- 商品信息 -->
+        <view class="item-info" bindtap="goToProductDetail" data-item="{{item}}">
+          <!-- 商品图片 -->
+          <view class="item-image">
+            <image src="{{item.image}}" mode="aspectFill" class="product-img"
+                   lazy-load bindload="onImageLoad" binderror="onImageError" />
+            <view wx:if="{{item.isNew}}" class="item-badge new">新品</view>
+            <view wx:if="{{item.isHot}}" class="item-badge hot">热销</view>
+          </view>
+
+          <!-- 商品详情 -->
+          <view class="item-details">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-desc">{{item.description}}</text>
+
+            <!-- 规格信息 -->
+            <view wx:if="{{item.selectedColor || item.selectedSize}}" class="item-specs">
+              <text wx:if="{{item.selectedColor}}">颜色：{{item.selectedColor.name}}</text>
+              <text wx:if="{{item.selectedSize}}">尺寸：{{item.selectedSize.name}}</text>
+            </view>
+
+            <!-- 价格信息 -->
+            <view class="item-prices">
+              <text class="member-price">¥{{item.memberPrice || (item.price * memberConfig.discount)}}</text>
+              <text class="original-price">¥{{item.price}}</text>
+              <text class="member-tag">会员价</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 数量控制 -->
+        <view class="quantity-control">
+          <button class="quantity-btn minus {{item.quantity <= 1 ? 'disabled' : ''}}"
+                  bindtap="onQuantityChange"
+                  data-index="{{index}}"
+                  data-type="minus">-</button>
+          <text class="quantity-text">{{item.quantity || 1}}</text>
+          <button class="quantity-btn plus"
+                  bindtap="onQuantityChange"
+                  data-index="{{index}}"
+                  data-type="plus">+</button>
+        </view>
+
+        <!-- 编辑模式下的删除按钮 -->
+        <view wx:if="{{editMode}}" class="item-delete" bindtap="removeItem" data-index="{{index}}">
+          <text class="delete-icon">🗑️</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部结算栏 -->
+    <view class="cart-footer">
+      <!-- 全选 -->
+      <view class="footer-left">
+        <view class="select-all" bindtap="onSelectAll">
+          <view class="checkbox {{selectAll ? 'checked' : ''}}">
+            <text wx:if="{{selectAll}}" class="check-icon">✓</text>
+          </view>
+          <text class="select-all-text">全选</text>
+        </view>
+      </view>
+
+      <!-- 价格和结算 -->
+      <view class="footer-right">
+        <view class="price-info">
+          <view class="total-info">
+            <text class="total-label">合计：</text>
+            <text class="total-price">¥{{totalPrice}}</text>
+          </view>
+          <view wx:if="{{totalSavings > 0}}" class="savings-info">
+            <text class="savings-text">已节省 ¥{{totalSavings}}</text>
+          </view>
+        </view>
+
+        <!-- 编辑模式和正常模式的按钮 -->
+        <button wx:if="{{editMode}}"
+                class="action-btn delete-btn {{selectedItems.length === 0 ? 'disabled' : ''}}"
+                bindtap="deleteSelected">
+          删除({{selectedItems.length}})
+        </button>
+        <button wx:else
+                class="action-btn checkout-btn {{selectedItems.length === 0 ? 'disabled' : ''}}"
+                bindtap="goToCheckout">
+          结算({{selectedItems.length}})
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 推荐商品区域 -->
+  <view wx:if="{{!isEmpty}}" class="recommend-section">
+    <view class="section-title">为你推荐</view>
+    <scroll-view class="recommend-list" scroll-x>
+      <!-- 这里可以加载推荐商品 -->
+      <view class="recommend-placeholder">
+        <text>🎯 精选推荐即将上线</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

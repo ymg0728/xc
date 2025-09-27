@@ -1,0 +1,145 @@
+/* 我的收藏页面样式 */
+.container {
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+.header {
+  background: white;
+  padding: 40rpx 30rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.favorites-list {
+  height: calc(100vh - 140rpx);
+  padding: 20rpx;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.go-shopping-btn {
+  width: 200rpx;
+  height: 72rpx;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 36rpx;
+  font-size: 28rpx;
+}
+
+.favorite-item {
+  background: white;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.product-image {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.product-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.4;
+}
+
+.product-price {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #ff4757;
+}
+
+.add-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.product-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  width: 88rpx;
+  height: 56rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  border: none;
+  line-height: 1;
+  padding: 0;
+}
+
+.unfavorite-btn {
+  background: rgba(255, 71, 87, 0.1);
+  color: #ff4757;
+}
+
+.cart-btn {
+  background: #667eea;
+  color: white;
+}
+
+.action-btn:active {
+  opacity: 0.8;
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 40rpx;
+  color: #999;
+  font-size: 24rpx;
+}
