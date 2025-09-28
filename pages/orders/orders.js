@@ -42,6 +42,17 @@ Page({
   },
 
   onShow() {
+    // 🚀 检查全局状态参数（用于TabBar页面状态传递）
+    const app = getApp();
+    if (app.globalData && app.globalData.orderStatus) {
+      const targetStatus = app.globalData.orderStatus;
+      this.setData({ currentStatus: targetStatus });
+      // 清除全局状态，避免影响下次访问
+      delete app.globalData.orderStatus;
+      // 重新加载订单数据
+      this.loadOrders();
+    }
+
     // 每次显示时刷新订单状态统计
     this.updateStatusCounts();
   },
@@ -213,31 +224,146 @@ Page({
   },
 
   // 支付订单
-  payOrder(e) {
+  async payOrder(e) {
     const order = e.currentTarget.dataset.order;
 
-    wx.showModal({
-      title: '确认支付',
+    const result = await wx.showModal({
+      title: '选择支付方式',
       content: `订单金额：¥${order.totalAmount}`,
-      confirmText: '立即支付',
-      success: (res) => {
-        if (res.confirm) {
-          wx.showLoading({ title: '支付中...' });
-
-          // 模拟支付过程
-          setTimeout(() => {
-            wx.hideLoading();
-            wx.showToast({
-              title: '支付成功',
-              icon: 'success'
-            });
-
-            // 更新订单状态
-            this.updateOrderStatus(order.id, 'pending_shipment', '待发货');
-          }, 1500);
-        }
-      }
+      confirmText: '微信支付',
+      cancelText: '余额支付',
+      showCancel: true
     });
+
+    if (!result.confirm && !result.cancel) {
+      return; // 用户取消
+    }
+
+    const paymentMethod = result.confirm ? 'wechat' : 'balance';
+
+    try {
+      wx.showLoading({ title: '创建支付中...' });
+
+      // 调用支付API
+      const paymentResult = await this.createPayment(order.id, paymentMethod);
+
+      wx.hideLoading();
+
+      if (paymentMethod === 'wechat' && paymentResult.paymentCredential) {
+        // 调用微信支付
+        await this.processWechatPayment(paymentResult);
+      } else if (paymentMethod === 'balance') {
+        // 余额支付直接成功
+        wx.showToast({
+          title: '支付成功',
+          icon: 'success'
+        });
+        // 更新订单状态
+        this.updateOrderStatus(order.id, 'pending_shipment', '待发货');
+      }
+
+    } catch (error) {
+      wx.hideLoading();
+      console.error('支付失败:', error);
+      wx.showToast({
+        title: error.message || '支付失败',
+        icon: 'none'
+      });
+    }
+  },
+
+  // 创建支付
+  async createPayment(orderId, paymentMethod) {
+    return new Promise((resolve, reject) => {
+      wx.request({
+        url: 'http://localhost:3000/api/payment/order',
+        method: 'POST',
+        header: {
+          'Authorization': `Bearer ${wx.getStorageSync('token') || 'mock_token'}`,
+          'Content-Type': 'application/json'
+        },
+        data: {
+          orderId: orderId,
+          paymentMethod: paymentMethod
+        },
+        success: (res) => {
+          if (res.data.success) {
+            resolve(res.data.data);
+          } else {
+            reject(new Error(res.data.message || '创建支付失败'));
+          }
+        },
+        fail: (err) => {
+          reject(new Error('网络请求失败'));
+        }
+      });
+    });
+  },
+
+  // 处理微信支付
+  async processWechatPayment(paymentData) {
+    return new Promise((resolve, reject) => {
+      wx.requestPayment({
+        timeStamp: paymentData.paymentCredential.timeStamp,
+        nonceStr: paymentData.paymentCredential.nonceStr,
+        package: paymentData.paymentCredential.package,
+        signType: paymentData.paymentCredential.signType,
+        paySign: paymentData.paymentCredential.paySign,
+        success: (res) => {
+          wx.showToast({
+            title: '支付成功',
+            icon: 'success'
+          });
+          // 查询支付状态
+          this.queryPaymentStatus(paymentData.paymentId);
+          resolve(res);
+        },
+        fail: (err) => {
+          if (err.errMsg.includes('cancel')) {
+            wx.showToast({
+              title: '支付已取消',
+              icon: 'none'
+            });
+          } else {
+            wx.showToast({
+              title: '支付失败',
+              icon: 'none'
+            });
+          }
+          reject(err);
+        }
+      });
+    });
+  },
+
+  // 查询支付状态
+  async queryPaymentStatus(paymentId) {
+    try {
+      const result = await new Promise((resolve, reject) => {
+        wx.request({
+          url: `http://localhost:3000/api/payment/${paymentId}/status`,
+          method: 'GET',
+          header: {
+            'Authorization': `Bearer ${wx.getStorageSync('token') || 'mock_token'}`
+          },
+          success: (res) => {
+            if (res.data.success) {
+              resolve(res.data.data);
+            } else {
+              reject(new Error(res.data.message));
+            }
+          },
+          fail: reject
+        });
+      });
+
+      if (result.status === 'success') {
+        // 支付成功，刷新订单列表
+        this.loadOrders();
+      }
+    } catch (error) {
+      console.error('查询支付状态失败:', error);
+    }
   },
 
   // 取消订单
@@ -331,9 +457,29 @@ Page({
   // 申请退款
   applyRefund(e) {
     const order = e.currentTarget.dataset.order;
-    wx.showToast({
-      title: '退款申请功能开发中',
-      icon: 'none'
+
+    // 检查订单是否可以申请退款
+    if (order.status !== 'pending_shipment' && order.status !== 'shipped' && order.status !== 'completed') {
+      wx.showToast({
+        title: '当前订单状态不支持退款',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 跳转到退款申请页面
+    wx.navigateTo({
+      url: `/pages/return/return?orderId=${order.id}&type=return`,
+      success: () => {
+        console.log('跳转到退款申请页面成功');
+      },
+      fail: (err) => {
+        console.error('跳转退款申请页面失败:', err);
+        wx.showToast({
+          title: '页面跳转失败',
+          icon: 'none'
+        });
+      }
     });
   },
 

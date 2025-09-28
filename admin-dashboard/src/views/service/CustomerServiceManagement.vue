@@ -1039,7 +1039,151 @@ const updateServiceStatus = () => {
 
 // 导出聊天记录
 const exportChatHistory = () => {
-  alert('导出聊天记录功能开发中...')
+  try {
+    // 获取所有会话数据
+    const allChats = chats.value
+
+    if (allChats.length === 0) {
+      alert('暂无聊天记录可导出')
+      return
+    }
+
+    // 构建导出数据
+    const exportData = []
+
+    allChats.forEach(chat => {
+      chat.messages.forEach(message => {
+        exportData.push({
+          chatId: chat.id,
+          userId: chat.user.id,
+          userNickname: chat.user.nickname,
+          userPhone: chat.user.phone,
+          memberLevel: chat.user.memberLevel,
+          messageId: message.id,
+          messageType: message.type,
+          contentType: message.contentType,
+          content: message.contentType === 'text' ? message.content : `[${message.contentType}]`,
+          senderName: message.senderName || '用户',
+          timestamp: message.timestamp,
+          messageTime: formatDate(message.timestamp),
+          chatStatus: chat.status,
+          chatPriority: chat.priority || 'normal',
+          assignedTo: chat.assignedTo || '未分配'
+        })
+      })
+    })
+
+    // 构建CSV头部
+    const csvHeaders = [
+      '会话ID',
+      '用户ID',
+      '用户昵称',
+      '用户手机',
+      '会员等级',
+      '消息ID',
+      '消息类型',
+      '内容类型',
+      '消息内容',
+      '发送者',
+      '发送时间',
+      '会话状态',
+      '优先级',
+      '分配客服'
+    ]
+
+    // 构建CSV内容
+    const csvRows = exportData.map(row => [
+      row.chatId,
+      row.userId,
+      row.userNickname,
+      row.userPhone,
+      row.memberLevel,
+      row.messageId,
+      getMessageTypeText(row.messageType),
+      getContentTypeText(row.contentType),
+      `"${row.content.replace(/"/g, '""')}"`, // 处理特殊字符
+      row.senderName,
+      row.messageTime,
+      getStatusText(row.chatStatus),
+      getPriorityText(row.chatPriority),
+      row.assignedTo
+    ])
+
+    // 合并头部和数据
+    const csvContent = [csvHeaders, ...csvRows]
+      .map(row => row.join(','))
+      .join('\n')
+
+    // 添加BOM以支持中文
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], {
+      type: 'text/csv;charset=utf-8;'
+    })
+
+    // 创建下载链接
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+
+    // 生成文件名
+    const now = new Date()
+    const dateStr = now.toISOString().slice(0, 19).replace(/[:-]/g, '').replace('T', '_')
+    link.setAttribute('download', `客服聊天记录_${dateStr}.csv`)
+
+    // 触发下载
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 清理资源
+    URL.revokeObjectURL(url)
+
+    // 显示成功消息
+    alert(`成功导出 ${exportData.length} 条聊天记录！`)
+
+    // 记录操作日志
+    console.log('客服聊天记录导出成功', {
+      exportTime: new Date().toISOString(),
+      recordCount: exportData.length,
+      chatCount: allChats.length,
+      operator: '当前客服'
+    })
+
+  } catch (error) {
+    console.error('导出聊天记录失败:', error)
+    alert('导出失败：' + error.message)
+  }
+}
+
+// 辅助函数：消息类型文本
+const getMessageTypeText = (type) => {
+  const typeMap = {
+    'user': '用户消息',
+    'service': '客服消息',
+    'system': '系统消息'
+  }
+  return typeMap[type] || type
+}
+
+// 辅助函数：内容类型文本
+const getContentTypeText = (type) => {
+  const typeMap = {
+    'text': '文本',
+    'image': '图片',
+    'file': '文件'
+  }
+  return typeMap[type] || type
+}
+
+// 辅助函数：优先级文本
+const getPriorityText = (priority) => {
+  const priorityMap = {
+    'high': '高优先级',
+    'normal': '普通',
+    'low': '低优先级'
+  }
+  return priorityMap[priority] || priority
 }
 
 // 添加快速回复

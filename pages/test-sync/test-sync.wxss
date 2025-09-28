@@ -1,0 +1,212 @@
+/* pages/test-sync/test-sync.wxss */
+.container {
+  padding: 40rpx;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+/* 测试标题 */
+.test-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #7f8c8d;
+}
+
+/* 测试控制按钮 */
+.test-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-bottom: 40rpx;
+}
+
+.test-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.test-btn.testing {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+  box-shadow: none;
+}
+
+.cleanup-btn {
+  background: #e67e22;
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+/* 测试进度 */
+.test-progress {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.progress-text {
+  font-size: 28rpx;
+  color: #2c3e50;
+  margin-bottom: 20rpx;
+  text-align: center;
+  font-weight: bold;
+}
+
+.progress-bar {
+  height: 16rpx;
+  background: #ecf0f1;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 8rpx;
+  transition: width 0.5s ease;
+}
+
+.progress-fill.success {
+  background: linear-gradient(90deg, #27ae60, #2ecc71);
+}
+
+.progress-fill.partial {
+  background: linear-gradient(90deg, #f39c12, #e67e22);
+}
+
+/* 测试结果列表 */
+.test-results {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.results-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.test-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.2s ease;
+}
+
+.test-item:last-child {
+  border-bottom: none;
+}
+
+.test-item:active {
+  background: #f8f9fa;
+}
+
+.test-status {
+  width: 60rpx;
+  text-align: center;
+}
+
+.status-icon {
+  font-size: 32rpx;
+}
+
+.test-info {
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+.test-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 8rpx;
+}
+
+.test-message {
+  font-size: 24rpx;
+  color: #27ae60;
+}
+
+.test-error {
+  font-size: 24rpx;
+  color: #e74c3c;
+}
+
+.test-arrow {
+  font-size: 32rpx;
+  color: #bdc3c7;
+  margin-left: 20rpx;
+}
+
+/* 测试说明 */
+.test-description {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.desc-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 20rpx;
+}
+
+.desc-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.desc-content text {
+  font-size: 26rpx;
+  color: #7f8c8d;
+  line-height: 1.5;
+}
+
+/* 底部按钮 */
+.bottom-actions {
+  display: flex;
+  justify-content: center;
+  padding: 20rpx 0;
+}
+
+.home-btn {
+  background: #34495e;
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 20rpx 60rpx;
+  font-size: 28rpx;
+}

@@ -619,6 +619,124 @@
         </div>
       </div>
     </div>
+
+    <!-- 兑换商品管理模态框 -->
+    <div v-if="showExchangeModal" class="modal-overlay" @click="closeExchangeModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h3>{{ editingExchangeItem ? '编辑兑换商品' : '添加兑换商品' }}</h3>
+          <button @click="closeExchangeModal" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>商品名称 *</label>
+            <input v-model="exchangeForm.name" type="text" placeholder="请输入商品名称" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>商品描述</label>
+            <textarea v-model="exchangeForm.description" placeholder="请输入商品描述" class="form-textarea"></textarea>
+          </div>
+          <div class="form-group">
+            <label>商品图片URL</label>
+            <input v-model="exchangeForm.image" type="url" placeholder="请输入图片链接" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>所需积分 *</label>
+            <input v-model="exchangeForm.pointsRequired" type="number" placeholder="请输入积分数量" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>库存数量 *</label>
+            <input v-model="exchangeForm.stock" type="number" placeholder="请输入库存数量" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>商品类别</label>
+            <select v-model="exchangeForm.category" class="form-select">
+              <option value="voucher">优惠券</option>
+              <option value="gift">实物礼品</option>
+              <option value="service">服务类</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeExchangeModal" class="cancel-btn">取消</button>
+          <button @click="saveExchangeItem" class="confirm-btn">{{ editingExchangeItem ? '更新' : '添加' }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 批量调整积分模态框 -->
+    <div v-if="showBatchAdjustModal" class="modal-overlay" @click="closeBatchAdjustModal">
+      <div class="modal-content large" @click.stop>
+        <div class="modal-header">
+          <h3>批量调整用户积分</h3>
+          <button @click="closeBatchAdjustModal" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>调整范围 *</label>
+            <select v-model="batchAdjustForm.userType" class="form-select">
+              <option value="all">所有用户</option>
+              <option value="conditional">按条件筛选</option>
+            </select>
+          </div>
+
+          <div v-if="batchAdjustForm.userType === 'conditional'" class="conditions-section">
+            <h4>筛选条件</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>会员等级</label>
+                <select v-model="batchAdjustForm.conditions.memberLevel" class="form-select">
+                  <option value="">不限</option>
+                  <option value="普通会员">普通会员</option>
+                  <option value="银牌会员">银牌会员</option>
+                  <option value="金牌会员">金牌会员</option>
+                  <option value="钻石会员">钻石会员</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>积分范围</label>
+                <div class="range-inputs">
+                  <input v-model="batchAdjustForm.conditions.minPoints" type="number" placeholder="最小积分" class="form-input small" />
+                  <span>至</span>
+                  <input v-model="batchAdjustForm.conditions.maxPoints" type="number" placeholder="最大积分" class="form-input small" />
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>注册时间范围</label>
+                <div class="date-range">
+                  <input v-model="batchAdjustForm.conditions.registerDateStart" type="date" class="form-input" />
+                  <span>至</span>
+                  <input v-model="batchAdjustForm.conditions.registerDateEnd" type="date" class="form-input" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>调整类型 *</label>
+            <select v-model="batchAdjustForm.adjustType" class="form-select">
+              <option value="add">增加积分</option>
+              <option value="subtract">减少积分</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>积分数量 *</label>
+            <input v-model="batchAdjustForm.points" type="number" placeholder="请输入积分数量" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>调整原因 *</label>
+            <textarea v-model="batchAdjustForm.reason" placeholder="请输入调整原因" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeBatchAdjustModal" class="cancel-btn">取消</button>
+          <button @click="confirmBatchAdjust" class="confirm-btn">确认调整</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -637,7 +755,10 @@ const pageSize = ref(20)
 const showRuleModal = ref(false)
 const showUserDetailModal = ref(false)
 const showAdjustModal = ref(false)
+const showExchangeModal = ref(false)
+const showBatchAdjustModal = ref(false)
 const editingRule = ref(null)
+const editingExchangeItem = ref(null)
 const currentUser = ref(null)
 
 // 统计数据
@@ -669,6 +790,29 @@ const adjustForm = ref({
   type: 'add',
   points: '',
   reason: ''
+})
+
+const exchangeForm = ref({
+  name: '',
+  description: '',
+  image: '',
+  pointsRequired: '',
+  stock: '',
+  category: 'voucher'
+})
+
+const batchAdjustForm = ref({
+  userType: 'all',
+  adjustType: 'add',
+  points: '',
+  reason: '',
+  conditions: {
+    memberLevel: '',
+    minPoints: '',
+    maxPoints: '',
+    registerDateStart: '',
+    registerDateEnd: ''
+  }
 })
 
 // 标签页配置
@@ -1100,17 +1244,189 @@ const confirmAdjust = () => {
 }
 
 // 兑换商品管理
-const addExchangeItem = () => alert('添加兑换商品功能开发中...')
-const editExchangeItem = () => alert('编辑兑换商品功能开发中...')
-const deleteExchangeItem = () => alert('删除兑换商品功能开发中...')
+const addExchangeItem = () => {
+  editingExchangeItem.value = null
+  exchangeForm.value = {
+    name: '',
+    description: '',
+    image: '',
+    pointsRequired: '',
+    stock: '',
+    category: 'voucher'
+  }
+  showExchangeModal.value = true
+}
+
+const editExchangeItem = (item) => {
+  editingExchangeItem.value = item
+  exchangeForm.value = { ...item }
+  showExchangeModal.value = true
+}
+
+const deleteExchangeItem = (item) => {
+  if (confirm(`确定要删除兑换商品"${item.name}"吗？此操作不可恢复。`)) {
+    const index = exchangeItems.value.findIndex(i => i.id === item.id)
+    if (index > -1) {
+      exchangeItems.value.splice(index, 1)
+      alert('删除成功')
+
+      // 记录操作日志
+      console.log('删除兑换商品', {
+        itemId: item.id,
+        itemName: item.name,
+        operator: '管理员',
+        deleteTime: new Date().toISOString()
+      })
+    }
+  }
+}
 const toggleItemStatus = (item) => {
   item.status = item.status === 'active' ? 'inactive' : 'active'
   alert(`商品已${item.status === 'active' ? '上架' : '下架'}`)
 }
 
 // 其他功能
-const adjustUserPoints = () => alert('批量调整积分功能开发中...')
-const exportStatistics = () => alert('导出统计报表功能开发中...')
+const adjustUserPoints = () => {
+  batchAdjustForm.value = {
+    userType: 'all',
+    adjustType: 'add',
+    points: '',
+    reason: '',
+    conditions: {
+      memberLevel: '',
+      minPoints: '',
+      maxPoints: '',
+      registerDateStart: '',
+      registerDateEnd: ''
+    }
+  }
+  showBatchAdjustModal.value = true
+}
+
+const exportStatistics = () => {
+  try {
+    // 准备导出数据
+    const exportData = []
+
+    // 导出积分来源统计
+    pointsStatistics.value.sourceStats.forEach(source => {
+      exportData.push({
+        type: '积分来源统计',
+        item: source.sourceName,
+        count: source.count,
+        totalPoints: source.totalPoints,
+        percentage: source.percentage,
+        average: source.average,
+        exportTime: new Date().toISOString()
+      })
+    })
+
+    // 导出兑换商品统计
+    pointsStatistics.value.topExchangeItems.forEach(item => {
+      exportData.push({
+        type: '热门兑换商品',
+        item: item.name,
+        count: item.exchangeCount,
+        totalPoints: '-',
+        percentage: '-',
+        average: '-',
+        exportTime: new Date().toISOString()
+      })
+    })
+
+    // 导出用户积分统计
+    usersList.value.forEach(user => {
+      exportData.push({
+        type: '用户积分统计',
+        item: `${user.nickname}(${user.phone})`,
+        count: '-',
+        totalPoints: user.currentPoints,
+        percentage: '-',
+        average: '-',
+        memberLevel: user.memberLevel,
+        totalEarned: user.totalEarned,
+        totalSpent: user.totalSpent,
+        expiringPoints: user.expiringPoints,
+        exportTime: new Date().toISOString()
+      })
+    })
+
+    // 构建CSV头部
+    const csvHeaders = [
+      '统计类型',
+      '项目名称',
+      '数量/次数',
+      '总积分',
+      '占比(%)',
+      '平均值',
+      '会员等级',
+      '累计获得',
+      '累计消费',
+      '即将过期',
+      '导出时间'
+    ]
+
+    // 构建CSV内容
+    const csvRows = exportData.map(row => [
+      row.type,
+      `"${row.item}"`,
+      row.count || '-',
+      row.totalPoints || '-',
+      row.percentage || '-',
+      row.average || '-',
+      row.memberLevel || '-',
+      row.totalEarned || '-',
+      row.totalSpent || '-',
+      row.expiringPoints || '-',
+      new Date(row.exportTime).toLocaleString('zh-CN')
+    ])
+
+    // 合并头部和数据
+    const csvContent = [csvHeaders, ...csvRows]
+      .map(row => row.join(','))
+      .join('\n')
+
+    // 添加BOM以支持中文
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], {
+      type: 'text/csv;charset=utf-8;'
+    })
+
+    // 创建下载链接
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+
+    // 生成文件名
+    const now = new Date()
+    const dateStr = now.toISOString().slice(0, 19).replace(/[:-]/g, '').replace('T', '_')
+    link.setAttribute('download', `积分统计报表_${statsTimeRange.value}_${dateStr}.csv`)
+
+    // 触发下载
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 清理资源
+    URL.revokeObjectURL(url)
+
+    // 显示成功消息
+    alert(`成功导出 ${exportData.length} 条统计数据！`)
+
+    // 记录操作日志
+    console.log('积分统计报表导出成功', {
+      exportTime: new Date().toISOString(),
+      recordCount: exportData.length,
+      timeRange: statsTimeRange.value,
+      operator: '管理员'
+    })
+
+  } catch (error) {
+    console.error('导出统计报表失败:', error)
+    alert('导出失败：' + error.message)
+  }
+}
 const filterRecords = () => {}
 const searchRecords = () => {}
 const searchUsers = () => {}
@@ -1134,6 +1450,122 @@ const closeUserDetailModal = () => {
 const closeAdjustModal = () => {
   showAdjustModal.value = false
   currentUser.value = null
+}
+
+const closeExchangeModal = () => {
+  showExchangeModal.value = false
+  editingExchangeItem.value = null
+}
+
+const closeBatchAdjustModal = () => {
+  showBatchAdjustModal.value = false
+}
+
+// 保存兑换商品
+const saveExchangeItem = () => {
+  if (!exchangeForm.value.name || !exchangeForm.value.pointsRequired || !exchangeForm.value.stock) {
+    alert('请填写必填字段')
+    return
+  }
+
+  if (editingExchangeItem.value) {
+    // 更新现有商品
+    Object.assign(editingExchangeItem.value, exchangeForm.value)
+    alert('商品更新成功')
+  } else {
+    // 添加新商品
+    const newItem = {
+      id: Date.now(),
+      ...exchangeForm.value,
+      pointsRequired: parseInt(exchangeForm.value.pointsRequired),
+      stock: parseInt(exchangeForm.value.stock),
+      exchangeCount: 0,
+      status: 'active',
+      image: exchangeForm.value.image || 'https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=100&h=100&fit=crop'
+    }
+    exchangeItems.value.push(newItem)
+    alert('商品添加成功')
+  }
+
+  closeExchangeModal()
+}
+
+// 确认批量调整积分
+const confirmBatchAdjust = () => {
+  if (!batchAdjustForm.value.points || !batchAdjustForm.value.reason) {
+    alert('请填写所有必填字段')
+    return
+  }
+
+  // 筛选用户
+  let targetUsers = usersList.value
+  const conditions = batchAdjustForm.value.conditions
+
+  if (batchAdjustForm.value.userType !== 'all') {
+    if (conditions.memberLevel) {
+      targetUsers = targetUsers.filter(user => user.memberLevel === conditions.memberLevel)
+    }
+    if (conditions.minPoints) {
+      targetUsers = targetUsers.filter(user => user.currentPoints >= parseInt(conditions.minPoints))
+    }
+    if (conditions.maxPoints) {
+      targetUsers = targetUsers.filter(user => user.currentPoints <= parseInt(conditions.maxPoints))
+    }
+    if (conditions.registerDateStart) {
+      targetUsers = targetUsers.filter(user => user.registerTime >= conditions.registerDateStart)
+    }
+    if (conditions.registerDateEnd) {
+      targetUsers = targetUsers.filter(user => user.registerTime <= conditions.registerDateEnd + ' 23:59:59')
+    }
+  }
+
+  if (targetUsers.length === 0) {
+    alert('没有符合条件的用户')
+    return
+  }
+
+  if (!confirm(`确定要为 ${targetUsers.length} 个用户${batchAdjustForm.value.adjustType === 'add' ? '增加' : '减少'} ${batchAdjustForm.value.points} 积分吗？`)) {
+    return
+  }
+
+  const points = parseInt(batchAdjustForm.value.points)
+  const adjustment = batchAdjustForm.value.adjustType === 'add' ? points : -points
+
+  // 批量调整用户积分
+  targetUsers.forEach(user => {
+    user.currentPoints += adjustment
+    if (batchAdjustForm.value.adjustType === 'add') {
+      user.totalEarned += points
+    } else {
+      user.totalSpent += points
+    }
+
+    // 添加积分记录
+    const newRecord = {
+      id: Date.now() + Math.random(),
+      user: user,
+      type: batchAdjustForm.value.adjustType === 'add' ? 'earn' : 'spend',
+      points: points,
+      currentBalance: user.currentPoints,
+      relatedOrder: null,
+      reason: `批量调整：${batchAdjustForm.value.reason}`,
+      createTime: new Date().toISOString()
+    }
+    pointsRecords.value.unshift(newRecord)
+  })
+
+  closeBatchAdjustModal()
+  alert(`成功为 ${targetUsers.length} 个用户调整积分`)
+
+  // 记录操作日志
+  console.log('批量积分调整成功', {
+    adjustTime: new Date().toISOString(),
+    affectedUsers: targetUsers.length,
+    adjustType: batchAdjustForm.value.adjustType,
+    points: points,
+    reason: batchAdjustForm.value.reason,
+    operator: '管理员'
+  })
 }
 
 // 辅助函数
@@ -2170,6 +2602,73 @@ const formatDate = (dateString) => {
   .modal-content {
     width: 95%;
     margin: 10px;
+  }
+}
+
+/* 新增模态框样式 */
+.conditions-section {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 15px;
+  margin: 15px 0;
+  background: #f8f9fa;
+}
+
+.conditions-section h4 {
+  margin: 0 0 15px 0;
+  color: #333;
+  font-size: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-input.small {
+  flex: 1;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.date-range .form-input {
+  flex: 1;
+}
+
+.range-inputs span,
+.date-range span {
+  color: #666;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .range-inputs,
+  .date-range {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .range-inputs span,
+  .date-range span {
+    text-align: center;
   }
 }
 </style>

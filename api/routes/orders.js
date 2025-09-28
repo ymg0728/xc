@@ -38,7 +38,16 @@ router.get('/:orderId/shipping', auth, orderController.getShippingInfo);
 // 获取所有订单（管理员）
 router.get('/admin/all', adminAuth, orderController.getAllOrders);
 
+// 获取订单统计（管理员）
+router.get('/admin/stats', adminAuth, orderController.getAdminOrderStats);
+
 // 更新订单状态（管理员）
 router.put('/admin/:orderId/status', adminAuth, orderController.updateOrderStatus);
+
+// 批量操作订单（管理员）
+router.post('/admin/batch', adminAuth, orderController.batchUpdateOrders);
+
+// 导出订单（管理员）
+router.get('/admin/export', adminAuth, orderController.exportOrders);
 
 module.exports = router;

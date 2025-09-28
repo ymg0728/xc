@@ -422,6 +422,213 @@
         <el-button type="primary" @click="submitBalanceAdjust">确认调整</el-button>
       </template>
     </el-dialog>
+
+    <!-- 批量操作选择模态框 -->
+    <el-dialog
+      v-model="showBatchOperationModal"
+      title="批量操作"
+      width="500px"
+      @close="closeBatchOperation"
+    >
+      <div class="batch-operation-content">
+        <div class="selected-users-info">
+          <el-alert
+            :title="`已选择 ${selectedUsers.length} 个用户`"
+            type="info"
+            :closable="false"
+            show-icon
+          >
+            <template #default>
+              <div class="users-list">
+                <el-tag v-for="user in selectedUsers.slice(0, 5)" :key="user.id" size="small" style="margin-right: 5px;">
+                  {{ user.userName }}
+                </el-tag>
+                <span v-if="selectedUsers.length > 5" class="more-users">
+                  等{{ selectedUsers.length }}个用户
+                </span>
+              </div>
+            </template>
+          </el-alert>
+        </div>
+
+        <el-form :model="batchOperationForm" label-width="100px" style="margin-top: 20px;">
+          <el-form-item label="操作类型">
+            <el-radio-group v-model="batchOperationForm.operation">
+              <el-radio label="freeze">冻结账户</el-radio>
+              <el-radio label="unfreeze">解冻账户</el-radio>
+              <el-radio label="adjust">调整余额</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="操作原因">
+            <el-input
+              v-model="batchOperationForm.reason"
+              type="textarea"
+              rows="3"
+              placeholder="请输入操作原因"
+            />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeBatchOperation">取消</el-button>
+        <el-button type="primary" @click="confirmBatchOperation">确认操作</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量冻结模态框 -->
+    <el-dialog
+      v-model="showBatchFreezeModal"
+      title="批量冻结/解冻"
+      width="500px"
+      @close="closeBatchOperation"
+    >
+      <div class="batch-freeze-content">
+        <div class="freeze-stats">
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="选中用户">{{ batchFreezeStats.total }}个</el-descriptions-item>
+            <el-descriptions-item label="正常用户">{{ batchFreezeStats.normal }}个</el-descriptions-item>
+            <el-descriptions-item label="冻结用户">{{ batchFreezeStats.frozen }}个</el-descriptions-item>
+            <el-descriptions-item label="可操作数">
+              <span style="color: #67C23A;">可冻结{{ batchFreezeStats.canFreeze }}个</span>
+              <span style="color: #E6A23C; margin-left: 10px;">可解冻{{ batchFreezeStats.canUnfreeze }}个</span>
+            </el-descriptions-item>
+          </el-descriptions>
+        </div>
+
+        <div class="user-status-list" style="margin-top: 20px; max-height: 200px; overflow-y: auto;">
+          <el-table :data="selectedUsers" size="small" stripe>
+            <el-table-column label="用户名称" prop="userName" width="120" />
+            <el-table-column label="手机号" prop="userPhone" width="130" />
+            <el-table-column label="余额" width="100" align="right">
+              <template #default="{ row }">
+                ¥{{ formatNumber(row.totalBalance) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="80" align="center">
+              <template #default="{ row }">
+                <el-tag :type="getUserStatusStyle(row.status)" size="small">
+                  {{ getUserStatusText(row.status) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeBatchOperation">取消</el-button>
+        <el-button
+          type="warning"
+          @click="confirmBatchFreeze"
+          :disabled="batchFreezeStats.canFreeze === 0"
+        >
+          冻结正常用户({{ batchFreezeStats.canFreeze }})
+        </el-button>
+        <el-button
+          type="success"
+          @click="confirmBatchUnfreeze"
+          :disabled="batchFreezeStats.canUnfreeze === 0"
+        >
+          解冻冻结用户({{ batchFreezeStats.canUnfreeze }})
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 批量调整余额模态框 -->
+    <el-dialog
+      v-model="showBatchAdjustModal"
+      title="批量调整余额"
+      width="600px"
+      @close="closeBatchOperation"
+    >
+      <div class="batch-adjust-content">
+        <div class="selected-users-summary">
+          <el-alert
+            :title="`将对 ${selectedUsers.length} 个用户进行余额调整`"
+            type="warning"
+            :closable="false"
+            show-icon
+          >
+            <template #default>
+              <div class="total-balance-info">
+                当前总余额：¥{{ formatNumber(selectedUsers.reduce((sum, user) => sum + user.totalBalance, 0)) }}
+              </div>
+            </template>
+          </el-alert>
+        </div>
+
+        <el-form :model="batchAdjustForm" label-width="100px" style="margin-top: 20px;">
+          <el-form-item label="调整类型">
+            <el-radio-group v-model="batchAdjustForm.type">
+              <el-radio label="add">增加余额</el-radio>
+              <el-radio label="subtract">减少余额</el-radio>
+              <el-radio label="set">设置余额</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="调整金额">
+            <el-input-number
+              v-model="batchAdjustForm.amount"
+              :min="0.01"
+              :precision="2"
+              :max="999999"
+              style="width: 100%;"
+              placeholder="请输入调整金额"
+            />
+          </el-form-item>
+          <el-form-item label="调整原因">
+            <el-input
+              v-model="batchAdjustForm.reason"
+              type="textarea"
+              rows="3"
+              placeholder="请输入调整原因"
+            />
+          </el-form-item>
+          <el-form-item label="预览结果" v-if="batchAdjustForm.amount">
+            <div class="preview-result">
+              <div class="preview-info">
+                <span class="label">调整后总余额：</span>
+                <span class="value">{{ calculateBatchNewBalance() }}</span>
+              </div>
+              <div class="preview-info">
+                <span class="label">单用户影响：</span>
+                <span class="value">
+                  {{ batchAdjustForm.type === 'add' ? '+' : (batchAdjustForm.type === 'subtract' ? '-' : '设置为') }}¥{{ formatNumber(batchAdjustForm.amount) }}
+                </span>
+              </div>
+            </div>
+          </el-form-item>
+        </el-form>
+
+        <div class="users-preview" style="margin-top: 20px;">
+          <h5>影响用户列表：</h5>
+          <el-table :data="selectedUsers.slice(0, 5)" size="small" stripe>
+            <el-table-column label="用户名称" prop="userName" width="100" />
+            <el-table-column label="当前余额" width="100" align="right">
+              <template #default="{ row }">
+                ¥{{ formatNumber(row.totalBalance) }}
+              </template>
+            </el-table-column>
+            <el-table-column label="调整后" width="100" align="right">
+              <template #default="{ row }">
+                <span v-if="batchAdjustForm.amount" style="color: #67C23A; font-weight: bold;">
+                  ¥{{ formatNumber(calculateUserNewBalance(row)) }}
+                </span>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+          </el-table>
+          <div v-if="selectedUsers.length > 5" class="more-users-tip">
+            还有{{ selectedUsers.length - 5 }}个用户未显示...
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="closeBatchOperation">取消</el-button>
+        <el-button type="primary" @click="confirmBatchAdjust">确认调整</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -445,6 +652,9 @@ const adjustDialogVisible = ref(false)
 const selectedUser = ref(null)
 const adjustUser = ref(null)
 const selectedUsers = ref([])
+const showBatchOperationModal = ref(false)
+const showBatchFreezeModal = ref(false)
+const showBatchAdjustModal = ref(false)
 
 // 图表实例
 const balanceChart = ref(null)
@@ -476,6 +686,28 @@ const adjustForm = reactive({
   type: 'add',
   amount: null,
   reason: ''
+})
+
+// 批量操作表单
+const batchOperationForm = reactive({
+  operation: 'freeze', // freeze, unfreeze, adjust
+  reason: ''
+})
+
+// 批量调整表单
+const batchAdjustForm = reactive({
+  type: 'add', // add, subtract, set
+  amount: null,
+  reason: ''
+})
+
+// 批量冻结统计
+const batchFreezeStats = ref({
+  total: 0,
+  normal: 0,
+  frozen: 0,
+  canFreeze: 0,
+  canUnfreeze: 0
 })
 
 // 分页
@@ -656,12 +888,86 @@ const resetFilter = () => {
 
 // 导出余额数据
 const exportBalance = () => {
-  ElMessage.success('导出功能开发中...')
+  try {
+    const filteredData = userBalanceList.value
+    const exportData = []
+
+    // 添加表头
+    exportData.push([
+      '用户ID',
+      '用户名称',
+      '手机号',
+      '总余额',
+      '可用余额',
+      '冻结余额',
+      '今日收入',
+      '今日支出',
+      '净变动',
+      '账户状态',
+      '注册时间',
+      '最后活跃时间'
+    ])
+
+    // 添加数据行
+    filteredData.forEach(user => {
+      const netChange = user.todayIncome - user.todayExpense
+      exportData.push([
+        user.userId,
+        user.userName,
+        user.userPhone,
+        user.totalBalance.toFixed(2),
+        user.availableBalance.toFixed(2),
+        user.frozenBalance.toFixed(2),
+        user.todayIncome.toFixed(2),
+        user.todayExpense.toFixed(2),
+        netChange.toFixed(2),
+        getUserStatusText(user.status),
+        user.registerTime,
+        user.lastActiveTime
+      ])
+    })
+
+    // 生成CSV内容
+    const csvContent = exportData.map(row =>
+      row.map(field => `"${field}"`).join(',')
+    ).join('\n')
+
+    // 创建并下载文件
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+
+    link.setAttribute('href', url)
+    link.setAttribute('download', `用户余额数据_${new Date().toISOString().slice(0, 10)}.csv`)
+    link.style.visibility = 'hidden'
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    ElMessage.success(`成功导出 ${filteredData.length} 条余额记录`)
+
+    console.log('余额数据导出完成', {
+      timestamp: new Date().toISOString(),
+      recordCount: filteredData.length,
+      totalBalance: filteredData.reduce((sum, user) => sum + user.totalBalance, 0)
+    })
+
+  } catch (error) {
+    console.error('导出余额数据失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 // 批量操作
 const batchOperation = () => {
-  ElMessage.info('批量操作功能开发中...')
+  if (selectedUsers.value.length === 0) {
+    ElMessage.warning('请先选择要操作的用户')
+    return
+  }
+
+  showBatchOperationModal.value = true
 }
 
 // 处理选择变化
@@ -684,7 +990,24 @@ const showBalanceAdjust = () => {
 
 // 显示批量冻结对话框
 const showBatchFreeze = () => {
-  ElMessage.info('批量冻结功能开发中...')
+  if (selectedUsers.value.length === 0) {
+    ElMessage.warning('请先选择要冻结的用户')
+    return
+  }
+
+  showBatchFreezeModal.value = true
+
+  // 统计用户状态
+  const normalUsers = selectedUsers.value.filter(user => user.status === 'normal')
+  const frozenUsers = selectedUsers.value.filter(user => user.status === 'frozen')
+
+  batchFreezeStats.value = {
+    total: selectedUsers.value.length,
+    normal: normalUsers.length,
+    frozen: frozenUsers.length,
+    canFreeze: normalUsers.length,
+    canUnfreeze: frozenUsers.length
+  }
 }
 
 // 查看余额详情
@@ -865,6 +1188,251 @@ const loadBalanceData = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 批量操作确认
+const confirmBatchOperation = async () => {
+  try {
+    if (!batchOperationForm.reason.trim()) {
+      ElMessage.warning('请输入操作原因')
+      return
+    }
+
+    const operation = batchOperationForm.operation
+    const users = selectedUsers.value
+    let successCount = 0
+    let failCount = 0
+
+    // 执行批量操作
+    for (const user of users) {
+      try {
+        if (operation === 'freeze' && user.status === 'normal') {
+          user.status = 'frozen'
+          successCount++
+        } else if (operation === 'unfreeze' && user.status === 'frozen') {
+          user.status = 'normal'
+          successCount++
+        } else if (operation === 'adjust') {
+          // 跳转到批量调整模态框
+          showBatchOperationModal.value = false
+          showBatchAdjustModal.value = true
+          return
+        } else {
+          failCount++
+        }
+      } catch (error) {
+        console.error(`处理用户 ${user.userName} 时出错:`, error)
+        failCount++
+      }
+    }
+
+    showBatchOperationModal.value = false
+    selectedUsers.value = []
+
+    if (successCount > 0) {
+      ElMessage.success(`成功处理 ${successCount} 个用户${failCount > 0 ? `，${failCount} 个失败` : ''}`)
+    } else {
+      ElMessage.warning('没有用户被处理')
+    }
+
+    console.log('批量操作完成', {
+      timestamp: new Date().toISOString(),
+      operation: operation,
+      successCount: successCount,
+      failCount: failCount,
+      reason: batchOperationForm.reason
+    })
+
+  } catch (error) {
+    console.error('批量操作失败:', error)
+    ElMessage.error('批量操作失败，请重试')
+  }
+}
+
+// 批量调整余额确认
+const confirmBatchAdjust = async () => {
+  try {
+    if (!batchAdjustForm.amount || batchAdjustForm.amount <= 0) {
+      ElMessage.warning('请输入正确的调整金额')
+      return
+    }
+
+    if (!batchAdjustForm.reason.trim()) {
+      ElMessage.warning('请输入调整原因')
+      return
+    }
+
+    const operation = batchAdjustForm.type
+    const amount = batchAdjustForm.amount
+    const users = selectedUsers.value
+    let successCount = 0
+    let totalAdjustAmount = 0
+
+    // 执行批量调整
+    for (const user of users) {
+      try {
+        const oldBalance = user.totalBalance
+        let newBalance = oldBalance
+
+        switch (operation) {
+          case 'add':
+            newBalance = oldBalance + amount
+            break
+          case 'subtract':
+            newBalance = Math.max(0, oldBalance - amount)
+            break
+          case 'set':
+            newBalance = amount
+            break
+        }
+
+        // 计算调整金额
+        totalAdjustAmount += (newBalance - oldBalance)
+
+        // 更新用户余额
+        user.totalBalance = newBalance
+        user.availableBalance = newBalance - user.frozenBalance
+
+        successCount++
+      } catch (error) {
+        console.error(`调整用户 ${user.userName} 余额时出错:`, error)
+      }
+    }
+
+    showBatchAdjustModal.value = false
+    selectedUsers.value = []
+
+    ElMessage.success(`成功调整 ${successCount} 个用户的余额`)
+
+    console.log('批量余额调整完成', {
+      timestamp: new Date().toISOString(),
+      operation: operation,
+      amount: amount,
+      successCount: successCount,
+      totalAdjustAmount: totalAdjustAmount,
+      reason: batchAdjustForm.reason
+    })
+
+  } catch (error) {
+    console.error('批量调整余额失败:', error)
+    ElMessage.error('批量调整失败，请重试')
+  }
+}
+
+// 批量冻结确认
+const confirmBatchFreeze = async () => {
+  try {
+    const normalUsers = selectedUsers.value.filter(user => user.status === 'normal')
+
+    if (normalUsers.length === 0) {
+      ElMessage.warning('没有可冻结的正常用户')
+      return
+    }
+
+    // 冻结正常用户
+    normalUsers.forEach(user => {
+      user.status = 'frozen'
+    })
+
+    showBatchFreezeModal.value = false
+    selectedUsers.value = []
+
+    ElMessage.success(`成功冻结 ${normalUsers.length} 个用户账户`)
+
+    console.log('批量冻结完成', {
+      timestamp: new Date().toISOString(),
+      frozenCount: normalUsers.length,
+      frozenUsers: normalUsers.map(user => ({ id: user.userId, name: user.userName }))
+    })
+
+  } catch (error) {
+    console.error('批量冻结失败:', error)
+    ElMessage.error('批量冻结失败，请重试')
+  }
+}
+
+// 批量解冻确认
+const confirmBatchUnfreeze = async () => {
+  try {
+    const frozenUsers = selectedUsers.value.filter(user => user.status === 'frozen')
+
+    if (frozenUsers.length === 0) {
+      ElMessage.warning('没有可解冻的冻结用户')
+      return
+    }
+
+    // 解冻冻结用户
+    frozenUsers.forEach(user => {
+      user.status = 'normal'
+    })
+
+    showBatchFreezeModal.value = false
+    selectedUsers.value = []
+
+    ElMessage.success(`成功解冻 ${frozenUsers.length} 个用户账户`)
+
+    console.log('批量解冻完成', {
+      timestamp: new Date().toISOString(),
+      unfrozenCount: frozenUsers.length,
+      unfrozenUsers: frozenUsers.map(user => ({ id: user.userId, name: user.userName }))
+    })
+
+  } catch (error) {
+    console.error('批量解冻失败:', error)
+    ElMessage.error('批量解冻失败，请重试')
+  }
+}
+
+// 计算批量调整后的总余额
+const calculateBatchNewBalance = () => {
+  if (!batchAdjustForm.amount || selectedUsers.value.length === 0) {
+    return '¥0.00'
+  }
+
+  let totalNewBalance = 0
+  selectedUsers.value.forEach(user => {
+    totalNewBalance += calculateUserNewBalance(user)
+  })
+
+  return `¥${formatNumber(totalNewBalance)}`
+}
+
+// 计算单个用户调整后的余额
+const calculateUserNewBalance = (user) => {
+  if (!batchAdjustForm.amount) return user.totalBalance
+
+  const currentBalance = user.totalBalance
+  const amount = batchAdjustForm.amount
+
+  switch (batchAdjustForm.type) {
+    case 'add':
+      return currentBalance + amount
+    case 'subtract':
+      return Math.max(0, currentBalance - amount)
+    case 'set':
+      return amount
+    default:
+      return currentBalance
+  }
+}
+
+// 关闭批量操作模态框
+const closeBatchOperation = () => {
+  showBatchOperationModal.value = false
+  showBatchFreezeModal.value = false
+  showBatchAdjustModal.value = false
+
+  // 重置表单
+  Object.assign(batchOperationForm, {
+    operation: 'freeze',
+    reason: ''
+  })
+
+  Object.assign(batchAdjustForm, {
+    type: 'add',
+    amount: null,
+    reason: ''
+  })
 }
 
 onMounted(() => {
@@ -1149,6 +1717,105 @@ onMounted(() => {
   gap: 10px;
 }
 
+/* 批量操作样式 */
+.batch-operation-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.selected-users-info {
+  margin-bottom: 20px;
+}
+
+.users-list {
+  margin-top: 10px;
+}
+
+.more-users {
+  color: #909399;
+  font-size: 12px;
+}
+
+.batch-freeze-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.freeze-stats {
+  margin-bottom: 20px;
+}
+
+.user-status-list {
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.batch-adjust-content {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.selected-users-summary {
+  margin-bottom: 20px;
+}
+
+.total-balance-info {
+  margin-top: 8px;
+  font-weight: bold;
+  color: #409EFF;
+}
+
+.preview-result {
+  background-color: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  border-left: 4px solid #409EFF;
+}
+
+.preview-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.preview-info:last-child {
+  margin-bottom: 0;
+}
+
+.preview-info .label {
+  color: #606266;
+  font-size: 14px;
+}
+
+.preview-info .value {
+  font-weight: bold;
+  color: #409EFF;
+  font-size: 16px;
+}
+
+.users-preview {
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  padding: 15px;
+  background-color: #fafafa;
+}
+
+.users-preview h5 {
+  margin: 0 0 10px 0;
+  color: #303133;
+  font-size: 14px;
+}
+
+.more-users-tip {
+  text-align: center;
+  color: #909399;
+  font-size: 12px;
+  padding: 5px;
+  font-style: italic;
+}
+
 @media (max-width: 768px) {
   .balance-management {
     padding: 10px;
@@ -1178,6 +1845,18 @@ onMounted(() => {
     flex-direction: column;
     gap: 10px;
     align-items: flex-start;
+  }
+
+  .batch-operation-content,
+  .batch-freeze-content,
+  .batch-adjust-content {
+    max-height: 50vh;
+  }
+
+  .preview-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>

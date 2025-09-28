@@ -5,6 +5,7 @@
     "pages/cart/cart",
     "pages/category/category",
     "pages/profile/profile",
+    "pages/test-sync/test-sync",
     "pages/member/member",
     "pages/member-upgrade/member-upgrade",
     "pages/register/register",
@@ -25,7 +26,10 @@
     "pages/faq/faq",
     "pages/return/return",
     "pages/feedback/feedback",
-    "pages/logistics/logistics"
+    "pages/logistics/logistics",
+    "pages/checkout/checkout",
+    "pages/signin/signin",
+    "pages/points-history/points-history"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -72,6 +76,7 @@
       }
     ]
   },
+  "usingComponents": {},
   "style": "v2",
   "sitemapLocation": "sitemap.json"
 }

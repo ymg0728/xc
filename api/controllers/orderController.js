@@ -714,6 +714,163 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// 获取订单统计（管理员）
+const getAdminOrderStats = async (req, res) => {
+  try {
+    const stats = await Order.aggregate([
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+          totalAmount: { $sum: '$totalAmount' }
+        }
+      }
+    ]);
+
+    const totalOrders = await Order.countDocuments();
+    const totalRevenue = await Order.aggregate([
+      { $match: { status: { $in: ['shipped', 'completed'] } } },
+      { $group: { _id: null, total: { $sum: '$totalAmount' } } }
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        stats: {
+          total: totalOrders,
+          pending_payment: stats.find(s => s._id === 'pending_payment')?.count || 0,
+          pending_shipment: stats.find(s => s._id === 'pending_shipment')?.count || 0,
+          shipped: stats.find(s => s._id === 'shipped')?.count || 0,
+          completed: stats.find(s => s._id === 'completed')?.count || 0,
+          cancelled: stats.find(s => s._id === 'cancelled')?.count || 0,
+          revenue: totalRevenue[0]?.total || 0
+        }
+      }
+    });
+
+  } catch (error) {
+    logger.error('获取管理员订单统计失败:', error);
+    res.status(500).json({
+      success: false,
+      message: '获取统计失败',
+      code: 'GET_ADMIN_STATS_FAILED'
+    });
+  }
+};
+
+// 批量操作订单（管理员）
+const batchUpdateOrders = async (req, res) => {
+  try {
+    const { orderIds, action } = req.body;
+
+    if (!orderIds || !orderIds.length) {
+      return res.status(400).json({
+        success: false,
+        message: '请选择要操作的订单',
+        code: 'ORDER_IDS_REQUIRED'
+      });
+    }
+
+    let updateData = {};
+    switch (action) {
+      case 'confirm':
+        updateData.status = 'pending_shipment';
+        break;
+      case 'ship':
+        updateData.status = 'shipped';
+        break;
+      case 'complete':
+        updateData.status = 'completed';
+        break;
+      case 'cancel':
+        updateData.status = 'cancelled';
+        break;
+      default:
+        return res.status(400).json({
+          success: false,
+          message: '不支持的操作类型',
+          code: 'INVALID_ACTION'
+        });
+    }
+
+    const result = await Order.updateMany(
+      { _id: { $in: orderIds } },
+      { $set: updateData }
+    );
+
+    logger.info(`管理员批量操作订单: ${action}`, {
+      adminId: req.user.id,
+      orderIds,
+      modifiedCount: result.modifiedCount
+    });
+
+    res.json({
+      success: true,
+      data: {
+        modifiedCount: result.modifiedCount
+      }
+    });
+
+  } catch (error) {
+    logger.error('批量操作订单失败:', error);
+    res.status(500).json({
+      success: false,
+      message: '批量操作失败',
+      code: 'BATCH_UPDATE_FAILED'
+    });
+  }
+};
+
+// 导出订单（管理员）
+const exportOrders = async (req, res) => {
+  try {
+    const { status, startDate, endDate } = req.query;
+
+    let query = {};
+
+    if (status && status !== 'all') {
+      query.status = status;
+    }
+
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) query.createdAt.$gte = new Date(startDate);
+      if (endDate) query.createdAt.$lte = new Date(endDate);
+    }
+
+    const orders = await Order.find(query)
+      .populate('userId', 'nickname phone')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // 构建CSV数据
+    const csvData = orders.map(order => ({
+      '订单号': order.orderNumber,
+      '用户': order.userId?.nickname || '未知用户',
+      '手机号': order.userId?.phone || '',
+      '状态': order.status,
+      '总金额': order.totalAmount,
+      '创建时间': new Date(order.createdAt).toLocaleString('zh-CN')
+    }));
+
+    res.json({
+      success: true,
+      data: {
+        orders: csvData,
+        total: csvData.length
+      }
+    });
+
+  } catch (error) {
+    logger.error('导出订单失败:', error);
+    res.status(500).json({
+      success: false,
+      message: '导出失败',
+      code: 'EXPORT_ORDERS_FAILED'
+    });
+  }
+};
+
 module.exports = {
   createOrder,
   getOrders,
@@ -724,5 +881,8 @@ module.exports = {
   getOrderStats,
   getShippingInfo,
   getAllOrders,
-  updateOrderStatus
+  updateOrderStatus,
+  getAdminOrderStats,
+  batchUpdateOrders,
+  exportOrders
 };

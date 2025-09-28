@@ -1,0 +1,454 @@
+/* pages/signin/signin.wxss */
+
+.signin-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding-bottom: 40rpx;
+}
+
+/* 签到头部状态 */
+.signin-header {
+  background: white;
+  margin: 20rpx;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.signin-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-info {
+  flex: 1;
+}
+
+.status-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.signed-text {
+  color: #4CAF50;
+}
+
+.unsigned-text {
+  color: #FF9800;
+}
+
+.status-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.signin-button-wrapper {
+  margin-left: 40rpx;
+}
+
+.signin-btn {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 24rpx 48rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  box-shadow: 0 8rpx 20rpx rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.signin-btn:not(.disabled):active {
+  transform: scale(0.95);
+  box-shadow: 0 4rpx 10rpx rgba(102, 126, 234, 0.4);
+}
+
+.signin-btn.disabled {
+  background: #E0E0E0;
+  color: #999;
+  box-shadow: none;
+}
+
+.signin-btn::after {
+  border: none;
+}
+
+/* 通用部分标题 */
+.section-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding: 0 20rpx;
+}
+
+.title-icon {
+  font-size: 40rpx;
+  margin-right: 16rpx;
+}
+
+.title-text {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: white;
+}
+
+.rule-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+}
+
+/* 本周签到状态 */
+.week-signin {
+  margin: 20rpx;
+}
+
+.week-calendar {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.week-day {
+  text-align: center;
+  flex: 1;
+  padding: 20rpx 10rpx;
+  border-radius: 16rpx;
+  transition: all 0.3s ease;
+}
+
+.week-day.today {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+}
+
+.week-day.signed {
+  background: #E8F5E8;
+}
+
+.day-name {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.week-day.today .day-name {
+  color: white;
+}
+
+.day-date {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+  color: #333;
+}
+
+.week-day.today .day-date {
+  color: white;
+}
+
+.day-status {
+  margin-bottom: 8rpx;
+  font-size: 32rpx;
+}
+
+.day-reward {
+  font-size: 20rpx;
+  color: #FF6B35;
+  font-weight: bold;
+}
+
+.week-day.today .day-reward {
+  color: #FFE082;
+}
+
+/* 签到奖励规则 */
+.reward-rules {
+  margin: 20rpx;
+}
+
+.rewards-grid {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 20rpx;
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.reward-item {
+  text-align: center;
+  padding: 20rpx 10rpx;
+  border-radius: 12rpx;
+  background: #F8F9FA;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.reward-item.bonus {
+  background: linear-gradient(45deg, #FF9A9E, #FECFEF);
+  color: #8E24AA;
+}
+
+.reward-item.current {
+  border-color: #667eea;
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  transform: scale(1.05);
+}
+
+.reward-day {
+  font-size: 24rpx;
+  margin-bottom: 8rpx;
+  font-weight: bold;
+}
+
+.reward-points {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 4rpx;
+}
+
+.reward-bonus {
+  font-size: 20rpx;
+  opacity: 0.8;
+}
+
+/* 签到日历 */
+.signin-calendar {
+  margin: 20rpx;
+}
+
+.calendar-header {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20rpx 20rpx 0 0;
+  padding: 20rpx 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.header-day {
+  color: white;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.calendar-grid {
+  background: white;
+  border-radius: 0 0 20rpx 20rpx;
+  padding: 20rpx;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8rpx;
+  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.1);
+}
+
+.calendar-day {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+.calendar-day.other-month {
+  color: #ccc;
+}
+
+.calendar-day.today {
+  background: linear-gradient(45deg, #667eea, #764ba2);
+  color: white;
+  font-weight: bold;
+}
+
+.calendar-day.signed {
+  background: #E8F5E8;
+  color: #4CAF50;
+  font-weight: bold;
+}
+
+.calendar-day.signed.today {
+  background: linear-gradient(45deg, #4CAF50, #66BB6A);
+}
+
+.day-number {
+  z-index: 1;
+}
+
+.signed-mark {
+  position: absolute;
+  top: 4rpx;
+  right: 4rpx;
+  width: 20rpx;
+  height: 20rpx;
+  background: #4CAF50;
+  color: white;
+  border-radius: 50%;
+  font-size: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  margin: 40rpx 20rpx 20rpx;
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.action-btn.primary {
+  background: linear-gradient(45deg, #FF6B35, #F7931E);
+  color: white;
+  box-shadow: 0 8rpx 20rpx rgba(255, 107, 53, 0.3);
+}
+
+.action-btn.secondary {
+  background: white;
+  color: #667eea;
+  border: 2rpx solid #667eea;
+  box-shadow: 0 8rpx 20rpx rgba(102, 126, 234, 0.1);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn::after {
+  border: none;
+}
+
+/* 签到成功动画 */
+.signin-animation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+.animation-content {
+  background: white;
+  border-radius: 30rpx;
+  padding: 80rpx 60rpx;
+  text-align: center;
+  animation: bounceIn 0.6s ease;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
+}
+
+.success-icon {
+  font-size: 120rpx;
+  margin-bottom: 30rpx;
+  animation: pulse 1s infinite;
+}
+
+.success-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.success-reward {
+  font-size: 32rpx;
+  color: #FF6B35;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.success-streak {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bounceIn {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .signin-status {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .signin-button-wrapper {
+    margin-left: 0;
+    margin-top: 30rpx;
+  }
+
+  .rewards-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15rpx;
+  }
+
+  .reward-item {
+    padding: 15rpx 8rpx;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+}

@@ -1,5 +1,6 @@
 // pages/cart/cart.js
 const app = getApp();
+const apiClient = require('../../utils/apiClient');
 
 Page({
   data: {
@@ -65,17 +66,52 @@ Page({
     this.setData({ loading: true });
 
     try {
-      // 从本地存储获取购物车数据
-      const cartItems = wx.getStorageSync('cartItems') || [];
+      // 🚀 统一购物车数据源 - 从shoppingCart获取
+      let cartItems = wx.getStorageSync('shoppingCart') || [];
 
-      // 验证商品数据的有效性
+      console.log('🛒 加载购物车数据:', cartItems);
+
+      // 🚀 验证新购物车数据结构的有效性
       const validCartItems = cartItems.filter(item =>
-        item && item.id && item.name && item.price
+        item && item.productId && item.name && item.price && item.quantity > 0
       );
+
+      // 🚀 转换数据格式以兼容页面显示
+      const processedItems = validCartItems.map(item => ({
+        // 保持原有字段结构
+        id: item.productId,          // 兼容旧的id字段
+        productId: item.productId,   // 新的productId字段
+        name: item.name,
+        description: item.description,
+        price: item.price,
+        originalPrice: item.originalPrice,
+        image: item.image,
+        images: item.images,
+        stock: item.stock,
+        category: item.category,
+        specifications: item.specifications,
+        colors: item.colors,
+        sizes: item.sizes,
+        tags: item.tags,
+        isHot: item.isHot,
+        isNew: item.isNew,
+        quantity: item.quantity,
+        selectedColor: item.selectedColor,
+        selectedSize: item.selectedSize,
+        addTime: item.addTime,
+        updateTime: item.updateTime,
+        selected: item.selected !== false, // 默认选中状态
+        // 添加显示用的额外信息
+        displayName: item.name,
+        displayImage: item.image,
+        displayPrice: item.price
+      }));
+
+      console.log('✅ 处理后的购物车数据:', processedItems);
 
       // 计算会员价格
       const memberConfig = this.data.memberConfig;
-      const itemsWithMemberPrice = validCartItems.map(item => ({
+      const itemsWithMemberPrice = processedItems.map(item => ({
         ...item,
         memberPrice: Math.floor(item.price * memberConfig.discount),
         selected: item.selected !== false // 默认选中

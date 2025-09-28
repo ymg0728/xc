@@ -78,10 +78,10 @@ app.post('/api/auth/wx-login', (req, res) => {
 // 🏷️ 模拟产品分类 (需要放在 :id 路由之前)
 app.get('/api/products/categories', (req, res) => {
   const mockCategories = [
-    { key: 'medical', name: '医用防护', icon: '🏥', count: 1 },
-    { key: 'digital', name: '数码', icon: '📱', count: 0 },
-    { key: 'fashion', name: '服装', icon: '👔', count: 0 },
-    { key: 'home', name: '家居', icon: '🏠', count: 0 }
+    { key: 'protective', name: '防护服', icon: '🦺', count: 15 },
+    { key: 'workwear', name: '工作服', icon: '👔', count: 12 },
+    { key: 'isolation', name: '隔离衣', icon: '🥼', count: 18 },
+    { key: 'covers', name: '鞋套', icon: '👢', count: 8 }
   ];
 
   res.success(mockCategories, '获取产品分类成功');
@@ -265,6 +265,10 @@ app.get('/api/auth/member-config', (req, res) => {
 
   res.success(mockMemberConfig, '获取会员配置成功');
 });
+
+// 🔄 引入会员同步API
+const memberSyncRouter = require('./member-sync');
+app.use('/api/member-sync', memberSyncRouter);
 
 // 404处理
 app.use('*', (req, res) => {

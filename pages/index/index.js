@@ -1,8 +1,12 @@
 // pages/index/index.js
 const app = getApp();
 const authManager = require('../../utils/authManager');
-const { ProductDataManager } = require('../../data/products');
-const { envManager } = require('../../config/environment');
+const routeManager = require('../../utils/routeManager');
+const apiClient = require('../../utils/apiClient');
+const products = require('../../data/products');
+const environment = require('../../config/environment');
+const ProductDataManager = products.ProductDataManager;
+const envManager = environment.envManager;
 
 // 初始化产品数据管理器
 const productManager = new ProductDataManager();
@@ -36,10 +40,10 @@ Page({
 
     // 商品分类
     categories: [
-      { key: 'digital', name: '数码', icon: '📱' },
-      { key: 'fashion', name: '服装', icon: '👔' },
-      { key: 'home', name: '家居', icon: '🏠' },
-      { key: 'beauty', name: '美妆', icon: '💄' }
+      { key: 'protective', name: '防护服', icon: '🦺' },
+      { key: 'workwear', name: '工作服', icon: '👔' },
+      { key: 'isolation', name: '隔离衣', icon: '🥼' },
+      { key: 'covers', name: '鞋套', icon: '👢' }
     ],
 
     // 产品列表
@@ -83,7 +87,7 @@ Page({
     });
 
     // 重新加载数据
-    this.loadProducts().then(() => {
+    this.loadProducts().then(function() {
       wx.stopPullDownRefresh();
     });
   },
@@ -101,22 +105,67 @@ Page({
     this.setData({ loading: true });
 
     try {
-      // 模拟API请求
-      const newProducts = await this.fetchProducts(this.data.page, this.data.pageSize);
+      // 🚀 连接真实API - 优先使用后台数据
+      let newProducts;
+      try {
+        // 尝试从API获取商品数据
+        const apiParams = {
+          page: this.data.page,
+          limit: this.data.pageSize,
+          status: 'active',
+          featured: true // 获取首页推荐商品
+        };
+
+        const apiResponse = await apiClient.products.getAll(apiParams);
+
+        if (apiResponse && apiResponse.data && apiResponse.data.length > 0) {
+          // 转换API数据格式为前台需要的格式
+          newProducts = apiResponse.data.map(product => ({
+            id: product._id || product.id,
+            name: product.name,
+            description: product.description,
+            price: product.price,
+            originalPrice: product.originalPrice || product.price * 1.2,
+            sales: product.sales || 0,
+            tags: product.tags || [],
+            isHot: product.isHot || false,
+            isNew: product.isNew || false,
+            hasVideo: product.hasVideo || false,
+            videoCount: product.videoCount || 0,
+            image: product.mainImage || product.image,
+            images: product.images || [product.mainImage || product.image],
+            stock: product.stock || 0,
+            colors: product.colors || [],
+            sizes: product.sizes || [],
+            specifications: product.specifications || {},
+            category: product.category,
+            reviews: product.reviews || []
+          }));
+
+          console.log('✅ 成功从API获取商品数据:', newProducts.length, '个商品');
+        } else {
+          throw new Error('API返回数据为空');
+        }
+      } catch (apiError) {
+        console.warn('⚠️ API请求失败，使用本地数据:', apiError.message);
+        // API失败时回退到本地数据
+        newProducts = await this.fetchProducts(this.data.page, this.data.pageSize);
+      }
 
       // 计算会员价格
       const memberConfig = this.data.memberConfig;
-      const productsWithMemberPrice = newProducts.map(product => ({
-        ...product,
-        memberPrice: product.memberPrice || Math.floor(product.price * memberConfig.discount)
-      }));
+      const productsWithMemberPrice = newProducts.map(function(product) {
+        return Object.assign({}, product, {
+          memberPrice: product.memberPrice || Math.floor(product.price * memberConfig.discount)
+        });
+      });
 
-      const products = this.data.page === 1 ? productsWithMemberPrice : [...this.data.products, ...productsWithMemberPrice];
+      const products = this.data.page === 1 ? productsWithMemberPrice : this.data.products.concat(productsWithMemberPrice);
       const hasMore = newProducts.length === this.data.pageSize;
 
       this.setData({
-        products,
-        hasMore,
+        products: products,
+        hasMore: hasMore,
         loading: false
       });
     } catch (error) {
@@ -131,8 +180,8 @@ Page({
 
   // 模拟获取产品数据
   fetchProducts(page, pageSize) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
+    return new Promise(function(resolve) {
+      setTimeout(function() {
         // 完整的首页热门商品数据
         const allProducts = [
           {
@@ -514,7 +563,7 @@ Page({
       console.log('📦 存储分类信息到全局:', categoryPath);
 
       // 跳转到分类页面(tabBar页面使用switchTab)
-      wx.switchTab({
+      routeManager.switchTab({
         url: '/pages/category/category',
         success: (res) => {
           console.log('✅ 跳转成功:', res);
@@ -615,8 +664,10 @@ Page({
         cancelText: '取消',
         success: (res) => {
           if (res.confirm) {
-            wx.reLaunch({
+            routeManager.reLaunch({
               url: '/pages/index/index'
+            }).catch(error => {
+              console.error('重启应用失败:', error);
             });
           }
         }
@@ -641,34 +692,93 @@ Page({
 
   // 加入购物车
   addToCart(product) {
+    console.log('🛒 添加商品到购物车:', product);
+
     // 获取现有购物车
     const cart = wx.getStorageSync('shoppingCart') || [];
 
     // 检查商品是否已存在
-    const existingIndex = cart.findIndex(item => item.id === product.id);
+    const existingIndex = cart.findIndex(item => item.productId === product.id);
 
     if (existingIndex > -1) {
       // 商品已存在，增加数量
       cart[existingIndex].quantity += 1;
+      cart[existingIndex].updateTime = Date.now(); // 更新时间
+
       wx.showToast({
         title: '商品数量+1',
         icon: 'success'
       });
+
+      console.log('✅ 更新商品数量:', cart[existingIndex]);
     } else {
-      // 新商品，添加到购物车
-      cart.push({
-        ...product,
-        quantity: 1,
-        addTime: Date.now()
-      });
+      // 🚀 新商品，添加完整商品信息到购物车
+      const cartItem = {
+        productId: product.id,           // 商品ID
+        name: product.name,              // 商品名称
+        description: product.description, // 商品描述
+        price: product.price,            // 商品价格
+        originalPrice: product.originalPrice, // 原价
+        memberPrice: product.memberPrice, // 会员价
+        image: product.image,            // 商品主图
+        images: product.images || [product.image], // 商品图片列表
+        stock: product.stock,            // 库存数量
+        category: product.category,      // 商品分类
+        specifications: product.specifications || {}, // 商品规格
+        colors: product.colors || [],    // 颜色选项
+        sizes: product.sizes || [],      // 尺寸选项
+        tags: product.tags || [],        // 商品标签
+        isHot: product.isHot || false,   // 是否热门
+        isNew: product.isNew || false,   // 是否新品
+        quantity: 1,                     // 购买数量
+        selectedColor: null,             // 选中的颜色
+        selectedSize: null,              // 选中的尺寸
+        addTime: Date.now(),             // 添加时间
+        updateTime: Date.now()           // 更新时间
+      };
+
+      cart.push(cartItem);
+
       wx.showToast({
         title: '已加入购物车',
         icon: 'success'
       });
+
+      console.log('✅ 添加新商品到购物车:', cartItem);
     }
 
     // 保存购物车
     wx.setStorageSync('shoppingCart', cart);
+
+    // 🚀 同步到后台API (如果需要)
+    this.syncCartToApi(cart).catch(error => {
+      console.warn('⚠️ 购物车同步到API失败:', error.message);
+      // 不影响本地操作，继续执行
+    });
+
+    console.log('🛒 当前购物车:', cart);
+  },
+
+  // 同步购物车到API
+  async syncCartToApi(cart) {
+    try {
+      // 将购物车数据同步到后台
+      await apiClient.cart.clear(); // 先清空后台购物车
+
+      for (const item of cart) {
+        await apiClient.cart.add({
+          productId: item.productId,
+          quantity: item.quantity,
+          selectedColor: item.selectedColor,
+          selectedSize: item.selectedSize
+        });
+      }
+
+      console.log('✅ 购物车已同步到API');
+    } catch (error) {
+      console.error('❌ 购物车同步失败:', error);
+      throw error;
+    }
   },
 
   // 创建订单
@@ -739,7 +849,7 @@ Page({
             icon: 'success',
             duration: 2000,
             success: () => {
-              setTimeout(() => {
+              setTimeout(function() {
                 wx.showModal({
                   title: '购买成功',
                   content: `您获得了 ${points} 积分！\n可在个人中心查看订单详情`,
@@ -782,8 +892,10 @@ Page({
 
   // 跳转到搜索页面
   goToSearch() {
-    wx.navigateTo({
+    routeManager.navigateTo({
       url: '/pages/search/search'
+    }).catch(error => {
+      console.error('跳转搜索页面失败:', error);
     });
   },
 
@@ -830,7 +942,7 @@ Page({
         // 分类页面跳转 - 检查是否为tabBar页面
         if (banner.link === '/pages/category/category') {
           // tabBar页面使用switchTab跳转
-          wx.switchTab({
+          routeManager.switchTab({
             url: banner.link,
             fail: (err) => {
               console.error('分类页面跳转失败:', err);
@@ -842,7 +954,7 @@ Page({
           });
         } else {
           // 非tabBar页面使用navigateTo
-          wx.navigateTo({
+          routeManager.navigateTo({
             url: banner.link,
             fail: (err) => {
               console.error('分类页面跳转失败:', err);

@@ -680,7 +680,32 @@ const paginatedCoupons = computed(() => {
 const refreshCoupons = async () => {
   try {
     loading.value = true
-    // TODO: 调用API获取优惠券列表
+
+    // 模拟API调用延迟
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    // 模拟从本地存储获取更新的优惠券数据
+    const storedCoupons = localStorage.getItem('coupons')
+    if (storedCoupons) {
+      try {
+        coupons.value = JSON.parse(storedCoupons)
+      } catch (e) {
+        console.error('解析存储的优惠券数据失败:', e)
+      }
+    }
+
+    // 更新优惠券状态（检查是否过期）
+    const now = new Date()
+    coupons.value.forEach(coupon => {
+      const endTime = new Date(coupon.endTime)
+      if (endTime < now && coupon.status !== 'expired') {
+        coupon.status = 'expired'
+      }
+    })
+
+    // 保存更新后的数据
+    localStorage.setItem('coupons', JSON.stringify(coupons.value))
+
     ElMessage.success('优惠券数据已刷新')
   } catch (error) {
     ElMessage.error('刷新失败：' + error.message)
@@ -717,13 +742,73 @@ const saveCoupon = async () => {
     saving.value = true
 
     // 表单验证
-    // TODO: 添加表单验证逻辑
+    if (!couponForm.name.trim()) {
+      ElMessage.error('请输入优惠券名称')
+      return
+    }
+
+    if (!couponForm.type) {
+      ElMessage.error('请选择优惠券类型')
+      return
+    }
+
+    if (couponForm.type === 'discount' && (!couponForm.discountAmount || couponForm.discountAmount <= 0)) {
+      ElMessage.error('请输入有效的优惠金额')
+      return
+    }
+
+    if (couponForm.type === 'percentage' && (!couponForm.discountPercent || couponForm.discountPercent <= 0 || couponForm.discountPercent >= 10)) {
+      ElMessage.error('请输入有效的折扣比例(0.1-9.9)')
+      return
+    }
+
+    if (!couponForm.validityPeriod || couponForm.validityPeriod.length !== 2) {
+      ElMessage.error('请选择有效期')
+      return
+    }
+
+    if (!couponForm.totalCount || couponForm.totalCount <= 0) {
+      ElMessage.error('请输入有效的发放数量')
+      return
+    }
+
+    // 模拟API调用延迟
+    await new Promise(resolve => setTimeout(resolve, 1000))
 
     if (isEdit.value) {
-      // TODO: 调用更新API
+      // 更新现有优惠券
+      const index = coupons.value.findIndex(c => c.id === currentCoupon.value.id)
+      if (index !== -1) {
+        const updatedCoupon = {
+          ...currentCoupon.value,
+          ...couponForm,
+          startTime: couponForm.validityPeriod[0],
+          endTime: couponForm.validityPeriod[1],
+          updatedAt: new Date().toISOString()
+        }
+        coupons.value[index] = updatedCoupon
+
+        // 更新本地存储
+        localStorage.setItem('coupons', JSON.stringify(coupons.value))
+      }
       ElMessage.success('优惠券更新成功')
     } else {
-      // TODO: 调用创建API
+      // 创建新优惠券
+      const newCoupon = {
+        id: Date.now(),
+        ...couponForm,
+        startTime: couponForm.validityPeriod[0],
+        endTime: couponForm.validityPeriod[1],
+        usedCount: 0,
+        status: new Date() < new Date(couponForm.validityPeriod[0]) ? 'upcoming' : 'active',
+        createdAt: new Date().toISOString()
+      }
+
+      coupons.value.unshift(newCoupon)
+
+      // 保存到本地存储
+      localStorage.setItem('coupons', JSON.stringify(coupons.value))
+
       ElMessage.success('优惠券创建成功')
     }
 
@@ -756,8 +841,20 @@ const handleMoreAction = async (command, coupon) => {
 const toggleCouponStatus = async (coupon) => {
   try {
     const newStatus = coupon.status === 'active' ? 'disabled' : 'active'
-    // TODO: 调用API切换状态
+
+    // 模拟API调用
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    // 更新优惠券状态
     coupon.status = newStatus
+
+    // 更新本地存储
+    const updatedCoupons = coupons.value.map(c =>
+      c.id === coupon.id ? { ...c, status: newStatus } : c
+    )
+    coupons.value = updatedCoupons
+    localStorage.setItem('coupons', JSON.stringify(updatedCoupons))
+
     ElMessage.success(`优惠券已${newStatus === 'active' ? '启用' : '停用'}`)
   } catch (error) {
     ElMessage.error('操作失败：' + error.message)
@@ -766,7 +863,37 @@ const toggleCouponStatus = async (coupon) => {
 
 const copyCoupon = async (coupon) => {
   try {
-    // TODO: 调用复制API
+    // 模拟API调用
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    // 创建复制的优惠券
+    const copiedCoupon = {
+      ...coupon,
+      id: Date.now(),
+      name: `${coupon.name} (副本)`,
+      usedCount: 0,
+      status: 'disabled', // 新复制的优惠券默认为禁用状态
+      createdAt: new Date().toISOString(),
+      exchangeCode: coupon.exchangeCode ? `${coupon.exchangeCode}_COPY` : ''
+    }
+
+    // 如果原优惠券已过期，调整新优惠券的有效期
+    const now = new Date()
+    const endTime = new Date(coupon.endTime)
+    if (endTime < now) {
+      const newStartTime = new Date()
+      const newEndTime = new Date(newStartTime.getTime() + 30 * 24 * 60 * 60 * 1000) // 30天后
+      copiedCoupon.startTime = newStartTime.toISOString().replace('T', ' ').substring(0, 19)
+      copiedCoupon.endTime = newEndTime.toISOString().replace('T', ' ').substring(0, 19)
+      copiedCoupon.status = 'active'
+    }
+
+    // 添加到优惠券列表
+    coupons.value.unshift(copiedCoupon)
+
+    // 保存到本地存储
+    localStorage.setItem('coupons', JSON.stringify(coupons.value))
+
     ElMessage.success('优惠券复制成功')
     await refreshCoupons()
   } catch (error) {
@@ -796,15 +923,57 @@ const deleteCoupon = async (coupon) => {
       }
     )
 
-    // TODO: 调用删除API
+    // 检查优惠券是否可以删除
+    if (coupon.usedCount > 0) {
+      await ElMessageBox.confirm(
+        `该优惠券已被使用${coupon.usedCount}次，删除后可能影响用户使用。确认删除吗？`,
+        '重要提醒',
+        {
+          confirmButtonText: '仍要删除',
+          cancelButtonText: '取消',
+          type: 'error'
+        }
+      )
+    }
+
+    // 模拟API调用
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    // 从列表中删除优惠券
     const index = coupons.value.findIndex(c => c.id === coupon.id)
     if (index !== -1) {
       coupons.value.splice(index, 1)
     }
 
+    // 更新本地存储
+    localStorage.setItem('coupons', JSON.stringify(coupons.value))
+
+    // 记录删除操作到日志
+    const deleteLog = {
+      id: Date.now(),
+      action: 'delete_coupon',
+      couponId: coupon.id,
+      couponName: coupon.name,
+      operator: '管理员',
+      timestamp: new Date().toISOString(),
+      details: {
+        usedCount: coupon.usedCount,
+        totalCount: coupon.totalCount,
+        type: coupon.type
+      }
+    }
+
+    // 保存操作日志
+    const logs = JSON.parse(localStorage.getItem('operationLogs') || '[]')
+    logs.unshift(deleteLog)
+    localStorage.setItem('operationLogs', JSON.stringify(logs.slice(0, 1000))) // 保留最近1000条日志
+
     ElMessage.success('优惠券删除成功')
   } catch (error) {
     // 用户取消或删除失败
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败：' + error.message)
+    }
   }
 }
 
@@ -816,14 +985,44 @@ const searchProducts = async (query) => {
 
   try {
     searchLoading.value = true
-    // TODO: 调用商品搜索API
-    productOptions.value = [
-      { id: 1, name: '防护服A型号' },
-      { id: 2, name: '防护面具N95' },
-      { id: 3, name: '医用手套' }
-    ].filter(product => product.name.includes(query))
+
+    // 模拟API调用延迟
+    await new Promise(resolve => setTimeout(resolve, 600))
+
+    // 模拟商品数据库
+    const mockProducts = [
+      { id: 1, name: '防护服A型号', category: '防护装备', price: 89.9 },
+      { id: 2, name: '防护面具N95', category: '防护装备', price: 12.5 },
+      { id: 3, name: '医用手套', category: '防护装备', price: 15.8 },
+      { id: 4, name: '防护鞋套', category: '防护装备', price: 8.9 },
+      { id: 5, name: '消毒液500ml', category: '消毒用品', price: 25.6 },
+      { id: 6, name: '酒精湿巾', category: '消毒用品', price: 18.8 },
+      { id: 7, name: '体温计', category: '医疗器械', price: 58.0 },
+      { id: 8, name: '口罩KN95', category: '防护装备', price: 3.5 },
+      { id: 9, name: '防护眼镜', category: '防护装备', price: 45.2 },
+      { id: 10, name: '洗手液', category: '消毒用品', price: 12.9 },
+      { id: 11, name: '防护服B型号', category: '防护装备', price: 95.0 },
+      { id: 12, name: '紫外线消毒灯', category: '消毒设备', price: 128.0 }
+    ]
+
+    // 根据查询条件过滤商品
+    const filteredProducts = mockProducts.filter(product =>
+      product.name.toLowerCase().includes(query.toLowerCase()) ||
+      product.category.includes(query)
+    )
+
+    // 限制返回结果数量
+    productOptions.value = filteredProducts.slice(0, 10).map(product => ({
+      id: product.id,
+      name: `${product.name} (￥${product.price})`,
+      originalName: product.name,
+      category: product.category,
+      price: product.price
+    }))
+
   } catch (error) {
     ElMessage.error('搜索商品失败')
+    productOptions.value = []
   } finally {
     searchLoading.value = false
   }
@@ -877,8 +1076,56 @@ const resetFilters = () => {
 }
 
 const exportCoupons = () => {
-  // TODO: 导出优惠券数据
-  ElMessage.success('导出功能开发中')
+  try {
+    const data = filteredCoupons.value
+
+    if (data.length === 0) {
+      ElMessage.warning('暂无优惠券数据可导出')
+      return
+    }
+
+    // 构建CSV内容
+    const csvHeader = [
+      '优惠券名称', '类型', '优惠金额/折扣', '使用门槛', '总发放量',
+      '已使用量', '使用率', '状态', '开始时间', '结束时间', '创建时间'
+    ]
+
+    const csvRows = data.map(coupon => [
+      coupon.name,
+      getCouponTypeText(coupon.type),
+      coupon.type === 'discount' ? `￥${coupon.discountAmount}` :
+      coupon.type === 'percentage' ? `${coupon.discountPercent}折` : '免运费',
+      coupon.minAmount > 0 ? `满${coupon.minAmount}元` : '无门槛',
+      coupon.totalCount,
+      coupon.usedCount,
+      `${getUsagePercentage(coupon)}%`,
+      getCouponStatusText(coupon.status),
+      coupon.startTime,
+      coupon.endTime,
+      coupon.createdAt
+    ])
+
+    const csvContent = [csvHeader, ...csvRows]
+      .map(row => row.map(cell => `"${cell}"`).join(','))
+      .join('\n')
+
+    // 添加BOM标识确保中文正确显示
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `优惠券数据_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('优惠券数据导出成功')
+  } catch (error) {
+    ElMessage.error('导出失败：' + error.message)
+  }
 }
 
 const handleSizeChange = (size) => {

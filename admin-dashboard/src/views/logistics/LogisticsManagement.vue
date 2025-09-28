@@ -269,6 +269,10 @@
                     <span class="coverage-status" :class="province.status">
                       {{ province.status === 'full' ? '全覆盖' : '部分覆盖' }}
                     </span>
+                    <div class="coverage-actions">
+                      <button @click.stop="editCoverageArea(province)" class="action-btn edit-btn">编辑</button>
+                      <button @click.stop="deleteCoverageArea(province)" class="action-btn delete-btn">删除</button>
+                    </div>
                   </div>
                   <div v-if="province.expanded" class="cities-list">
                     <div
@@ -447,6 +451,80 @@
       </div>
     </div>
 
+    <!-- 添加/编辑运费模板模态框 -->
+    <div v-if="showTemplateModal" class="modal-overlay" @click="closeTemplateModal">
+      <div class="modal-content large" @click.stop>
+        <div class="modal-header">
+          <h3>{{ editingTemplate ? '编辑运费模板' : '添加运费模板' }}</h3>
+          <button @click="closeTemplateModal" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>模板名称 *</label>
+              <input v-model="templateForm.name" type="text" placeholder="请输入模板名称" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>计费方式 *</label>
+              <select v-model="templateForm.calcMethod" class="form-select">
+                <option value="weight">按重量计费</option>
+                <option value="quantity">按件数计费</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>默认运费 (元) *</label>
+              <input v-model="templateForm.defaultFee" type="number" step="0.01" placeholder="请输入默认运费" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>免邮门槛 (元)</label>
+              <input v-model="templateForm.freeThreshold" type="number" step="0.01" placeholder="0表示无免邮" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>配送区域设置</label>
+            <div class="regions-setting">
+              <div class="region-selector">
+                <select v-model="selectedProvince" @change="loadCities" class="form-select">
+                  <option value="">选择省份</option>
+                  <option v-for="province in provinces" :key="province.id" :value="province.id">
+                    {{ province.name }}
+                  </option>
+                </select>
+                <select v-model="selectedCity" class="form-select">
+                  <option value="">选择城市</option>
+                  <option v-for="city in cities" :key="city.id" :value="city.id">
+                    {{ city.name }}
+                  </option>
+                </select>
+                <input v-model="regionFee" type="number" step="0.01" placeholder="运费" class="form-input small" />
+                <button @click="addRegion" class="add-region-btn">添加</button>
+              </div>
+              <div class="selected-regions">
+                <div
+                  v-for="region in templateForm.regions"
+                  :key="region.id"
+                  class="region-tag"
+                >
+                  <span>{{ region.name }} - ¥{{ region.fee }}</span>
+                  <button @click="removeRegion(region.id)" class="remove-region">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>模板说明</label>
+            <textarea v-model="templateForm.description" placeholder="请输入模板说明" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeTemplateModal" class="cancel-btn">取消</button>
+          <button @click="saveTemplate" class="confirm-btn">{{ editingTemplate ? '更新' : '添加' }}</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 物流跟踪详情模态框 -->
     <div v-if="showTrackingModal" class="modal-overlay" @click="closeTrackingModal">
       <div class="modal-content large" @click.stop>
@@ -499,6 +577,123 @@
         </div>
       </div>
     </div>
+
+    <!-- 配送区域管理模态框 -->
+    <div v-if="showCoverageModal" class="modal-overlay" @click="closeCoverageModal">
+      <div class="modal-content large" @click.stop>
+        <div class="modal-header">
+          <h3>{{ editingCoverage ? '编辑配送区域' : '添加配送区域' }}</h3>
+          <button @click="closeCoverageModal" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>区域名称 *</label>
+              <input v-model="coverageForm.name" type="text" placeholder="请输入区域名称" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>默认运费 (元) *</label>
+              <input v-model="coverageForm.defaultFee" type="number" step="0.01" placeholder="请输入默认运费" class="form-input" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>合作快递公司</label>
+              <select v-model="coverageForm.expressCompany" class="form-select">
+                <option value="">请选择快递公司</option>
+                <option value="SF">顺丰速运</option>
+                <option value="ZTO">中通快递</option>
+                <option value="YTO">圆通速递</option>
+                <option value="YD">韵达速递</option>
+                <option value="STO">申通快递</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>预计送达时间</label>
+              <select v-model="coverageForm.deliveryTime" class="form-select">
+                <option value="12-24小时">12-24小时</option>
+                <option value="24-48小时">24-48小时</option>
+                <option value="2-3天">2-3天</option>
+                <option value="3-5天">3-5天</option>
+                <option value="5-7天">5-7天</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>覆盖省份</label>
+            <div class="provinces-selector">
+              <div class="province-checkboxes">
+                <label v-for="province in provinces" :key="province.id" class="province-checkbox">
+                  <input
+                    type="checkbox"
+                    :value="province.id"
+                    v-model="coverageForm.provinces"
+                  />
+                  <span>{{ province.name }}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>区域说明</label>
+            <textarea v-model="coverageForm.description" placeholder="请输入区域说明" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeCoverageModal" class="cancel-btn">取消</button>
+          <button @click="saveCoverageArea" class="confirm-btn">{{ editingCoverage ? '更新' : '添加' }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 物流跟踪更新模态框 -->
+    <div v-if="showTrackingUpdateModal" class="modal-overlay" @click="closeTrackingUpdateModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h3>更新物流信息</h3>
+          <button @click="closeTrackingUpdateModal" class="close-btn">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>订单号</label>
+            <input :value="currentTrackingUpdate?.orderNumber" readonly class="form-input" style="background-color: #f8f9fa;" />
+          </div>
+          <div class="form-group">
+            <label>运单号</label>
+            <input :value="currentTrackingUpdate?.trackingNumber" readonly class="form-input" style="background-color: #f8f9fa;" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>更新状态 *</label>
+              <select v-model="trackingUpdateForm.status" class="form-select">
+                <option value="pending">待发货</option>
+                <option value="shipped">已发货</option>
+                <option value="in_transit">运输中</option>
+                <option value="out_for_delivery">派送中</option>
+                <option value="delivered">已送达</option>
+                <option value="exception">异常</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>更新时间 *</label>
+              <input v-model="trackingUpdateForm.updateTime" type="datetime-local" class="form-input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>当前位置 *</label>
+            <input v-model="trackingUpdateForm.location" type="text" placeholder="请输入当前位置" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>更新说明</label>
+            <textarea v-model="trackingUpdateForm.description" placeholder="请输入更新说明" class="form-textarea" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="closeTrackingUpdateModal" class="cancel-btn">取消</button>
+          <button @click="saveTrackingUpdate" class="confirm-btn">更新</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -511,8 +706,17 @@ const trackingSearch = ref('')
 const statsTimeRange = ref('month')
 const showCompanyModal = ref(false)
 const showTrackingModal = ref(false)
+const showTemplateModal = ref(false)
 const editingCompany = ref(null)
+const editingTemplate = ref(null)
 const currentTracking = ref(null)
+
+// 区域相关数据
+const selectedProvince = ref('')
+const selectedCity = ref('')
+const regionFee = ref('')
+const provinces = ref([])
+const cities = ref([])
 
 // 统计数据
 const stats = ref({
@@ -539,6 +743,15 @@ const companyForm = ref({
   phone: '',
   website: '',
   serviceArea: '',
+  description: ''
+})
+
+const templateForm = ref({
+  name: '',
+  calcMethod: 'weight',
+  defaultFee: '',
+  freeThreshold: '0',
+  regions: [],
   description: ''
 })
 
@@ -569,6 +782,7 @@ onMounted(() => {
   loadTrackingList()
   loadCoverageAreas()
   loadStatistics()
+  loadProvinces()
 })
 
 // 加载物流公司数据
@@ -909,16 +1123,394 @@ const closeTrackingModal = () => {
   currentTracking.value = null
 }
 
-// 其他功能
-const addShippingTemplate = () => alert('添加运费模板功能开发中...')
-const editTemplate = () => alert('编辑运费模板功能开发中...')
-const copyTemplate = () => alert('复制运费模板功能开发中...')
-const deleteTemplate = () => alert('删除运费模板功能开发中...')
-const addCoverageArea = () => alert('添加配送区域功能开发中...')
-const searchTracking = () => {}
-const refreshTracking = () => alert('刷新物流信息...')
-const updateTracking = () => alert('更新物流信息功能开发中...')
-const exportStatistics = () => alert('导出统计报表功能开发中...')
+// 加载省份数据
+const loadProvinces = () => {
+  provinces.value = [
+    { id: 1, name: '北京市' },
+    { id: 2, name: '上海市' },
+    { id: 3, name: '广东省' },
+    { id: 4, name: '江苏省' },
+    { id: 5, name: '浙江省' },
+    { id: 6, name: '山东省' },
+    { id: 7, name: '四川省' },
+    { id: 8, name: '湖北省' },
+    { id: 9, name: '湖南省' },
+    { id: 10, name: '河南省' }
+  ]
+}
+
+// 加载城市数据
+const loadCities = () => {
+  const cityData = {
+    1: [{ id: 101, name: '东城区' }, { id: 102, name: '西城区' }, { id: 103, name: '朝阳区' }, { id: 104, name: '海淀区' }],
+    2: [{ id: 201, name: '黄浦区' }, { id: 202, name: '徐汇区' }, { id: 203, name: '长宁区' }, { id: 204, name: '静安区' }],
+    3: [{ id: 301, name: '广州市' }, { id: 302, name: '深圳市' }, { id: 303, name: '东莞市' }, { id: 304, name: '佛山市' }],
+    4: [{ id: 401, name: '南京市' }, { id: 402, name: '苏州市' }, { id: 403, name: '无锡市' }, { id: 404, name: '常州市' }],
+    5: [{ id: 501, name: '杭州市' }, { id: 502, name: '宁波市' }, { id: 503, name: '温州市' }, { id: 504, name: '嘉兴市' }]
+  }
+
+  cities.value = cityData[selectedProvince.value] || []
+  selectedCity.value = ''
+}
+
+// 添加配送区域
+const addRegion = () => {
+  if (!selectedProvince.value || !selectedCity.value || !regionFee.value) {
+    alert('请完整填写区域信息')
+    return
+  }
+
+  const provinceName = provinces.value.find(p => p.id == selectedProvince.value)?.name
+  const cityName = cities.value.find(c => c.id == selectedCity.value)?.name
+
+  const newRegion = {
+    id: Date.now(),
+    name: `${provinceName}-${cityName}`,
+    provinceId: selectedProvince.value,
+    cityId: selectedCity.value,
+    fee: parseFloat(regionFee.value)
+  }
+
+  // 检查是否已存在
+  const exists = templateForm.value.regions.find(r =>
+    r.provinceId == selectedProvince.value && r.cityId == selectedCity.value
+  )
+
+  if (exists) {
+    alert('该区域已存在')
+    return
+  }
+
+  templateForm.value.regions.push(newRegion)
+
+  // 清空选择
+  selectedProvince.value = ''
+  selectedCity.value = ''
+  regionFee.value = ''
+  cities.value = []
+}
+
+// 移除配送区域
+const removeRegion = (regionId) => {
+  const index = templateForm.value.regions.findIndex(r => r.id === regionId)
+  if (index !== -1) {
+    templateForm.value.regions.splice(index, 1)
+  }
+}
+
+// 添加运费模板
+const addShippingTemplate = () => {
+  editingTemplate.value = null
+  templateForm.value = {
+    name: '',
+    calcMethod: 'weight',
+    defaultFee: '',
+    freeThreshold: '0',
+    regions: [],
+    description: ''
+  }
+  showTemplateModal.value = true
+}
+
+// 编辑运费模板
+const editTemplate = (template) => {
+  editingTemplate.value = template
+  templateForm.value = {
+    ...template,
+    regions: [...(template.regions || [])]
+  }
+  showTemplateModal.value = true
+}
+
+// 保存运费模板
+const saveTemplate = () => {
+  if (!templateForm.value.name || !templateForm.value.defaultFee) {
+    alert('请填写必填字段')
+    return
+  }
+
+  if (editingTemplate.value) {
+    // 更新现有模板
+    const index = shippingTemplates.value.findIndex(t => t.id === editingTemplate.value.id)
+    if (index !== -1) {
+      shippingTemplates.value[index] = {
+        ...shippingTemplates.value[index],
+        ...templateForm.value,
+        regions: [...templateForm.value.regions]
+      }
+    }
+  } else {
+    // 添加新模板
+    const newTemplate = {
+      id: Date.now(),
+      ...templateForm.value,
+      regions: [...templateForm.value.regions]
+    }
+    shippingTemplates.value.push(newTemplate)
+  }
+
+  closeTemplateModal()
+  alert('保存成功')
+}
+
+// 复制运费模板
+const copyTemplate = (template) => {
+  const copiedTemplate = {
+    id: Date.now(),
+    ...template,
+    name: template.name + ' (副本)',
+    regions: [...(template.regions || [])]
+  }
+
+  shippingTemplates.value.push(copiedTemplate)
+  alert('模板复制成功')
+}
+
+// 删除运费模板
+const deleteTemplate = (template) => {
+  if (confirm(`确定要删除运费模板 "${template.name}" 吗？`)) {
+    const index = shippingTemplates.value.findIndex(t => t.id === template.id)
+    if (index !== -1) {
+      shippingTemplates.value.splice(index, 1)
+      alert('删除成功')
+    }
+  }
+}
+
+// 关闭运费模板模态框
+const closeTemplateModal = () => {
+  showTemplateModal.value = false
+  editingTemplate.value = null
+  selectedProvince.value = ''
+  selectedCity.value = ''
+  regionFee.value = ''
+  cities.value = []
+}
+
+// 配送区域管理
+const showCoverageModal = ref(false)
+const editingCoverage = ref(null)
+const coverageForm = ref({
+  name: '',
+  provinces: [],
+  defaultFee: '',
+  expressCompany: '',
+  deliveryTime: '',
+  description: ''
+})
+
+// 物流跟踪更新
+const showTrackingUpdateModal = ref(false)
+const currentTrackingUpdate = ref(null)
+const trackingUpdateForm = ref({
+  status: '',
+  location: '',
+  description: '',
+  updateTime: ''
+})
+
+// 添加配送区域
+const addCoverageArea = () => {
+  editingCoverage.value = null
+  coverageForm.value = {
+    name: '',
+    provinces: [],
+    defaultFee: '',
+    expressCompany: '',
+    deliveryTime: '24-48小时',
+    description: ''
+  }
+  showCoverageModal.value = true
+}
+
+// 编辑配送区域
+const editCoverageArea = (coverage) => {
+  editingCoverage.value = coverage
+  coverageForm.value = { ...coverage }
+  showCoverageModal.value = true
+}
+
+// 保存配送区域
+const saveCoverageArea = () => {
+  if (!coverageForm.value.name || !coverageForm.value.defaultFee) {
+    alert('请填写必填字段')
+    return
+  }
+
+  if (editingCoverage.value) {
+    // 更新现有区域
+    const index = coverageAreas.value.findIndex(c => c.id === editingCoverage.value.id)
+    if (index !== -1) {
+      coverageAreas.value[index] = {
+        ...coverageAreas.value[index],
+        ...coverageForm.value
+      }
+    }
+  } else {
+    // 添加新区域
+    const newCoverage = {
+      id: Date.now(),
+      ...coverageForm.value,
+      status: 'partial',
+      expanded: false,
+      cities: []
+    }
+    coverageAreas.value.push(newCoverage)
+  }
+
+  closeCoverageModal()
+  alert('保存成功')
+}
+
+// 删除配送区域
+const deleteCoverageArea = (coverage) => {
+  if (confirm(`确定要删除配送区域 "${coverage.name}" 吗？`)) {
+    const index = coverageAreas.value.findIndex(c => c.id === coverage.id)
+    if (index !== -1) {
+      coverageAreas.value.splice(index, 1)
+      alert('删除成功')
+    }
+  }
+}
+
+// 关闭配送区域模态框
+const closeCoverageModal = () => {
+  showCoverageModal.value = false
+  editingCoverage.value = null
+}
+
+// 搜索物流跟踪
+const searchTracking = () => {
+  // 搜索功能在计算属性 filteredTracking 中已实现
+  console.log('搜索关键词:', trackingSearch.value)
+}
+
+// 刷新物流信息
+const refreshTracking = () => {
+  console.log('刷新物流跟踪信息...')
+  // 模拟刷新数据
+  loadTrackingList()
+  alert('物流信息已刷新')
+}
+
+// 更新物流信息
+const updateTracking = (tracking) => {
+  currentTrackingUpdate.value = tracking
+  trackingUpdateForm.value = {
+    status: tracking.status,
+    location: '',
+    description: '',
+    updateTime: new Date().toISOString().slice(0, 16)
+  }
+  showTrackingUpdateModal.value = true
+}
+
+// 保存物流更新
+const saveTrackingUpdate = () => {
+  if (!trackingUpdateForm.value.status || !trackingUpdateForm.value.location) {
+    alert('请填写必填字段')
+    return
+  }
+
+  const tracking = currentTrackingUpdate.value
+  if (tracking) {
+    // 更新跟踪状态
+    tracking.status = trackingUpdateForm.value.status
+    tracking.lastUpdate = trackingUpdateForm.value.updateTime
+
+    // 添加新的时间线记录
+    const newTimelineItem = {
+      time: trackingUpdateForm.value.updateTime,
+      status: getTrackingStatusText(trackingUpdateForm.value.status),
+      location: trackingUpdateForm.value.location,
+      description: trackingUpdateForm.value.description
+    }
+
+    tracking.timeline.unshift(newTimelineItem)
+  }
+
+  closeTrackingUpdateModal()
+  alert('物流信息更新成功')
+}
+
+// 关闭物流更新模态框
+const closeTrackingUpdateModal = () => {
+  showTrackingUpdateModal.value = false
+  currentTrackingUpdate.value = null
+}
+
+// 导出统计报表
+const exportStatistics = () => {
+  const reportData = {
+    exportTime: new Date().toLocaleString('zh-CN'),
+    timeRange: statsTimeRange.value,
+    statistics: statistics.value,
+    summary: {
+      totalOrders: stats.value.totalOrders,
+      totalRevenue: stats.value.shippingRevenue,
+      avgDeliveryTime: statistics.value.avgDeliveryTime,
+      onTimeRate: statistics.value.onTimeRate
+    }
+  }
+
+  // 模拟生成CSV数据
+  const csvData = generateCSVReport(reportData)
+  downloadFile(csvData, `物流统计报表_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.csv`, 'text/csv')
+  alert('报表导出成功')
+}
+
+// 生成CSV报表
+const generateCSVReport = (data) => {
+  let csv = '物流统计报表\n'
+  csv += `导出时间,${data.exportTime}\n`
+  csv += `统计时间段,${getTimeRangeText(data.timeRange)}\n\n`
+
+  csv += '基础统计数据\n'
+  csv += '指标,数值\n'
+  csv += `总订单数,${data.summary.totalOrders}\n`
+  csv += `运费收入,¥${data.summary.totalRevenue}\n`
+  csv += `平均配送时间,${data.summary.avgDeliveryTime}天\n`
+  csv += `准时率,${data.summary.onTimeRate}%\n\n`
+
+  csv += '物流公司统计\n'
+  csv += '公司名称,订单数量,平均时效(天),运费收入(元),客户评价\n'
+  data.statistics.companyStats.forEach(stat => {
+    csv += `${stat.companyName},${stat.orderCount},${stat.avgDeliveryTime},${stat.revenue},${stat.rating}\n`
+  })
+
+  csv += '\n区域分布\n'
+  csv += '区域,订单占比(%)\n'
+  data.statistics.regionDistribution.forEach(region => {
+    csv += `${region.name},${region.percentage}\n`
+  })
+
+  return csv
+}
+
+// 获取时间段文本
+const getTimeRangeText = (range) => {
+  const rangeMap = {
+    today: '今日',
+    week: '本周',
+    month: '本月',
+    quarter: '本季度',
+    year: '今年'
+  }
+  return rangeMap[range] || range
+}
+
+// 下载文件
+const downloadFile = (content, filename, contentType) => {
+  const blob = new Blob([content], { type: contentType })
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
+}
 
 // 辅助函数
 const getTrackingStatusText = (status) => {
@@ -1496,6 +2088,7 @@ const formatDateTime = (dateString) => {
   background: #f8f9fa;
   border-radius: 4px;
   cursor: pointer;
+  position: relative;
 }
 
 .toggle-icon {
@@ -1523,6 +2116,51 @@ const formatDateTime = (dateString) => {
 .coverage-status.partial {
   background: #fff3cd;
   color: #856404;
+}
+
+.coverage-actions {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+
+/* 省份选择器 */
+.provinces-selector {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 15px;
+  background: #f8f9fa;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.province-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.province-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.province-checkbox:hover {
+  background: #e9ecef;
+}
+
+.province-checkbox input[type="checkbox"] {
+  margin: 0;
+}
+
+.province-checkbox span {
+  font-size: 14px;
+  color: #333;
+  user-select: none;
 }
 
 .cities-list {
@@ -1893,7 +2531,26 @@ const formatDateTime = (dateString) => {
   color: #333;
 }
 
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
 .form-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.form-input.small {
+  width: 80px;
+}
+
+.form-select {
   width: 100%;
   padding: 8px 12px;
   border: 1px solid #ddd;
@@ -1909,6 +2566,73 @@ const formatDateTime = (dateString) => {
   font-size: 14px;
   rows: 3;
   resize: vertical;
+}
+
+/* 运费模板特殊样式 */
+.regions-setting {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 15px;
+  background: #f8f9fa;
+}
+
+.region-selector {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.add-region-btn {
+  padding: 8px 16px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.add-region-btn:hover {
+  background: #0056b3;
+}
+
+.selected-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.region-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #e9ecef;
+  color: #495057;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.remove-region {
+  background: none;
+  border: none;
+  color: #dc3545;
+  cursor: pointer;
+  font-weight: bold;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.remove-region:hover {
+  background: #dc3545;
+  color: white;
 }
 
 /* 响应式设计 */

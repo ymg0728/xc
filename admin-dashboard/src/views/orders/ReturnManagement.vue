@@ -897,7 +897,81 @@ const previewImage = (imageUrl) => {
 
 // 导出数据
 const exportReturns = () => {
-  alert('导出功能开发中...')
+  try {
+    const data = filteredReturns.value
+
+    if (data.length === 0) {
+      alert('暂无数据可导出')
+      return
+    }
+
+    // 构建CSV内容
+    const csvHeader = [
+      '申请ID', '申请类型', '订单号', '用户昵称', '用户电话', '会员等级',
+      '商品名称', '商品规格', '申请原因', '申请详情', '申请金额', '运费',
+      '申请状态', '申请时间', '处理时间', '是否紧急', '是否已退款'
+    ]
+
+    const csvRows = data.map(item => [
+      item.id,
+      getTypeText(item.type),
+      item.orderNumber,
+      item.user.nickname,
+      item.user.phone,
+      item.user.memberLevel,
+      item.product.name,
+      item.product.specs,
+      item.reason.type,
+      item.reason.detail,
+      `¥${item.amount}`,
+      item.freight > 0 ? `¥${item.freight}` : '免运费',
+      getStatusText(item.status),
+      formatDate(item.applyTime),
+      item.processTime ? formatDate(item.processTime) : '-',
+      item.isUrgent ? '是' : '否',
+      item.refunded ? '是' : '否'
+    ])
+
+    const csvContent = [csvHeader, ...csvRows]
+      .map(row => row.map(cell => `"${cell}"`).join(','))
+      .join('\n')
+
+    // 添加BOM标识确保中文正确显示
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `退换货数据_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    // 生成导出统计报告
+    const stats = {
+      total: data.length,
+      pending: data.filter(item => item.status === 'pending').length,
+      approved: data.filter(item => item.status === 'approved').length,
+      rejected: data.filter(item => item.status === 'rejected').length,
+      refunded: data.filter(item => item.refunded).length,
+      totalRefundAmount: data.filter(item => item.refunded)
+        .reduce((sum, item) => sum + item.amount, 0),
+      urgentCount: data.filter(item => item.isUrgent).length,
+      typeStats: {
+        return: data.filter(item => item.type === 'return').length,
+        exchange: data.filter(item => item.type === 'exchange').length,
+        refund: data.filter(item => item.type === 'refund').length
+      }
+    }
+
+    alert(`✅ 数据导出成功！\n\n📊 导出统计：\n总记录数：${stats.total}条\n待处理：${stats.pending}条\n已同意：${stats.approved}条\n已拒绝：${stats.rejected}条\n已退款：${stats.refunded}条\n紧急申请：${stats.urgentCount}条\n\n💰 退款统计：\n总退款金额：¥${stats.totalRefundAmount.toFixed(2)}\n\n📦 类型统计：\n退货申请：${stats.typeStats.return}条\n换货申请：${stats.typeStats.exchange}条\n仅退款：${stats.typeStats.refund}条`)
+
+  } catch (error) {
+    console.error('导出失败:', error)
+    alert('导出失败：' + error.message)
+  }
 }
 
 // 分页

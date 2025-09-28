@@ -141,6 +141,18 @@ const routes = [
         meta: { title: '系统管理', icon: '⚙️' }
       },
       {
+        path: 'system/version',
+        name: 'VersionManagement',
+        component: () => import('@/views/system/VersionManagement.vue'),
+        meta: { title: '版本管理', icon: '🔄' }
+      },
+      {
+        path: 'system/factory-reset',
+        name: 'FactoryReset',
+        component: () => import('@/views/system/FactoryReset.vue'),
+        meta: { title: '恢复出厂设置', icon: '🔄' }
+      },
+      {
         path: 'service/messages',
         name: 'CustomerServiceManagement',
         component: () => import('@/views/service/CustomerServiceManagement.vue'),

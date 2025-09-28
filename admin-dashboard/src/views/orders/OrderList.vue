@@ -559,6 +559,202 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- 售后管理对话框 -->
+    <el-dialog
+      v-model="showAfterSaleDialog"
+      title="售后管理"
+      width="80%"
+      :close-on-click-modal="false"
+    >
+      <div v-if="currentAfterSaleOrder" class="after-sale-content">
+        <!-- 订单基本信息 -->
+        <el-card class="order-basic-info" style="margin-bottom: 20px;">
+          <template #header>
+            <span>📦 订单基本信息</span>
+          </template>
+          <el-row :gutter="20">
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">订单号：</span>
+                <span class="value">{{ currentAfterSaleOrder.orderNumber }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">订单金额：</span>
+                <span class="value">¥{{ currentAfterSaleOrder.totalAmount }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">订单状态：</span>
+                <el-tag :type="getStatusType(currentAfterSaleOrder.status)">
+                  {{ getStatusText(currentAfterSaleOrder.status) }}
+                </el-tag>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">用户：</span>
+                <span class="value">{{ currentAfterSaleOrder.user?.nickname }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">联系电话：</span>
+                <span class="value">{{ currentAfterSaleOrder.user?.phone }}</span>
+              </div>
+            </el-col>
+            <el-col :span="8">
+              <div class="info-item">
+                <span class="label">下单时间：</span>
+                <span class="value">{{ formatDate(currentAfterSaleOrder.createdAt) }}</span>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+
+        <!-- 售后记录列表 -->
+        <el-card style="margin-bottom: 20px;">
+          <template #header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>🔧 售后记录</span>
+              <el-button size="small" type="primary" @click="showNewAfterSaleForm = true">
+                新建售后
+              </el-button>
+            </div>
+          </template>
+
+          <div v-if="afterSaleRecords.length === 0" class="no-after-sale">
+            <el-empty description="暂无售后记录" />
+          </div>
+
+          <div v-else class="after-sale-list">
+            <div v-for="record in afterSaleRecords" :key="record.id" class="after-sale-item">
+              <div class="after-sale-header">
+                <div class="after-sale-type">
+                  <el-tag :type="record.type === 'refund' ? 'warning' : 'info'">
+                    {{ record.type === 'refund' ? '退款申请' : record.type === 'exchange' ? '换货申请' : '维修申请' }}
+                  </el-tag>
+                  <span class="after-sale-time">{{ formatDate(record.createdAt) }}</span>
+                </div>
+                <div class="after-sale-status">
+                  <el-tag :type="getAfterSaleStatusType(record.status)">
+                    {{ getAfterSaleStatusText(record.status) }}
+                  </el-tag>
+                </div>
+              </div>
+
+              <div class="after-sale-details">
+                <div class="detail-row">
+                  <span class="detail-label">原因：</span>
+                  <span class="detail-value">{{ record.reason }}</span>
+                </div>
+                <div v-if="record.amount" class="detail-row">
+                  <span class="detail-label">金额：</span>
+                  <span class="detail-value">¥{{ record.amount }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="detail-label">描述：</span>
+                  <span class="detail-value">{{ record.description }}</span>
+                </div>
+                <div v-if="record.handlerName" class="detail-row">
+                  <span class="detail-label">处理人：</span>
+                  <span class="detail-value">{{ record.handlerName }}</span>
+                </div>
+              </div>
+
+              <div v-if="record.customerMessage" class="customer-message">
+                <div class="message-header">👤 用户留言：</div>
+                <div class="message-content">{{ record.customerMessage }}</div>
+              </div>
+
+              <div v-if="record.merchantReply" class="merchant-reply">
+                <div class="message-header">🏪 商家回复：</div>
+                <div class="message-content">{{ record.merchantReply }}</div>
+              </div>
+
+              <div class="after-sale-actions">
+                <el-button size="small" @click="approveAfterSale(record)"
+                          v-if="record.status === 'processing'" type="success">
+                  同意
+                </el-button>
+                <el-button size="small" @click="rejectAfterSale(record)"
+                          v-if="record.status === 'processing'" type="danger">
+                  拒绝
+                </el-button>
+                <el-button size="small" @click="replyAfterSale(record)" type="primary">
+                  回复
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </el-card>
+
+        <!-- 新建售后表单 -->
+        <el-card v-if="showNewAfterSaleForm">
+          <template #header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>➕ 新建售后</span>
+              <el-button size="small" @click="showNewAfterSaleForm = false">关闭</el-button>
+            </div>
+          </template>
+
+          <el-form ref="afterSaleFormRef" :model="afterSaleForm" :rules="afterSaleRules" label-width="100px">
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="处理方式" prop="action">
+                  <el-select v-model="afterSaleForm.action" placeholder="选择处理方式">
+                    <el-option label="全额退款" value="full_refund" />
+                    <el-option label="部分退款" value="partial_refund" />
+                    <el-option label="换货处理" value="exchange" />
+                    <el-option label="维修处理" value="repair" />
+                    <el-option label="拒绝申请" value="reject" />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12" v-if="afterSaleForm.action.includes('refund')">
+                <el-form-item label="退款金额">
+                  <el-input-number
+                    v-model="afterSaleForm.refundAmount"
+                    :min="0"
+                    :max="currentAfterSaleOrder.totalAmount"
+                    :step="0.01"
+                    :precision="2"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <el-form-item label="处理原因" prop="reason">
+              <el-input v-model="afterSaleForm.reason" placeholder="请输入处理原因" />
+            </el-form-item>
+
+            <el-form-item label="备注说明">
+              <el-input
+                v-model="afterSaleForm.remark"
+                type="textarea"
+                :rows="3"
+                placeholder="请输入备注说明（可选）"
+              />
+            </el-form-item>
+
+            <el-form-item>
+              <el-button type="primary" @click="processAfterSale" :loading="processing">
+                提交处理
+              </el-button>
+              <el-button @click="resetAfterSaleForm">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </div>
+
+      <template #footer>
+        <el-button @click="showAfterSaleDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -872,6 +1068,28 @@ const shipForm = reactive({
   remark: ''
 })
 
+// 售后相关
+const showAfterSaleDialog = ref(false)
+const currentAfterSaleOrder = ref(null)
+const afterSaleRecords = ref([])
+const showNewAfterSaleForm = ref(false)
+const processing = ref(false)
+const afterSaleForm = reactive({
+  action: '',
+  refundAmount: 0,
+  reason: '',
+  remark: ''
+})
+
+const afterSaleRules = {
+  action: [
+    { required: true, message: '请选择处理方式', trigger: 'change' }
+  ],
+  reason: [
+    { required: true, message: '请输入处理原因', trigger: 'blur' }
+  ]
+}
+
 const shipRules = {
   logisticsCompany: [
     { required: true, message: '请选择物流公司', trigger: 'change' }
@@ -1162,25 +1380,220 @@ const handleCompleteOrder = async (order) => {
 
 // 查看评价
 const handleViewReview = (order) => {
-  ElMessage.info('评价功能开发中...')
+  try {
+    // 模拟获取评价数据
+    const reviewData = {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      reviews: [
+        {
+          id: 'review001',
+          productId: order.items[0]?.productId,
+          productName: order.items[0]?.product?.name,
+          userId: order.userId,
+          userName: order.user?.nickname,
+          rating: 5,
+          content: '商品质量很好，物流也很快，非常满意！',
+          images: ['https://example.com/review1.jpg', 'https://example.com/review2.jpg'],
+          createdAt: '2023-12-26 14:30:00',
+          isAnonymous: false,
+          merchantReply: {
+            content: '感谢您的好评，我们会继续努力提供更好的服务！',
+            createdAt: '2023-12-26 16:00:00'
+          }
+        }
+      ],
+      overallRating: 5,
+      totalReviews: 1
+    }
+
+    // 构建评价详情显示内容
+    const reviewDetails = reviewData.reviews.map(review => {
+      let content = `
+【商品】${review.productName}
+【评分】${'⭐'.repeat(review.rating)}(${review.rating}/5)
+【评价】${review.content}
+【评价人】${review.isAnonymous ? '匿名用户' : review.userName}
+【时间】${review.createdAt}`
+
+      if (review.images && review.images.length > 0) {
+        content += `\n【图片】共${review.images.length}张评价图片`
+      }
+
+      if (review.merchantReply) {
+        content += `\n\n【商家回复】\n${review.merchantReply.content}\n【回复时间】${review.merchantReply.createdAt}`
+      }
+
+      return content
+    }).join('\n\n' + '='.repeat(50) + '\n\n')
+
+    ElMessageBox.alert(
+      reviewDetails,
+      `订单评价详情 - ${order.orderNumber}`,
+      {
+        confirmButtonText: '知道了',
+        customClass: 'review-detail-dialog',
+        dangerouslyUseHTMLString: false
+      }
+    )
+  } catch (error) {
+    console.error('查看评价失败:', error)
+    ElMessage.error('查看评价失败')
+  }
 }
 
 // 售后处理
 const handleAfterSale = (order) => {
-  ElMessage.info('售后管理功能开发中...')
+  try {
+    // 打开售后管理对话框
+    showAfterSaleDialog.value = true
+    currentAfterSaleOrder.value = order
+
+    // 模拟获取售后记录
+    afterSaleRecords.value = [
+      {
+        id: 'as001',
+        type: 'refund',
+        reason: '商品质量问题',
+        status: 'processing',
+        amount: order.totalAmount * 0.5,
+        description: '商品包装破损，申请部分退款',
+        images: ['https://example.com/damage1.jpg'],
+        createdAt: '2023-12-26 10:00:00',
+        updatedAt: '2023-12-26 14:00:00',
+        handlerName: '客服小王',
+        customerMessage: '收到商品发现包装有破损，但商品本身没问题，申请部分退款',
+        merchantReply: '我们已经收到您的申请，正在处理中，会在2个工作日内给您答复'
+      }
+    ]
+
+    // 重置售后表单
+    Object.assign(afterSaleForm, {
+      action: '',
+      refundAmount: 0,
+      reason: '',
+      remark: ''
+    })
+  } catch (error) {
+    console.error('打开售后管理失败:', error)
+    ElMessage.error('打开售后管理失败')
+  }
 }
 
 // 处理次要操作
 const handleSecondaryAction = (command, order) => {
   switch (command) {
     case 'modify_address':
-      ElMessage.info('地址修改功能开发中...')
+      handleModifyAddress(order)
       break
     case 'cancel':
       handleCancelOrder(order)
       break
     default:
-      ElMessage.info('功能开发中...')
+      ElMessage.warning('该功能暂时不支持')
+  }
+}
+
+// 修改收货地址
+const handleModifyAddress = async (order) => {
+  try {
+    // 检查订单状态
+    if (!['pending_payment', 'pending_shipment'].includes(order.status)) {
+      ElMessage.warning('当前订单状态不支持修改地址')
+      return
+    }
+
+    const currentAddress = order.shippingAddress
+    const addressForm = {
+      name: currentAddress?.name || '',
+      phone: currentAddress?.phone || '',
+      province: currentAddress?.province || '',
+      city: currentAddress?.city || '',
+      district: currentAddress?.district || '',
+      detail: currentAddress?.detail || ''
+    }
+
+    // 构建表单HTML
+    const formHtml = `
+      <div style="text-align: left; padding: 10px 0;">
+        <p><strong>收货人：</strong></p>
+        <input id="addr-name" type="text" value="${addressForm.name}" placeholder="请输入收货人姓名" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+
+        <p><strong>联系电话：</strong></p>
+        <input id="addr-phone" type="text" value="${addressForm.phone}" placeholder="请输入联系电话" style="width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+
+        <p><strong>省市区：</strong></p>
+        <div style="display: flex; gap: 5px; margin-bottom: 10px;">
+          <input id="addr-province" type="text" value="${addressForm.province}" placeholder="省" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+          <input id="addr-city" type="text" value="${addressForm.city}" placeholder="市" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+          <input id="addr-district" type="text" value="${addressForm.district}" placeholder="区" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+        </div>
+
+        <p><strong>详细地址：</strong></p>
+        <textarea id="addr-detail" placeholder="请输入详细地址" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; resize: vertical; min-height: 60px;">${addressForm.detail}</textarea>
+      </div>
+    `
+
+    await ElMessageBox({
+      title: `修改收货地址 - ${order.orderNumber}`,
+      message: formHtml,
+      showCancelButton: true,
+      confirmButtonText: '确认修改',
+      cancelButtonText: '取消',
+      beforeClose: (action, instance, done) => {
+        if (action === 'confirm') {
+          // 获取表单数据
+          const newName = document.getElementById('addr-name')?.value || ''
+          const newPhone = document.getElementById('addr-phone')?.value || ''
+          const newProvince = document.getElementById('addr-province')?.value || ''
+          const newCity = document.getElementById('addr-city')?.value || ''
+          const newDistrict = document.getElementById('addr-district')?.value || ''
+          const newDetail = document.getElementById('addr-detail')?.value || ''
+
+          // 验证必填字段
+          if (!newName.trim() || !newPhone.trim() || !newProvince.trim() || !newCity.trim() || !newDetail.trim()) {
+            ElMessage.error('请填写完整的地址信息')
+            return
+          }
+
+          // 电话号码格式验证
+          if (!/^1[3-9]\d{9}$/.test(newPhone)) {
+            ElMessage.error('请输入正确的手机号码')
+            return
+          }
+
+          // 更新订单地址
+          order.shippingAddress = {
+            ...order.shippingAddress,
+            name: newName.trim(),
+            phone: newPhone.trim(),
+            province: newProvince.trim(),
+            city: newCity.trim(),
+            district: newDistrict.trim(),
+            detail: newDetail.trim(),
+            fullAddress: `${newProvince.trim()}${newCity.trim()}${newDistrict.trim()}${newDetail.trim()}`
+          }
+
+          // 添加修改记录到时间线
+          order.timeline.push({
+            status: 'address_modified',
+            time: new Date().toLocaleString(),
+            description: `收货地址已修改为：${order.shippingAddress.fullAddress}`
+          })
+
+          ElMessage.success('地址修改成功')
+          done()
+        } else {
+          done()
+        }
+      },
+      dangerouslyUseHTMLString: true
+    })
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('修改地址失败:', error)
+      ElMessage.error('修改地址失败')
+    }
   }
 }
 
@@ -1662,6 +2075,167 @@ const formatDate = (dateStr) => {
 
 const formatAmount = (amount) => {
   return parseFloat(amount).toLocaleString()
+}
+
+// 售后状态处理方法
+const getAfterSaleStatusType = (status) => {
+  const types = {
+    'pending': 'info',
+    'processing': 'warning',
+    'approved': 'success',
+    'rejected': 'danger',
+    'completed': 'success'
+  }
+  return types[status] || 'info'
+}
+
+const getAfterSaleStatusText = (status) => {
+  const texts = {
+    'pending': '待处理',
+    'processing': '处理中',
+    'approved': '已同意',
+    'rejected': '已拒绝',
+    'completed': '已完成'
+  }
+  return texts[status] || '未知状态'
+}
+
+// 售后操作方法
+const approveAfterSale = async (record) => {
+  try {
+    await ElMessageBox.confirm(
+      `确认同意该售后申请吗？`,
+      '同意售后',
+      {
+        confirmButtonText: '确认同意',
+        cancelButtonText: '取消',
+        type: 'info'
+      }
+    )
+
+    record.status = 'approved'
+    record.updatedAt = new Date().toLocaleString()
+    record.handlerName = '管理员'
+    record.merchantReply = '您的申请已获得同意，我们将在2个工作日内处理完成'
+
+    ElMessage.success('已同意售后申请')
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('同意售后失败:', error)
+      ElMessage.error('同意售后失败')
+    }
+  }
+}
+
+const rejectAfterSale = async (record) => {
+  try {
+    const { value: reason } = await ElMessageBox.prompt(
+      '请输入拒绝原因：',
+      '拒绝售后申请',
+      {
+        confirmButtonText: '确认拒绝',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入拒绝原因...'
+      }
+    )
+
+    record.status = 'rejected'
+    record.updatedAt = new Date().toLocaleString()
+    record.handlerName = '管理员'
+    record.merchantReply = reason || '您的申请被拒绝'
+
+    ElMessage.success('已拒绝售后申请')
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('拒绝售后失败:', error)
+      ElMessage.error('拒绝售后失败')
+    }
+  }
+}
+
+const replyAfterSale = async (record) => {
+  try {
+    const { value: reply } = await ElMessageBox.prompt(
+      '请输入回复内容：',
+      '回复用户',
+      {
+        confirmButtonText: '发送回复',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入回复内容...'
+      }
+    )
+
+    if (reply) {
+      record.merchantReply = reply
+      record.updatedAt = new Date().toLocaleString()
+      record.handlerName = '管理员'
+
+      ElMessage.success('回复发送成功')
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('回复失败:', error)
+      ElMessage.error('回复失败')
+    }
+  }
+}
+
+const processAfterSale = async () => {
+  if (!afterSaleForm.action || !afterSaleForm.reason) {
+    ElMessage.warning('请填写必要信息')
+    return
+  }
+
+  processing.value = true
+  try {
+    // 模拟处理售后
+    const newRecord = {
+      id: `as${Date.now()}`,
+      type: afterSaleForm.action.includes('refund') ? 'refund' : 'service',
+      reason: afterSaleForm.reason,
+      status: 'approved',
+      amount: afterSaleForm.refundAmount || 0,
+      description: afterSaleForm.remark || '管理员直接处理',
+      createdAt: new Date().toLocaleString(),
+      updatedAt: new Date().toLocaleString(),
+      handlerName: '管理员',
+      merchantReply: `已按照您的申请进行处理：${afterSaleForm.action}`
+    }
+
+    afterSaleRecords.value.unshift(newRecord)
+
+    // 更新订单状态和时间线
+    if (afterSaleForm.action === 'full_refund' || afterSaleForm.action === 'partial_refund') {
+      currentAfterSaleOrder.value.status = 'refunded'
+      currentAfterSaleOrder.value.timeline.push({
+        status: 'refunded',
+        time: new Date().toLocaleString(),
+        description: `已处理退款：¥${afterSaleForm.refundAmount || currentAfterSaleOrder.value.totalAmount}`
+      })
+    }
+
+    updateStatusCounts()
+    resetAfterSaleForm()
+    showNewAfterSaleForm.value = false
+
+    ElMessage.success('售后处理成功')
+  } catch (error) {
+    console.error('处理售后失败:', error)
+    ElMessage.error('处理售后失败')
+  } finally {
+    processing.value = false
+  }
+}
+
+const resetAfterSaleForm = () => {
+  Object.assign(afterSaleForm, {
+    action: '',
+    refundAmount: 0,
+    reason: '',
+    remark: ''
+  })
 }
 
 // 生命周期
@@ -2192,6 +2766,120 @@ const updatePreviewOrders = () => {
 
 .danger {
   color: #F56C6C;
+}
+
+/* 售后管理样式 */
+.after-sale-content {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.order-basic-info .info-item {
+  margin-bottom: 8px;
+}
+
+.info-item .label {
+  color: #606266;
+  font-weight: 500;
+}
+
+.info-item .value {
+  color: #303133;
+  margin-left: 8px;
+}
+
+.no-after-sale {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.after-sale-list {
+  space: 16px 0;
+}
+
+.after-sale-item {
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #fafafa;
+}
+
+.after-sale-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.after-sale-type {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.after-sale-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.after-sale-details {
+  margin-bottom: 12px;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.detail-label {
+  width: 80px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.detail-value {
+  flex: 1;
+  color: #303133;
+  font-size: 14px;
+}
+
+.customer-message,
+.merchant-reply {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.customer-message {
+  background: #e3f2fd;
+  border-left: 4px solid #2196f3;
+}
+
+.merchant-reply {
+  background: #fff3e0;
+  border-left: 4px solid #ff9800;
+}
+
+.message-header {
+  font-weight: 500;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.message-content {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #606266;
+}
+
+.after-sale-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e4e7ed;
 }
 
 @media (max-width: 768px) {

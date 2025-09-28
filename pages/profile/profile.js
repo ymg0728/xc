@@ -1,6 +1,7 @@
 // pages/profile/profile.js
 const app = getApp();
 const authManager = require('../../utils/authManager');
+const routeManager = require('../../utils/routeManager');
 
 Page({
   data: {
@@ -279,8 +280,22 @@ Page({
 
   // 跳转到订单页面
   navigateToOrders(status = 'all') {
-    wx.navigateTo({
-      url: `/pages/orders/orders?status=${status}`
+    // 🚀 修复：订单页面是TabBar页面，使用switchTab
+    routeManager.switchTab({
+      url: `/pages/orders/orders`
+    }).then(() => {
+      // TabBar页面不支持URL参数，改用其他方式传递状态
+      if (status !== 'all') {
+        // 可以使用全局变量或本地存储传递状态
+        getApp().globalData = getApp().globalData || {};
+        getApp().globalData.orderStatus = status;
+      }
+    }).catch(error => {
+      console.error(`跳转订单页面失败 (${status}):`, error);
+      wx.showToast({
+        title: '页面跳转失败',
+        icon: 'none'
+      });
     });
   },
 

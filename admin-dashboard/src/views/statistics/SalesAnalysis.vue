@@ -470,7 +470,126 @@ const refreshData = () => {
 }
 
 const exportReport = () => {
-  ElMessage.success('报告导出功能开发中...')
+  try {
+    const reportData = []
+    const currentDate = new Date().toISOString().slice(0, 10)
+    const startDate = dateRange.value?.[0] ? new Date(dateRange.value[0]).toISOString().slice(0, 10) : '全部'
+    const endDate = dateRange.value?.[1] ? new Date(dateRange.value[1]).toISOString().slice(0, 10) : '全部'
+
+    // 添加报告标题
+    reportData.push(['销售分析报告'])
+    reportData.push([`生成日期：${currentDate}`])
+    reportData.push([`统计期间：${startDate} 至 ${endDate}`])
+    reportData.push(['']) // 空行
+
+    // 添加关键指标
+    reportData.push(['关键指标汇总'])
+    reportData.push(['指标名称', '数值', '增长率'])
+    reportData.push(['总营收', `¥${formatNumber(salesMetrics.totalRevenue)}`, `${salesMetrics.revenueGrowth}%`])
+    reportData.push(['总订单数', formatNumber(salesMetrics.totalOrders), `${salesMetrics.ordersGrowth}%`])
+    reportData.push(['平均订单金额', `¥${salesMetrics.avgOrderValue}`, `${salesMetrics.avgOrderGrowth}%`])
+    reportData.push(['转化率', `${salesMetrics.conversionRate}%`, `${salesMetrics.conversionGrowth}%`])
+    reportData.push(['']) // 空行
+
+    // 添加产品销售明细
+    reportData.push(['产品销售明细'])
+    reportData.push([
+      '产品名称',
+      '产品分类',
+      '单价',
+      '销售数量',
+      '总营收',
+      '退款率',
+      '平均评分',
+      '库存状态'
+    ])
+
+    // 添加产品数据
+    salesData.value.forEach(product => {
+      reportData.push([
+        product.productName,
+        product.category,
+        `¥${formatNumber(product.unitPrice)}`,
+        formatNumber(product.soldQuantity),
+        `¥${formatNumber(product.totalRevenue)}`,
+        `${product.refundRate}%`,
+        product.avgRating.toString(),
+        getStockStatusText(product.stockStatus)
+      ])
+    })
+
+    reportData.push(['']) // 空行
+
+    // 添加统计分析
+    reportData.push(['统计分析'])
+    const totalSold = salesData.value.reduce((sum, product) => sum + product.soldQuantity, 0)
+    const totalRevenue = salesData.value.reduce((sum, product) => sum + product.totalRevenue, 0)
+    const avgRefundRate = (salesData.value.reduce((sum, product) => sum + product.refundRate, 0) / salesData.value.length).toFixed(2)
+    const avgRating = (salesData.value.reduce((sum, product) => sum + product.avgRating, 0) / salesData.value.length).toFixed(1)
+
+    // 库存状态统计
+    const stockStats = salesData.value.reduce((stats, product) => {
+      stats[product.stockStatus] = (stats[product.stockStatus] || 0) + 1
+      return stats
+    }, {})
+
+    reportData.push(['统计项目', '数值'])
+    reportData.push(['总销售数量', formatNumber(totalSold)])
+    reportData.push(['总营收金额', `¥${formatNumber(totalRevenue)}`])
+    reportData.push(['平均退款率', `${avgRefundRate}%`])
+    reportData.push(['平均评分', avgRating])
+    reportData.push(['库存充足产品', (stockStats['in_stock'] || 0).toString()])
+    reportData.push(['库存低产品', (stockStats['low_stock'] || 0).toString()])
+    reportData.push(['缺货产品', (stockStats['out_of_stock'] || 0).toString()])
+
+    reportData.push(['']) // 空行
+    reportData.push(['报告生成时间：', new Date().toLocaleString('zh-CN')])
+
+    // 生成CSV内容
+    const csvContent = reportData.map(row => {
+      // 处理单元格合并（标题行）
+      if (row.length === 1) {
+        return `"${row[0]}"`
+      }
+      return row.map(field => `"${field}"`).join(',')
+    }).join('\n')
+
+    // 创建并下载文件
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+
+    link.setAttribute('href', url)
+    link.setAttribute('download', `销售分析报告_${currentDate}.csv`)
+    link.style.visibility = 'hidden'
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    ElMessage.success(`成功导出销售分析报告（包含${salesData.value.length}个产品数据）`)
+
+    console.log('销售分析报告导出完成', {
+      timestamp: new Date().toISOString(),
+      dateRange: { start: startDate, end: endDate },
+      productCount: salesData.value.length,
+      totalRevenue: totalRevenue,
+      totalSold: totalSold,
+      avgRefundRate: avgRefundRate,
+      stockDistribution: stockStats,
+      keyMetrics: {
+        totalRevenue: salesMetrics.totalRevenue,
+        totalOrders: salesMetrics.totalOrders,
+        avgOrderValue: salesMetrics.avgOrderValue,
+        conversionRate: salesMetrics.conversionRate
+      }
+    })
+
+  } catch (error) {
+    console.error('导出销售分析报告失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 const handleSearch = () => {

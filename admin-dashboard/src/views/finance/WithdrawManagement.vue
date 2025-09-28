@@ -825,7 +825,98 @@ const batchApprove = async () => {
 
 // 导出提现记录
 const exportWithdraws = () => {
-  ElMessage.success('导出功能开发中...')
+  try {
+    const filteredData = withdrawList.value
+    const exportData = []
+
+    // 添加表头
+    exportData.push([
+      '提现编号',
+      '用户ID',
+      '用户名称',
+      '手机号',
+      '提现金额',
+      '手续费',
+      '实际到账',
+      '银行名称',
+      '银行卡号',
+      '开户名',
+      '开户行',
+      '提现状态',
+      '申请时间',
+      '完成旲间',
+      '审核员',
+      '审核意见',
+      '申请说明',
+      '失败原因'
+    ])
+
+    // 添加数据行
+    filteredData.forEach(withdraw => {
+      exportData.push([
+        withdraw.withdrawNo,
+        withdraw.userId,
+        withdraw.userName,
+        withdraw.userPhone,
+        withdraw.amount.toFixed(2),
+        withdraw.fee.toFixed(2),
+        (withdraw.amount - withdraw.fee).toFixed(2),
+        withdraw.bankName,
+        withdraw.bankCard,
+        withdraw.accountName,
+        withdraw.bankBranch,
+        getStatusText(withdraw.status),
+        withdraw.createTime,
+        withdraw.finishTime || '-',
+        withdraw.auditRecord?.auditor || '-',
+        withdraw.auditRecord?.auditNote || '-',
+        withdraw.remark || '-',
+        withdraw.failReason || '-'
+      ])
+    })
+
+    // 生成CSV内容
+    const csvContent = exportData.map(row =>
+      row.map(field => `"${field}"`).join(',')
+    ).join('\n')
+
+    // 创建并下载文件
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+
+    link.setAttribute('href', url)
+    link.setAttribute('download', `提现记录_${new Date().toISOString().slice(0, 10)}.csv`)
+    link.style.visibility = 'hidden'
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 统计数据
+    const totalAmount = filteredData.reduce((sum, w) => sum + w.amount, 0)
+    const totalFee = filteredData.reduce((sum, w) => sum + w.fee, 0)
+    const statusStats = {}
+    filteredData.forEach(w => {
+      statusStats[w.status] = (statusStats[w.status] || 0) + 1
+    })
+
+    ElMessage.success(`成功导出 ${filteredData.length} 条提现记录`)
+
+    console.log('提现记录导出完成', {
+      timestamp: new Date().toISOString(),
+      recordCount: filteredData.length,
+      totalAmount: totalAmount,
+      totalFee: totalFee,
+      netAmount: totalAmount - totalFee,
+      statusDistribution: statusStats
+    })
+
+  } catch (error) {
+    console.error('导出提现记录失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 // 处理选择变化

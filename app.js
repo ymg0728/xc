@@ -1,6 +1,7 @@
 // app.js
 const authManager = require('./utils/authManager');
 const realTimeSyncService = require('./utils/realTimeSync');
+const versionManager = require('./utils/versionManager');
 
 App({
   globalData: {
@@ -36,6 +37,9 @@ App({
 
     // 环境兼容性检查
     this.checkEnvironment();
+
+    // 🔄 版本检查和升级管理
+    this.checkVersionUpdate();
 
     // 🎯 小程序启动时自动登录
     this.autoLoginOnStartup();
@@ -112,6 +116,26 @@ App({
       }
     }
     return 0;
+  },
+
+  // 🔄 版本检查和升级管理
+  async checkVersionUpdate() {
+    try {
+      console.log('🔍 开始检查版本更新...');
+
+      // 延迟执行版本检查，避免阻塞启动流程
+      setTimeout(async () => {
+        try {
+          await versionManager.checkAndPromptUpgrade();
+        } catch (error) {
+          console.error('版本检查过程中发生错误:', error);
+          // 静默失败，不影响应用正常使用
+        }
+      }, 2000);
+
+    } catch (error) {
+      console.error('版本检查初始化失败:', error);
+    }
   },
 
   // 🎯 小程序启动时显示现代化登录弹窗
@@ -238,8 +262,8 @@ App({
     }
 
     try {
-      // 从API获取会员配置
-      const response = await this.request({
+      // 从API获取会员配置 - 使用模拟数据
+      const response = await this.simulateApiRequest({
         url: '/api/member-sync/levels',
         method: 'GET'
       });
@@ -599,5 +623,36 @@ App({
       console.error('获取实时数据同步状态失败:', error);
       return { isConnected: false, status: 'error' };
     }
+  },
+
+  // 模拟API请求 - 开发阶段使用
+  async simulateApiRequest(options) {
+    return new Promise((resolve) => {
+      console.log('🔧 模拟API请求:', options.url);
+
+      // 模拟会员等级配置数据
+      if (options.url === '/api/member-sync/levels') {
+        setTimeout(() => {
+          resolve({
+            success: true,
+            data: [
+              { level: 'normal', name: '普通会员', discount: 1.0, color: '#999999', benefits: ['基础服务'] },
+              { level: 'bronze', name: '青铜会员', discount: 0.98, color: '#CD7F32', benefits: ['98折优惠', '免运费'] },
+              { level: 'silver', name: '白银会员', discount: 0.95, color: '#C0C0C0', benefits: ['95折优惠', '免运费', '专属客服'] },
+              { level: 'gold', name: '黄金会员', discount: 0.90, color: '#FFD700', benefits: ['9折优惠', '免运费', '专属客服', '生日礼品'] },
+              { level: 'platinum', name: '铂金会员', discount: 0.85, color: '#E5E4E2', benefits: ['85折优惠', '免运费', '专属客服', '生日礼品', '优先发货'] }
+            ]
+          });
+        }, 300); // 模拟网络延迟
+      } else {
+        // 其他API的默认响应
+        setTimeout(() => {
+          resolve({
+            success: false,
+            message: '模拟API暂不支持此接口'
+          });
+        }, 100);
+      }
+    });
   }
 });

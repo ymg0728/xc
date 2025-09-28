@@ -1,0 +1,88 @@
+<!-- pages/test-sync/test-sync.wxml -->
+<view class="container">
+  <!-- 测试标题 -->
+  <view class="test-header">
+    <text class="title">🧪 前后台数据同步测试</text>
+    <text class="subtitle">验证API连接和数据同步功能</text>
+  </view>
+
+  <!-- 测试控制按钮 -->
+  <view class="test-controls">
+    <button
+      class="test-btn {{testing ? 'testing' : ''}}"
+      bindtap="runTests"
+      disabled="{{testing}}"
+    >
+      {{testing ? '测试中...' : '开始测试'}}
+    </button>
+
+    <button
+      class="cleanup-btn"
+      bindtap="cleanupTestData"
+      wx:if="{{testComplete}}"
+    >
+      清理测试数据
+    </button>
+  </view>
+
+  <!-- 测试进度 -->
+  <view class="test-progress" wx:if="{{testComplete}}">
+    <view class="progress-text">
+      测试完成: {{successCount}}/{{totalCount}} 通过
+    </view>
+    <view class="progress-bar">
+      <view
+        class="progress-fill {{successCount === totalCount ? 'success' : 'partial'}}"
+        style="width: {{(successCount / totalCount) * 100}}%"
+      ></view>
+    </view>
+  </view>
+
+  <!-- 测试结果列表 -->
+  <view class="test-results" wx:if="{{testResults.length > 0}}">
+    <view class="results-title">测试结果</view>
+
+    <view
+      class="test-item"
+      wx:for="{{testResults}}"
+      wx:key="index"
+      bindtap="viewTestDetail"
+      data-index="{{index}}"
+    >
+      <view class="test-status">
+        <text class="status-icon {{item.status}}">
+          {{item.status === 'success' ? '✅' : '❌'}}
+        </text>
+      </view>
+
+      <view class="test-info">
+        <view class="test-name">{{item.name}}</view>
+        <view class="test-message" wx:if="{{item.result}}">
+          {{item.result.message || '测试完成'}}
+        </view>
+        <view class="test-error" wx:if="{{item.error}}">
+          错误: {{item.error}}
+        </view>
+      </view>
+
+      <view class="test-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 测试说明 -->
+  <view class="test-description">
+    <view class="desc-title">测试说明</view>
+    <view class="desc-content">
+      <text>• API连接测试：验证后台服务是否可访问</text>
+      <text>• 商品数据获取：测试商品API接口</text>
+      <text>• 购物车同步：验证购物车数据同步</text>
+      <text>• 用户认证：测试用户登录状态</text>
+      <text>• 订单创建：验证订单处理流程</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions">
+    <button class="home-btn" bindtap="goHome">返回首页</button>
+  </view>
+</view>

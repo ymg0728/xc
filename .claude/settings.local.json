@@ -32,7 +32,20 @@
       "Bash(npm ls:*)",
       "Bash(pkill:*)",
       "Bash(PORT=8088 npm run dev)",
-      "Bash(taskkill:*)"
+      "Bash(taskkill:*)",
+      "Bash(xargs ls:*)",
+      "Bash(for page in index search cart category profile member member-upgrade register login orders order-detail review favorites address customer-service product-detail coupon bank-card recharge withdraw balance-detail add-bank-card faq return feedback logistics checkout signin points-history)",
+      "Bash(do)",
+      "Bash(if [ ! -f \"pages/$page/$page.js\" ])",
+      "Bash(then)",
+      "Bash(fi)",
+      "Bash(done)",
+      "Bash(npm:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(cmd /c taskkill:*)",
+      "Bash(PORT=3001 node test-server.js)",
+      "Bash(timeout:*)"
     ],
     "deny": [],
     "ask": []

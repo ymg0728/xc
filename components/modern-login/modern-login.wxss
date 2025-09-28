@@ -204,12 +204,12 @@
   letter-spacing: 2rpx;
 }
 
-.primary-login-btn:not([disabled]):active {
+.primary-login-btn:active {
   transform: translateY(2rpx);
   box-shadow: 0 4rpx 16rpx rgba(102, 126, 234, 0.3);
 }
 
-.primary-login-btn[disabled] {
+.primary-login-btn.disabled {
   opacity: 0.6;
   background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
 }

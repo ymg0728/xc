@@ -141,6 +141,12 @@ app.use('/api/frontend-sync', require('./routes/frontendSync'));
 // 数据统计分析路由
 app.use('/api/analytics', require('./routes/analytics'));
 
+// 版本管理路由
+app.use('/api/version', require('./routes/version'));
+
+// 数据库恢复出厂设置路由
+app.use('/api/factory-reset', require('./routes/factoryReset'));
+
 // 🏠 根路径
 app.get('/', (req, res) => {
   res.json({

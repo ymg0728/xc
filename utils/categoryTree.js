@@ -1,400 +1,456 @@
 /**
- * 🌲 电商分类树形结构数据
- * 深度3级分类体系，支持无限扩展
+ * 🌲 防护用品分类树形结构数据
+ * 深度3级分类体系，专业防护用品
  */
 
-// 完整的电商分类树形数据结构
+// 完整的防护用品分类树形数据结构
 const categoryTree = {
-  // 📱 数码科技分类
-  digital: {
-    id: 'digital',
-    name: '数码科技',
-    icon: '📱',
-    description: '科技改变生活，智能引领未来',
+  // 🦺 防护服分类
+  protective: {
+    id: 'protective',
+    name: '防护服',
+    icon: '🦺',
+    description: '专业防护服装，全面保护安全',
     image: 'https://picsum.photos/400/300?random=100',
     sort: 1,
     children: {
-      // 手机通讯
-      mobile: {
-        id: 'mobile',
-        name: '手机通讯',
-        icon: '📱',
-        parentId: 'digital',
+      // SMS防护服
+      sms_protective: {
+        id: 'sms_protective',
+        name: 'SMS防护服',
+        icon: '🦺',
+        parentId: 'protective',
         image: 'https://picsum.photos/300/200?random=101',
         sort: 1,
         children: {
-          smartphone: {
-            id: 'smartphone',
-            name: '智能手机',
-            parentId: 'mobile',
+          sms_blue: {
+            id: 'sms_blue',
+            name: 'SMS蓝色防护服',
+            parentId: 'sms_protective',
             sort: 1,
-            brands: ['苹果', '华为', '小米', '三星', 'OPPO', 'vivo', '一加'],
-            priceRanges: [
-              { min: 0, max: 1000, label: '1000元以下' },
-              { min: 1000, max: 2000, label: '1000-2000元' },
-              { min: 2000, max: 3000, label: '2000-3000元' },
-              { min: 3000, max: 5000, label: '3000-5000元' },
-              { min: 5000, max: 8000, label: '5000-8000元' },
-              { min: 8000, max: 99999, label: '8000元以上' }
-            ],
-            features: ['5G', '快充', '无线充电', '大屏', '长续航', '双卡', '防水']
+            specifications: ['45克', '50克', '60克'],
+            colors: ['蓝色', '白色'],
+            packaging: ['透明包装', '纸塑包装', '单件装'],
+            applications: ['医院', '实验室', '牙科诊所', '工业防护']
           },
-          accessories: {
-            id: 'accessories',
-            name: '手机配件',
-            parentId: 'mobile',
+          sms_white: {
+            id: 'sms_white',
+            name: 'SMS白色防护服',
+            parentId: 'sms_protective',
             sort: 2,
-            brands: ['原装', 'Anker', '绿联', '小米', '华为'],
-            categories: ['手机壳', '钢化膜', '数据线', '充电器', '无线充电器', '支架']
+            specifications: ['45克', '50克', '60克'],
+            colors: ['白色', '蓝色'],
+            packaging: ['透明包装', '纸塑包装', '单件装'],
+            applications: ['医院', '食品加工', '制药', '洁净室']
           }
         }
       },
-      // 电脑办公
-      computer: {
-        id: 'computer',
-        name: '电脑办公',
-        icon: '💻',
-        parentId: 'digital',
+      // PP防护服
+      pp_protective: {
+        id: 'pp_protective',
+        name: 'PP防护服',
+        icon: '🦺',
+        parentId: 'protective',
         image: 'https://picsum.photos/300/200?random=102',
         sort: 2,
         children: {
-          laptop: {
-            id: 'laptop',
-            name: '笔记本电脑',
-            parentId: 'computer',
+          pp_standard: {
+            id: 'pp_standard',
+            name: 'PP标准防护服',
+            parentId: 'pp_protective',
             sort: 1,
-            brands: ['苹果', '联想', '戴尔', '华硕', '惠普', '华为', '小米'],
-            priceRanges: [
-              { min: 0, max: 3000, label: '3000元以下' },
-              { min: 3000, max: 5000, label: '3000-5000元' },
-              { min: 5000, max: 8000, label: '5000-8000元' },
-              { min: 8000, max: 12000, label: '8000-12000元' },
-              { min: 12000, max: 99999, label: '12000元以上' }
-            ],
-            features: ['轻薄本', '游戏本', '商务本', '2合1', 'MacBook', '触屏']
+            specifications: ['35克', '40克', '45克'],
+            colors: ['白色', '蓝色', '绿色'],
+            features: ['轻便透气', '防液体渗透', '经济实用', '一次性使用'],
+            applications: ['一般防护', '清洁作业', '轻工业', '实验室']
           },
-          desktop: {
-            id: 'desktop',
-            name: '台式电脑',
-            parentId: 'computer',
+          pp_reinforced: {
+            id: 'pp_reinforced',
+            name: 'PP加强型防护服',
+            parentId: 'pp_protective',
             sort: 2,
-            brands: ['联想', '戴尔', '惠普', '华硕', '宏碁'],
-            categories: ['整机', '主板', 'CPU', '内存', '硬盘', '显卡', '机箱', '电源']
+            specifications: ['50克', '55克', '60克'],
+            colors: ['白色', '蓝色'],
+            features: ['加厚耐用', '抗撕裂', '更好防护', '舒适透气'],
+            applications: ['重工业', '化工防护', '农业', '建筑']
           }
         }
       },
-      // 智能穿戴
-      wearable: {
-        id: 'wearable',
-        name: '智能穿戴',
-        icon: '⌚',
-        parentId: 'digital',
+      // SF防护服
+      sf_protective: {
+        id: 'sf_protective',
+        name: 'SF防护服',
+        icon: '🦺',
+        parentId: 'protective',
         image: 'https://picsum.photos/300/200?random=103',
         sort: 3,
         children: {
-          smartwatch: {
-            id: 'smartwatch',
-            name: '智能手表',
-            parentId: 'wearable',
+          sf_premium: {
+            id: 'sf_premium',
+            name: 'SF高级防护服',
+            parentId: 'sf_protective',
             sort: 1,
-            brands: ['Apple Watch', '华为', '小米', '三星', 'Garmin', 'Fitbit'],
-            features: ['健康监测', '运动追踪', '通话', '支付', '定位', '音乐']
+            specifications: ['60克', '65克', '70克'],
+            colors: ['白色', '蓝色', '灰色'],
+            features: ['三层复合', '优异防护', '高强度', '专业级别'],
+            applications: ['医疗手术', '高风险环境', '化学防护', '生物防护'],
+            certifications: ['CE认证', 'FDA认证', 'ISO13485']
           },
-          earphones: {
-            id: 'earphones',
-            name: '蓝牙耳机',
-            parentId: 'wearable',
+          sf_industrial: {
+            id: 'sf_industrial',
+            name: 'SF工业防护服',
+            parentId: 'sf_protective',
             sort: 2,
-            brands: ['AirPods', '华为', '小米', '索尼', 'Bose', 'JBL'],
-            features: ['降噪', '长续航', '防水', '运动', '游戏', '通话']
+            specifications: ['55克', '60克', '65克'],
+            colors: ['白色', '橙色', '黄色'],
+            features: ['反光条设计', '高可见性', '工业标准', '耐磨损'],
+            applications: ['建筑工地', '道路作业', '矿业', '重工业']
           }
         }
       }
     }
   },
 
-  // 👔 时尚服装分类
-  fashion: {
-    id: 'fashion',
-    name: '时尚服装',
+  // 👔 工作服分类
+  workwear: {
+    id: 'workwear',
+    name: '工作服',
     icon: '👔',
-    description: '展现个人魅力，定义时尚风格',
+    description: '专业工作服装，提升工作效率',
     image: 'https://picsum.photos/400/300?random=200',
     sort: 2,
     children: {
-      // 男装
-      mens: {
-        id: 'mens',
-        name: '男装',
+      // PP工作服
+      pp_workwear: {
+        id: 'pp_workwear',
+        name: 'PP工作服',
         icon: '👔',
-        parentId: 'fashion',
+        parentId: 'workwear',
         image: 'https://picsum.photos/300/200?random=201',
         sort: 1,
         children: {
-          tops: {
-            id: 'mens_tops',
-            name: '上装',
-            parentId: 'mens',
+          pp_basic: {
+            id: 'pp_basic',
+            name: 'PP基础工作服',
+            parentId: 'pp_workwear',
             sort: 1,
-            categories: ['T恤', '衬衫', '卫衣', '毛衣', '夹克', '西装', '外套'],
-            sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'],
-            colors: ['黑色', '白色', '灰色', '蓝色', '红色', '绿色', '黄色', '紫色'],
-            brands: ['Uniqlo', 'ZARA', 'H&M', 'Nike', 'Adidas', 'CK', 'Tommy']
+            specifications: ['40克', '45克'],
+            colors: ['白色', '蓝色', '灰色'],
+            styles: ['连体式', '分体式', '马甲式'],
+            applications: ['食品加工', '电子厂', '包装行业', '轻工业'],
+            features: ['透气舒适', '防尘', '易清洁', '成本低']
           },
-          bottoms: {
-            id: 'mens_bottoms',
-            name: '下装',
-            parentId: 'mens',
+          pp_professional: {
+            id: 'pp_professional',
+            name: 'PP专业工作服',
+            parentId: 'pp_workwear',
             sort: 2,
-            categories: ['牛仔裤', '休闲裤', '运动裤', '西装裤', '短裤', '内裤'],
-            sizes: ['28', '29', '30', '31', '32', '33', '34', '35', '36', '38', '40'],
-            materials: ['棉', '涤纶', '牛仔布', '羊毛', '麻', '混纺']
+            specifications: ['50克', '55克'],
+            colors: ['白色', '蓝色', '绿色', '红色'],
+            styles: ['连体式', '分体式', '实验服式'],
+            applications: ['制药', '化工', '实验室', '医疗机构'],
+            features: ['防静电', '防化学溅射', '专业设计', '多口袋']
           }
         }
       },
-      // 女装
-      womens: {
-        id: 'womens',
-        name: '女装',
-        icon: '👗',
-        parentId: 'fashion',
+      // SMS工作服
+      sms_workwear: {
+        id: 'sms_workwear',
+        name: 'SMS工作服',
+        icon: '👔',
+        parentId: 'workwear',
         image: 'https://picsum.photos/300/200?random=202',
         sort: 2,
         children: {
-          dresses: {
-            id: 'dresses',
-            name: '连衣裙',
-            parentId: 'womens',
+          sms_lab: {
+            id: 'sms_lab',
+            name: 'SMS实验室工作服',
+            parentId: 'sms_workwear',
             sort: 1,
-            categories: ['长裙', '短裙', '中长裙', '碎花裙', '职业裙', '晚礼服'],
-            sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
-            occasions: ['日常', '职场', '约会', '聚会', '旅行', '正式场合'],
-            styles: ['甜美', '优雅', '性感', '休闲', '职业', '复古', '韩风']
+            specifications: ['50克', '55克', '60克'],
+            colors: ['白色', '浅蓝色'],
+            styles: ['实验服式', '连体式'],
+            applications: ['实验室', '研发中心', '检测机构', '科研院所'],
+            features: ['三层防护', '透气性好', '防液体渗透', '专业外观']
           },
-          tops_womens: {
-            id: 'tops_womens',
-            name: '上装',
-            parentId: 'womens',
+          sms_medical: {
+            id: 'sms_medical',
+            name: 'SMS医护工作服',
+            parentId: 'sms_workwear',
             sort: 2,
-            categories: ['T恤', '衬衫', '针织衫', '卫衣', '背心', '吊带', '外套'],
-            styles: ['基础款', '印花', '纯色', '条纹', '波点', '蕾丝', '雪纺']
+            specifications: ['45克', '50克', '55克'],
+            colors: ['白色', '蓝色', '绿色'],
+            styles: ['护士服式', '医生服式', '手术服式'],
+            applications: ['医院', '诊所', '护理中心', '康复机构'],
+            features: ['医用级别', '舒适透气', '抗菌处理', '易清洗']
           }
         }
       },
-      // 运动装
-      sports: {
-        id: 'sports',
-        name: '运动装',
-        icon: '🏃',
-        parentId: 'fashion',
+      // 儿童工作服
+      kids_workwear: {
+        id: 'kids_workwear',
+        name: '儿童工作服',
+        icon: '👶',
+        parentId: 'workwear',
         image: 'https://picsum.photos/300/200?random=203',
         sort: 3,
         children: {
-          sportswear: {
-            id: 'sportswear',
-            name: '运动服装',
-            parentId: 'sports',
+          kids_art: {
+            id: 'kids_art',
+            name: '儿童美术工作服',
+            parentId: 'kids_workwear',
             sort: 1,
-            brands: ['Nike', 'Adidas', 'Puma', 'Under Armour', 'Lululemon', 'Reebok'],
-            categories: ['运动T恤', '运动裤', '运动套装', '瑜伽服', '跑步服', '篮球服'],
-            functions: ['速干', '透气', '弹性', '抗菌', '防紫外线', '保暖'],
-            sports: ['跑步', '健身', '瑜伽', '篮球', '足球', '网球', '游泳']
+            specifications: ['轻薄款', '标准款'],
+            colors: ['彩色', '白色', '蓝色', '粉色'],
+            sizes: ['XS(3-4岁)', 'S(5-6岁)', 'M(7-8岁)', 'L(9-10岁)', 'XL(11-12岁)'],
+            applications: ['幼儿园', '小学', '美术培训', '手工课'],
+            features: ['安全材质', '易清洗', '可爱设计', '防水防污']
+          },
+          kids_science: {
+            id: 'kids_science',
+            name: '儿童科学实验服',
+            parentId: 'kids_workwear',
+            sort: 2,
+            specifications: ['标准款', '加厚款'],
+            colors: ['白色', '浅蓝色'],
+            sizes: ['XS(3-4岁)', 'S(5-6岁)', 'M(7-8岁)', 'L(9-10岁)', 'XL(11-12岁)'],
+            applications: ['科学课', '实验室', '科技馆', '夏令营'],
+            features: ['专业外观', '安全防护', '激发兴趣', '教育意义']
           }
         }
       }
     }
   },
 
-  // 🏠 家居生活分类
-  home: {
-    id: 'home',
-    name: '家居生活',
-    icon: '🏠',
-    description: '打造温馨舒适的家',
+  // 🥼 隔离衣分类
+  isolation: {
+    id: 'isolation',
+    name: '隔离衣',
+    icon: '🥼',
+    description: '医用隔离衣，专业医疗防护',
     image: 'https://picsum.photos/400/300?random=300',
     sort: 3,
     children: {
-      // 家具
-      furniture: {
-        id: 'furniture',
-        name: '家具',
-        icon: '🛋️',
-        parentId: 'home',
+      // PP隔离衣
+      pp_isolation: {
+        id: 'pp_isolation',
+        name: 'PP隔离衣',
+        icon: '🥼',
+        parentId: 'isolation',
         image: 'https://picsum.photos/300/200?random=301',
         sort: 1,
         children: {
-          living_room: {
-            id: 'living_room',
-            name: '客厅家具',
-            parentId: 'furniture',
+          pp_basic_isolation: {
+            id: 'pp_basic_isolation',
+            name: 'PP基础隔离衣',
+            parentId: 'pp_isolation',
             sort: 1,
-            categories: ['沙发', '茶几', '电视柜', '餐桌', '餐椅', '书架', '收纳柜'],
-            materials: ['实木', '板材', '金属', '玻璃', '布艺', '皮质', '藤编'],
-            styles: ['现代简约', '北欧', '美式', '中式', '欧式', '日式', '工业风'],
-            brands: ['宜家', '全友', '林氏木业', '曲美', '红苹果', '双虎']
+            specifications: ['35克', '40克', '45克'],
+            colors: ['白色', '蓝色', '黄色'],
+            styles: ['反穿式', '正穿式', '围裙式'],
+            applications: ['门诊', '普通病房', '日常护理', '探视'],
+            features: ['轻便舒适', '一次性使用', '经济实用', '基础防护']
           },
-          bedroom: {
-            id: 'bedroom',
-            name: '卧室家具',
-            parentId: 'furniture',
+          pp_enhanced_isolation: {
+            id: 'pp_enhanced_isolation',
+            name: 'PP加强隔离衣',
+            parentId: 'pp_isolation',
             sort: 2,
-            categories: ['床', '床垫', '衣柜', '床头柜', '梳妆台', '床品'],
-            sizes: ['1.2米', '1.35米', '1.5米', '1.8米', '2.0米'],
-            functions: ['储物', '护脊', '静音', '环保', '抗菌']
+            specifications: ['45克', '50克', '55克'],
+            colors: ['白色', '蓝色'],
+            styles: ['反穿式', '长袖式'],
+            applications: ['感染科', 'ICU', '急诊科', '传染病房'],
+            features: ['加厚防护', '更好密封', '抗液体渗透', '专业级别']
           }
         }
       },
-      // 家居用品
-      household: {
-        id: 'household',
-        name: '家居用品',
-        icon: '🧹',
-        parentId: 'home',
+      // SMS隔离衣
+      sms_isolation: {
+        id: 'sms_isolation',
+        name: 'SMS隔离衣',
+        icon: '🥼',
+        parentId: 'isolation',
         image: 'https://picsum.photos/300/200?random=302',
         sort: 2,
         children: {
-          storage: {
-            id: 'storage',
-            name: '收纳整理',
-            parentId: 'household',
+          sms_medical_isolation: {
+            id: 'sms_medical_isolation',
+            name: 'SMS医用隔离衣',
+            parentId: 'sms_isolation',
             sort: 1,
-            categories: ['收纳盒', '收纳袋', '衣架', '储物柜', '置物架'],
-            materials: ['塑料', '无纺布', '藤编', '金属', '木质'],
-            rooms: ['客厅', '卧室', '厨房', '卫生间', '阳台', '儿童房']
+            specifications: ['45克', '50克', '55克', '60克'],
+            colors: ['白色', '蓝色'],
+            styles: ['反穿式', '包围式', '连体式'],
+            applications: ['手术室', '重症监护', '传染病科', '感染控制'],
+            features: ['三层防护', '液体阻隔', '透气舒适', '医用标准'],
+            certifications: ['医疗器械注册证', 'ISO13485', 'CE认证']
           },
-          cleaning: {
-            id: 'cleaning',
-            name: '清洁用品',
-            parentId: 'household',
+          sms_surgical_isolation: {
+            id: 'sms_surgical_isolation',
+            name: 'SMS手术隔离衣',
+            parentId: 'sms_isolation',
             sort: 2,
-            categories: ['拖把', '扫帚', '垃圾桶', '清洁剂', '洗衣液', '消毒液'],
-            brands: ['3M', '妙洁', '威猛先生', '蓝月亮', '立白', '超能']
+            specifications: ['50克', '55克', '60克'],
+            colors: ['蓝色', '绿色', '白色'],
+            styles: ['手术衣式', '无菌包装'],
+            applications: ['手术室', '无菌操作', '介入治疗', '器械消毒'],
+            features: ['无菌级别', '液体阻隔', '透气性强', '舒适贴身']
           }
         }
       },
-      // 厨房用品
-      kitchen: {
-        id: 'kitchen',
-        name: '厨房用品',
-        icon: '🍳',
-        parentId: 'home',
+      // SF隔离衣
+      sf_isolation: {
+        id: 'sf_isolation',
+        name: 'SF隔离衣',
+        icon: '🥼',
+        parentId: 'isolation',
         image: 'https://picsum.photos/300/200?random=303',
         sort: 3,
         children: {
-          cookware: {
-            id: 'cookware',
-            name: '锅具餐具',
-            parentId: 'kitchen',
+          sf_premium_isolation: {
+            id: 'sf_premium_isolation',
+            name: 'SF高级隔离衣',
+            parentId: 'sf_isolation',
             sort: 1,
-            categories: ['炒锅', '平底锅', '汤锅', '蒸锅', '餐具套装', '刀具'],
-            materials: ['不锈钢', '铸铁', '陶瓷', '不粘涂层', '碳钢'],
-            brands: ['苏泊尔', '美的', '九阳', '爱仕达', '双立人', '张小泉']
+            specifications: ['55克', '60克', '65克'],
+            colors: ['白色', '蓝色'],
+            styles: ['全包围式', '连帽式', '加长式'],
+            applications: ['重症监护', '传染病房', '负压病房', '生物安全'],
+            features: ['最高防护级别', '完全密封', '超强阻隔', '专业认证'],
+            certifications: ['FDA认证', 'CE认证', 'ISO13485', '生物安全认证']
           },
-          appliances: {
-            id: 'appliances',
-            name: '厨房电器',
-            parentId: 'kitchen',
+          sf_chemical_isolation: {
+            id: 'sf_chemical_isolation',
+            name: 'SF化学防护隔离衣',
+            parentId: 'sf_isolation',
             sort: 2,
-            categories: ['电饭煲', '微波炉', '烤箱', '榨汁机', '咖啡机', '豆浆机'],
-            functions: ['智能控制', '预约功能', '多功能', '节能', '易清洁']
+            specifications: ['60克', '65克', '70克'],
+            colors: ['黄色', '白色', '银色'],
+            styles: ['全密封式', '正压式', '化学防护式'],
+            applications: ['化学实验', '危险品处理', '环境监测', '应急处置'],
+            features: ['化学防护', '耐腐蚀', '高强度', '安全可靠']
           }
         }
       }
     }
   },
 
-  // 💄 美妆护肤分类
-  beauty: {
-    id: 'beauty',
-    name: '美妆护肤',
-    icon: '💄',
-    description: '美丽每一天，自信每一刻',
+  // 👢 鞋套分类
+  covers: {
+    id: 'covers',
+    name: '鞋套',
+    icon: '👢',
+    description: '专业鞋套，保持清洁卫生',
     image: 'https://picsum.photos/400/300?random=400',
     sort: 4,
     children: {
-      // 护肤
-      skincare: {
-        id: 'skincare',
-        name: '护肤',
-        icon: '🧴',
-        parentId: 'beauty',
+      // 无纺布鞋套
+      nonwoven_covers: {
+        id: 'nonwoven_covers',
+        name: '无纺布鞋套',
+        icon: '👢',
+        parentId: 'covers',
         image: 'https://picsum.photos/300/200?random=401',
         sort: 1,
         children: {
-          facial: {
-            id: 'facial',
-            name: '面部护理',
-            parentId: 'skincare',
+          nonwoven_basic: {
+            id: 'nonwoven_basic',
+            name: '无纺布基础鞋套',
+            parentId: 'nonwoven_covers',
             sort: 1,
-            categories: ['洁面', '爽肤水', '精华', '面霜', '防晒', '面膜'],
-            skinTypes: ['油性', '干性', '混合性', '敏感性', '中性'],
-            concerns: ['保湿', '美白', '抗衰', '祛痘', '控油', '修复', '紧致'],
-            brands: ['SK-II', '兰蔻', '雅诗兰黛', '海蓝之谜', '资生堂', '欧莱雅'],
-            ageGroups: ['18-25岁', '26-35岁', '36-45岁', '45岁以上']
+            specifications: ['30克', '35克', '40克'],
+            colors: ['白色', '蓝色', '绿色'],
+            closures: ['松紧带', '绑带式', '拉链式'],
+            applications: ['医院', '实验室', '食品厂', '电子厂'],
+            features: ['透气性好', '防尘', '一次性', '经济实用']
           },
-          body: {
-            id: 'body',
-            name: '身体护理',
-            parentId: 'skincare',
+          nonwoven_reinforced: {
+            id: 'nonwoven_reinforced',
+            name: '无纺布加强鞋套',
+            parentId: 'nonwoven_covers',
             sort: 2,
-            categories: ['沐浴露', '身体乳', '护手霜', '唇膏', '防晒'],
-            functions: ['保湿', '美白', '去角质', '紧致', '香氛']
+            specifications: ['40克', '45克', '50克'],
+            colors: ['白色', '蓝色'],
+            closures: ['松紧带', '魔术贴', '绑带式'],
+            applications: ['手术室', '洁净室', '制药厂', '高要求环境'],
+            features: ['防液体', '加厚耐用', '防滑底', '专业级']
           }
         }
       },
-      // 彩妆
-      makeup: {
-        id: 'makeup',
-        name: '彩妆',
-        icon: '💄',
-        parentId: 'beauty',
+      // 塑料鞋套
+      plastic_covers: {
+        id: 'plastic_covers',
+        name: '塑料鞋套',
+        icon: '👢',
+        parentId: 'covers',
         image: 'https://picsum.photos/300/200?random=402',
         sort: 2,
         children: {
-          base: {
-            id: 'base',
-            name: '底妆',
-            parentId: 'makeup',
+          plastic_disposable: {
+            id: 'plastic_disposable',
+            name: '一次性塑料鞋套',
+            parentId: 'plastic_covers',
             sort: 1,
-            categories: ['粉底液', '遮瑕', '散粉', '气垫', 'BB霜', 'CC霜'],
-            shades: ['象牙白', '自然色', '小麦色', '健康色'],
-            finishes: ['哑光', '自然', '光泽', '丝绒'],
-            brands: ['MAC', 'YSL', 'Dior', 'Chanel', '阿玛尼', 'Tom Ford']
+            specifications: ['薄款', '标准款', '加厚款'],
+            colors: ['透明', '蓝色', '白色'],
+            materials: ['PE', 'CPE', 'PVC'],
+            applications: ['家庭', '办公室', '学校', '临时防护'],
+            features: ['防水', '防油', '一次性', '成本低']
           },
-          color: {
-            id: 'color',
-            name: '彩妆',
-            parentId: 'makeup',
+          plastic_waterproof: {
+            id: 'plastic_waterproof',
+            name: '防水塑料鞋套',
+            parentId: 'plastic_covers',
             sort: 2,
-            categories: ['口红', '眼影', '腮红', '眉笔', '睫毛膏', '眼线'],
-            occasions: ['日常', '职场', '约会', '派对', '婚礼', '舞台']
+            specifications: ['标准款', '加厚款', '超厚款'],
+            colors: ['透明', '蓝色', '黑色'],
+            materials: ['PVC', 'TPU', '复合材料'],
+            applications: ['雨天', '清洁作业', '水产业', '户外作业'],
+            features: ['完全防水', '耐用', '防滑', '可重复使用']
           }
         }
       },
-      // 个护健康
-      personal_care: {
-        id: 'personal_care',
-        name: '个护健康',
-        icon: '🦷',
-        parentId: 'beauty',
+      // 条形帽
+      strip_caps: {
+        id: 'strip_caps',
+        name: '条形帽',
+        icon: '🧢',
+        parentId: 'covers',
         image: 'https://picsum.photos/300/200?random=403',
         sort: 3,
         children: {
-          oral_care: {
-            id: 'oral_care',
-            name: '口腔护理',
-            parentId: 'personal_care',
+          strip_medical: {
+            id: 'strip_medical',
+            name: '医用条形帽',
+            parentId: 'strip_caps',
             sort: 1,
-            categories: ['牙刷', '牙膏', '漱口水', '电动牙刷', '牙线'],
-            brands: ['飞利浦', '欧乐B', '舒客', '云南白药', '佳洁士', '高露洁']
+            specifications: ['标准款', '加长款'],
+            colors: ['白色', '蓝色', '绿色', '粉色'],
+            materials: ['无纺布', 'SMS', '纯棉'],
+            applications: ['医院', '诊所', '护理中心', '医疗机构'],
+            features: ['透气舒适', '吸汗', '一次性', '医用标准']
           },
-          hair_care: {
-            id: 'hair_care',
-            name: '头发护理',
-            parentId: 'personal_care',
+          strip_food: {
+            id: 'strip_food',
+            name: '食品用条形帽',
+            parentId: 'strip_caps',
             sort: 2,
-            categories: ['洗发水', '护发素', '发膜', '造型产品', '染发', '育发'],
-            hairTypes: ['油性', '干性', '受损', '细软', '粗硬', '卷发', '直发']
+            specifications: ['标准款', '网式款'],
+            colors: ['白色', '蓝色', '红色', '黑色'],
+            materials: ['无纺布', '尼龙网', '棉布'],
+            applications: ['食品厂', '餐饮业', '烘焙', '食品加工'],
+            features: ['食品级', '防脱发', '透气', '可清洗']
+          },
+          strip_industrial: {
+            id: 'strip_industrial',
+            name: '工业条形帽',
+            parentId: 'strip_caps',
+            sort: 3,
+            specifications: ['标准款', '加厚款'],
+            colors: ['白色', '蓝色', '灰色', '黄色'],
+            materials: ['无纺布', '涤纶', '棉织物'],
+            applications: ['工厂', '车间', '实验室', '电子厂'],
+            features: ['防尘', '防静电', '耐用', '经济实用']
           }
         }
       }
@@ -529,11 +585,11 @@ class CategoryUtils {
    * @returns {Array} 热门分类数组
    */
   static getPopularCategories(limit = 10) {
-    // 这里可以基于商品销量、用户访问量等数据来确定热门分类
-    // 目前返回预设的热门分类
+    // 防护用品热门分类
     const popularCategoryIds = [
-      'smartphone', 'laptop', 'smartwatch', 'mens_tops', 'dresses',
-      'sportswear', 'living_room', 'storage', 'facial', 'base'
+      'sms_blue', 'pp_standard', 'sms_medical_isolation', 'nonwoven_basic',
+      'pp_basic', 'sf_premium', 'plastic_disposable', 'strip_medical',
+      'pp_basic_isolation', 'sms_lab'
     ];
 
     return popularCategoryIds

@@ -750,7 +750,130 @@ const resetFilter = () => {
 
 // 导出公告
 const exportAnnouncements = () => {
-  ElMessage.success('导出功能开发中...')
+  try {
+    // 辅助函数：类型转换
+    const getTypeText = (type) => {
+      const typeMap = {
+        system: '系统公告',
+        activity: '活动公告',
+        maintenance: '维护公告',
+        emergency: '紧急公告'
+      }
+      return typeMap[type] || type
+    }
+
+    // 辅助函数：状态转换
+    const getStatusText = (status) => {
+      const statusMap = {
+        published: '已发布',
+        draft: '草稿',
+        scheduled: '定时发布',
+        offline: '已下线'
+      }
+      return statusMap[status] || status
+    }
+
+    // 辅助函数：优先级转换
+    const getPriorityText = (priority) => {
+      const priorityMap = {
+        high: '高',
+        medium: '中',
+        low: '低'
+      }
+      return priorityMap[priority] || priority
+    }
+
+    // 辅助函数：清理HTML标签
+    const stripHtml = (html) => {
+      return html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
+    }
+
+    // 准备导出数据
+    const exportData = [
+      ['公告管理导出报告', '', '', ''],
+      ['导出时间：' + new Date().toLocaleString('zh-CN'), '', '', ''],
+      ['', '', '', ''],
+      ['概览统计', '', '', ''],
+      ['总公告数', stats.value.totalCount, '', ''],
+      ['已发布公告', stats.value.publishedCount, '', ''],
+      ['进行中公告', stats.value.activeCount, '', ''],
+      ['待发布公告', stats.value.pendingCount, '', ''],
+      ['总浏览量', stats.value.totalViews.toLocaleString(), '', ''],
+      ['今日浏览量', stats.value.todayViews.toLocaleString(), '', ''],
+      ['', '', '', ''],
+      ['公告详细数据', '', '', ''],
+      [
+        '公告ID', '标题', '类型', '优先级', '状态', '发布时间', '结束时间',
+        '是否置顶', '是否弹窗', '显示位置', '浏览量', '点击量', '创建者', '创建时间', '内容摘要'
+      ]
+    ]
+
+    // 添加公告详细数据
+    announcementList.value.forEach(announcement => {
+      exportData.push([
+        announcement.id,
+        announcement.title,
+        getTypeText(announcement.type),
+        getPriorityText(announcement.priority),
+        getStatusText(announcement.status),
+        announcement.publishTime,
+        announcement.endTime,
+        announcement.isTop ? '是' : '否',
+        announcement.isPopup ? '是' : '否',
+        Array.isArray(announcement.displayPosition) ? announcement.displayPosition.join(', ') : announcement.displayPosition,
+        announcement.viewCount?.toLocaleString() || 0,
+        announcement.clickCount?.toLocaleString() || 0,
+        announcement.creator,
+        announcement.createTime,
+        stripHtml(announcement.content).substring(0, 100) + (announcement.content.length > 100 ? '...' : '')
+      ])
+    })
+
+    // 添加统计分析
+    const totalViews = announcementList.value.reduce((sum, item) => sum + (item.viewCount || 0), 0)
+    const totalClicks = announcementList.value.reduce((sum, item) => sum + (item.clickCount || 0), 0)
+    const avgViews = Math.round(totalViews / announcementList.value.length)
+    const avgClicks = Math.round(totalClicks / announcementList.value.length)
+    const clickRate = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(2) : 0
+
+    exportData.push(
+      ['', '', '', ''],
+      ['统计分析', '', '', ''],
+      ['总浏览量', totalViews.toLocaleString(), '', ''],
+      ['总点击量', totalClicks.toLocaleString(), '', ''],
+      ['平均浏览量', avgViews.toLocaleString(), '', ''],
+      ['平均点击量', avgClicks.toLocaleString(), '', ''],
+      ['平均点击率', clickRate + '%', '', ''],
+      ['公告类型分布', '', '', ''],
+      ['系统公告', announcementList.value.filter(item => item.type === 'system').length + '条', '', ''],
+      ['活动公告', announcementList.value.filter(item => item.type === 'activity').length + '条', '', ''],
+      ['维护公告', announcementList.value.filter(item => item.type === 'maintenance').length + '条', '', ''],
+      ['紧急公告', announcementList.value.filter(item => item.type === 'emergency').length + '条', '', '']
+    )
+
+    // 添加BOM以支持中文
+    const BOM = '\uFEFF'
+    const csvContent = BOM + exportData.map(row =>
+      row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+    ).join('\n')
+
+    // 创建并下载文件
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `公告管理报告_${new Date().toLocaleDateString().replace(/\//g, '-')}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('公告数据导出成功！')
+  } catch (error) {
+    console.error('导出公告数据失败:', error)
+    ElMessage.error('导出公告数据失败，请重试')
+  }
 }
 
 // 处理选择变化

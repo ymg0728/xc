@@ -593,7 +593,78 @@ const refreshData = () => {
 }
 
 const exportUserReport = () => {
-  ElMessage.success('用户报告导出功能开发中...')
+  try {
+    // 准备用户指标数据
+    const metricsData = [
+      ['用户指标报告', '', '', ''],
+      ['指标名称', '数值', '单位', '增长率'],
+      ['总用户数', userMetrics.totalUsers.toLocaleString(), '人', `+${userMetrics.userGrowth}%`],
+      ['活跃用户数', userMetrics.activeUsers.toLocaleString(), '人', `+${userMetrics.activeGrowth}%`],
+      ['新增用户数', userMetrics.newUsers.toLocaleString(), '人', `+${userMetrics.newUserGrowth}%`],
+      ['用户留存率', userMetrics.retentionRate, '%', `${userMetrics.retentionChange}%`],
+      ['', '', '', ''],
+      ['用户详细数据', '', '', ''],
+      ['用户ID', '昵称', '手机号', '性别', '年龄', '地区', '等级', '消费金额', '订单数', '注册时间', '最后活跃', '状态']
+    ]
+
+    // 添加用户详细数据
+    userData.value.forEach(user => {
+      metricsData.push([
+        user.id,
+        user.nickname,
+        user.phone ? hidePhone(user.phone) : '-',
+        user.gender || '未知',
+        user.age,
+        user.region,
+        getLevelText(user.level),
+        `¥${user.totalSpent.toLocaleString()}`,
+        user.orderCount,
+        formatTime(user.registerTime),
+        formatTime(user.lastActiveTime),
+        getStatusText(user.status)
+      ])
+    })
+
+    // 添加统计摘要
+    const totalSpent = userData.value.reduce((sum, user) => sum + user.totalSpent, 0)
+    const avgSpent = totalSpent / userData.value.length
+    const totalOrders = userData.value.reduce((sum, user) => sum + user.orderCount, 0)
+    const avgOrders = totalOrders / userData.value.length
+
+    metricsData.push(
+      ['', '', '', ''],
+      ['统计摘要', '', '', ''],
+      ['总消费金额', `¥${totalSpent.toLocaleString()}`, '', ''],
+      ['平均消费金额', `¥${Math.round(avgSpent).toLocaleString()}`, '', ''],
+      ['总订单数', totalOrders.toLocaleString(), '', ''],
+      ['平均订单数', Math.round(avgOrders), '', ''],
+      ['报告生成时间', new Date().toLocaleString('zh-CN'), '', ''],
+      ['数据日期范围', `${dateRange.value[0].toLocaleDateString()} - ${dateRange.value[1].toLocaleDateString()}`, '', '']
+    )
+
+    // 添加BOM以支持中文
+    const BOM = '\uFEFF'
+    const csvContent = BOM + metricsData.map(row =>
+      row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+    ).join('\n')
+
+    // 创建并下载文件
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `用户分析报告_${new Date().toLocaleDateString().replace(/\//g, '-')}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('用户报告导出成功！')
+  } catch (error) {
+    console.error('导出用户报告失败:', error)
+    ElMessage.error('导出用户报告失败，请重试')
+  }
 }
 
 const handleSearch = () => {

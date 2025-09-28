@@ -650,7 +650,106 @@ const resetFilter = () => {
 
 // 导出交易记录
 const exportTransactions = () => {
-  ElMessage.success('导出功能开发中...')
+  try {
+    const filteredData = transactionList.value
+    const exportData = []
+
+    // 添加表头
+    exportData.push([
+      '交易编号',
+      '交易类型',
+      '交易状态',
+      '用户ID',
+      '用户名称',
+      '交易金额',
+      '手续费',
+      '实际金额',
+      '支付方式',
+      '商品名称',
+      '订单号',
+      '第三方交易号',
+      '交易说明',
+      '创建时间',
+      '完成时间'
+    ])
+
+    // 添加数据行
+    filteredData.forEach(transaction => {
+      const actualAmount = transaction.type === 'refund'
+        ? transaction.amount
+        : transaction.amount - transaction.fee
+
+      exportData.push([
+        transaction.transactionNo,
+        getTransactionTypeText(transaction.type),
+        getStatusText(transaction.status),
+        transaction.userId,
+        transaction.userName,
+        transaction.amount.toFixed(2),
+        transaction.fee.toFixed(2),
+        actualAmount.toFixed(2),
+        getPaymentMethodText(transaction.paymentMethod),
+        transaction.productName || '-',
+        transaction.orderNo || '-',
+        transaction.thirdPartyNo || '-',
+        transaction.description || '-',
+        transaction.createTime,
+        transaction.finishTime || '-'
+      ])
+    })
+
+    // 生成CSV内容
+    const csvContent = exportData.map(row =>
+      row.map(field => `"${field}"`).join(',')
+    ).join('\n')
+
+    // 创建并下载文件
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+
+    link.setAttribute('href', url)
+    link.setAttribute('download', `交易记录_${new Date().toISOString().slice(0, 10)}.csv`)
+    link.style.visibility = 'hidden'
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 统计数据
+    const totalAmount = filteredData.reduce((sum, t) => sum + t.amount, 0)
+    const totalFee = filteredData.reduce((sum, t) => sum + t.fee, 0)
+    const typeStats = {}
+    const statusStats = {}
+    const paymentStats = {}
+
+    filteredData.forEach(t => {
+      // 统计交易类型
+      typeStats[t.type] = (typeStats[t.type] || 0) + 1
+      // 统计交易状态
+      statusStats[t.status] = (statusStats[t.status] || 0) + 1
+      // 统计支付方式
+      paymentStats[t.paymentMethod] = (paymentStats[t.paymentMethod] || 0) + 1
+    })
+
+    ElMessage.success(`成功导出 ${filteredData.length} 条交易记录`)
+
+    console.log('交易记录导出完成', {
+      timestamp: new Date().toISOString(),
+      recordCount: filteredData.length,
+      totalAmount: totalAmount,
+      totalFee: totalFee,
+      netAmount: totalAmount - totalFee,
+      typeDistribution: typeStats,
+      statusDistribution: statusStats,
+      paymentDistribution: paymentStats
+    })
+
+  } catch (error) {
+    console.error('导出交易记录失败:', error)
+    ElMessage.error('导出失败，请重试')
+  }
 }
 
 // 刷新数据

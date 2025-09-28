@@ -45,7 +45,7 @@
 
       <!-- 一键登录按钮 -->
       <button
-        class="primary-login-btn"
+        class="primary-login-btn{{loginLoading ? ' disabled' : ''}}"
         open-type="getPhoneNumber"
         bindgetphonenumber="onGetPhoneNumber"
         loading="{{loginLoading}}"

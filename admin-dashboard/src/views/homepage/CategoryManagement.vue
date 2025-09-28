@@ -987,120 +987,290 @@ const loadCategories = async () => {
   try {
     categories.value = [
       {
-        id: 'digital',
-        name: '数码科技',
-        icon: '📱',
+        id: 'protective',
+        name: '防护服',
+        icon: '🦺',
         sort: 1,
-        description: '科技改变生活，智能引领未来',
+        description: '专业防护服装，全面保护安全',
         enabled: true,
         isHot: true,
         productCount: 156,
         children: [
           {
-            id: 'mobile',
-            name: '手机通讯',
-            icon: '📱',
-            parentId: 'digital',
+            id: 'sms_protective',
+            name: 'SMS防护服',
+            icon: '🦺',
+            parentId: 'protective',
             sort: 1,
             productCount: 89,
             children: [
               {
-                id: 'smartphone',
-                name: '智能手机',
-                parentId: 'mobile',
+                id: 'sms_blue',
+                name: 'SMS蓝色防护服',
+                parentId: 'sms_protective',
                 sort: 1,
-                productCount: 67,
-                brands: ['苹果', '华为', '小米', '三星']
+                productCount: 45,
+                brands: ['医护专用', '安全防护', '工业级'],
+                specifications: ['45克', '50克', '60克'],
+                colors: ['蓝色', '白色']
               },
               {
-                id: 'accessories',
-                name: '手机配件',
-                parentId: 'mobile',
+                id: 'sms_white',
+                name: 'SMS白色防护服',
+                parentId: 'sms_protective',
                 sort: 2,
-                productCount: 22
+                productCount: 44
               }
             ]
           },
           {
-            id: 'computer',
-            name: '电脑办公',
-            icon: '💻',
-            parentId: 'digital',
+            id: 'pp_protective',
+            name: 'PP防护服',
+            icon: '🦺',
+            parentId: 'protective',
             sort: 2,
             productCount: 67,
             children: [
               {
-                id: 'laptop',
-                name: '笔记本电脑',
-                parentId: 'computer',
+                id: 'pp_standard',
+                name: 'PP标准防护服',
+                parentId: 'pp_protective',
                 sort: 1,
-                productCount: 45
+                productCount: 35
               },
               {
-                id: 'desktop',
-                name: '台式电脑',
-                parentId: 'computer',
+                id: 'pp_reinforced',
+                name: 'PP加强型防护服',
+                parentId: 'pp_protective',
                 sort: 2,
-                productCount: 22
+                productCount: 32
               }
             ]
           }
         ]
       },
       {
-        id: 'fashion',
-        name: '时尚服装',
+        id: 'workwear',
+        name: '工作服',
         icon: '👔',
         sort: 2,
-        description: '展现个人魅力，定义时尚风格',
+        description: '专业工作服装，提升工作效率',
         enabled: true,
         productCount: 234,
         children: [
           {
-            id: 'mens',
-            name: '男装',
+            id: 'pp_workwear',
+            name: 'PP工作服',
             icon: '👔',
-            parentId: 'fashion',
+            parentId: 'workwear',
             sort: 1,
             productCount: 128,
             children: [
               {
-                id: 'mens_tops',
-                name: '上装',
-                parentId: 'mens',
+                id: 'pp_basic',
+                name: 'PP基础工作服',
+                parentId: 'pp_workwear',
                 sort: 1,
-                productCount: 78
+                productCount: 78,
+                applications: ['食品加工', '电子厂', '包装行业']
               },
               {
-                id: 'mens_bottoms',
-                name: '下装',
-                parentId: 'mens',
+                id: 'pp_professional',
+                name: 'PP专业工作服',
+                parentId: 'pp_workwear',
                 sort: 2,
                 productCount: 50
               }
             ]
           },
           {
-            id: 'womens',
-            name: '女装',
-            icon: '👗',
-            parentId: 'fashion',
+            id: 'sms_workwear',
+            name: 'SMS工作服',
+            icon: '👔',
+            parentId: 'workwear',
             sort: 2,
             productCount: 106,
             children: [
               {
-                id: 'dresses',
-                name: '连衣裙',
-                parentId: 'womens',
+                id: 'sms_lab',
+                name: 'SMS实验室工作服',
+                parentId: 'sms_workwear',
                 sort: 1,
-                productCount: 56
+                productCount: 56,
+                applications: ['实验室', '研发中心', '检测机构']
               },
               {
-                id: 'tops_womens',
-                name: '上装',
-                parentId: 'womens',
+                id: 'sms_medical',
+                name: 'SMS医护工作服',
+                parentId: 'sms_workwear',
                 sort: 2,
                 productCount: 50
+              }
+            ]
+          },
+          {
+            id: 'kids_workwear',
+            name: '儿童工作服',
+            icon: '👶',
+            parentId: 'workwear',
+            sort: 3,
+            productCount: 80,
+            children: [
+              {
+                id: 'kids_art',
+                name: '儿童美术工作服',
+                parentId: 'kids_workwear',
+                sort: 1,
+                productCount: 45
+              },
+              {
+                id: 'kids_science',
+                name: '儿童科学实验服',
+                parentId: 'kids_workwear',
+                sort: 2,
+                productCount: 35
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'isolation',
+        name: '隔离衣',
+        icon: '🥼',
+        sort: 3,
+        description: '医用隔离衣，专业医疗防护',
+        enabled: true,
+        productCount: 189,
+        children: [
+          {
+            id: 'pp_isolation',
+            name: 'PP隔离衣',
+            icon: '🥼',
+            parentId: 'isolation',
+            sort: 1,
+            productCount: 89,
+            children: [
+              {
+                id: 'pp_basic_isolation',
+                name: 'PP基础隔离衣',
+                parentId: 'pp_isolation',
+                sort: 1,
+                productCount: 45
+              },
+              {
+                id: 'pp_enhanced_isolation',
+                name: 'PP加强隔离衣',
+                parentId: 'pp_isolation',
+                sort: 2,
+                productCount: 44
+              }
+            ]
+          },
+          {
+            id: 'sms_isolation',
+            name: 'SMS隔离衣',
+            icon: '🥼',
+            parentId: 'isolation',
+            sort: 2,
+            productCount: 100,
+            children: [
+              {
+                id: 'sms_medical_isolation',
+                name: 'SMS医用隔离衣',
+                parentId: 'sms_isolation',
+                sort: 1,
+                productCount: 67
+              },
+              {
+                id: 'sms_surgical_isolation',
+                name: 'SMS手术隔离衣',
+                parentId: 'sms_isolation',
+                sort: 2,
+                productCount: 33
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'covers',
+        name: '鞋套',
+        icon: '👢',
+        sort: 4,
+        description: '专业鞋套，保持清洁卫生',
+        enabled: true,
+        productCount: 145,
+        children: [
+          {
+            id: 'nonwoven_covers',
+            name: '无纺布鞋套',
+            icon: '👢',
+            parentId: 'covers',
+            sort: 1,
+            productCount: 78,
+            children: [
+              {
+                id: 'nonwoven_basic',
+                name: '无纺布基础鞋套',
+                parentId: 'nonwoven_covers',
+                sort: 1,
+                productCount: 45
+              },
+              {
+                id: 'nonwoven_reinforced',
+                name: '无纺布加强鞋套',
+                parentId: 'nonwoven_covers',
+                sort: 2,
+                productCount: 33
+              }
+            ]
+          },
+          {
+            id: 'plastic_covers',
+            name: '塑料鞋套',
+            icon: '👢',
+            parentId: 'covers',
+            sort: 2,
+            productCount: 45,
+            children: [
+              {
+                id: 'plastic_disposable',
+                name: '一次性塑料鞋套',
+                parentId: 'plastic_covers',
+                sort: 1,
+                productCount: 25
+              },
+              {
+                id: 'plastic_waterproof',
+                name: '防水塑料鞋套',
+                parentId: 'plastic_covers',
+                sort: 2,
+                productCount: 20
+              }
+            ]
+          },
+          {
+            id: 'strip_caps',
+            name: '条形帽',
+            icon: '🧢',
+            parentId: 'covers',
+            sort: 3,
+            productCount: 22,
+            children: [
+              {
+                id: 'strip_medical',
+                name: '医用条形帽',
+                parentId: 'strip_caps',
+                sort: 1,
+                productCount: 12
+              },
+              {
+                id: 'strip_food',
+                name: '食品用条形帽',
+                parentId: 'strip_caps',
+                sort: 2,
+                productCount: 10
               }
             ]
           }

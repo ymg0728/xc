@@ -350,6 +350,195 @@
         </span>
       </template>
     </el-dialog>
+
+    <!-- 会员详情对话框 -->
+    <el-dialog
+      v-model="showMemberDetail"
+      title="会员详情"
+      width="70%"
+      center
+    >
+      <div class="member-detail">
+        <el-row :gutter="20">
+          <el-col :span="8">
+            <div class="member-basic-info">
+              <div class="member-avatar">
+                <el-avatar :src="memberDetailData.avatar" :size="80">
+                  {{ memberDetailData.nickname?.charAt(0) }}
+                </el-avatar>
+              </div>
+              <div class="member-name">{{ memberDetailData.nickname }}</div>
+              <div class="member-level-badge" :class="memberDetailData.memberLevel">
+                {{ getLevelIcon(memberDetailData.memberLevel) }}
+                {{ getLevelName(memberDetailData.memberLevel) }}
+              </div>
+            </div>
+          </el-col>
+          <el-col :span="16">
+            <div class="member-stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">注册时间</div>
+                <div class="stat-value">{{ formatDate(memberDetailData.registerTime) }}</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">最后活跃</div>
+                <div class="stat-value">{{ formatDate(memberDetailData.lastActiveTime) }}</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">累计消费</div>
+                <div class="stat-value">￥{{ memberDetailData.totalAmount }}</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">订单数量</div>
+                <div class="stat-value">{{ memberDetailData.orderCount }} 笔</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">平均客单价</div>
+                <div class="stat-value">￥{{ (memberDetailData.totalAmount / Math.max(memberDetailData.orderCount, 1)).toFixed(0) }}</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">账户余额</div>
+                <div class="stat-value">￥{{ memberDetailData.balance || 0 }}</div>
+              </div>
+            </div>
+          </el-col>
+        </el-row>
+
+        <el-divider>升级进度</el-divider>
+        <div class="upgrade-section" v-if="getNextLevel(memberDetailData.memberLevel)">
+          <div class="progress-info">
+            <span>距离 {{ getLevelName(getNextLevel(memberDetailData.memberLevel)) }}</span>
+            <span>{{ getUpgradeProgress(memberDetailData) }}%</span>
+          </div>
+          <el-progress
+            :percentage="getUpgradeProgress(memberDetailData)"
+            :status="getUpgradeProgress(memberDetailData) >= 100 ? 'success' : 'primary'"
+            :stroke-width="10"
+          />
+          <div class="upgrade-tip">
+            还需消费 ￥{{ getRequiredAmount(memberDetailData) }} 即可升级
+          </div>
+        </div>
+        <div v-else class="max-level-tip">
+          <el-tag type="warning" size="large">🏆 已达最高等级</el-tag>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showMemberDetail = false">关闭</el-button>
+          <el-button type="primary" @click="adjustLevel(memberDetailData)">
+            调整等级
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 会员订单对话框 -->
+    <el-dialog
+      v-model="showMemberOrders"
+      :title="`${currentMemberOrders.nickname} 的订单记录`"
+      width="80%"
+      center
+    >
+      <div class="member-orders" v-loading="memberOrdersLoading">
+        <div v-if="!memberOrdersLoading && memberOrdersList.length === 0" class="empty-orders">
+          <el-empty description="暂无订单记录" />
+        </div>
+        <div v-else class="orders-list">
+          <div
+            v-for="order in memberOrdersList"
+            :key="order.id"
+            class="order-item"
+          >
+            <div class="order-header">
+              <div class="order-info">
+                <div class="order-id">订单号：{{ order.id }}</div>
+                <div class="order-time">下单时间：{{ order.createTime }}</div>
+              </div>
+              <div class="order-status">
+                <el-tag :type="getOrderStatusType(order.status)">
+                  {{ order.statusText }}
+                </el-tag>
+              </div>
+              <div class="order-amount">
+                <span class="amount-label">订单金额：</span>
+                <span class="amount-value">￥{{ order.totalAmount.toFixed(2) }}</span>
+              </div>
+            </div>
+            <div class="order-products">
+              <div
+                v-for="(product, index) in order.products"
+                :key="index"
+                class="product-item"
+              >
+                <span class="product-name">{{ product.name }}</span>
+                <span class="product-quantity">x{{ product.quantity }}</span>
+                <span class="product-price">￥{{ product.price.toFixed(2) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showMemberOrders = false">关闭</el-button>
+          <el-button type="primary" @click="exportMemberOrders">
+            导出订单
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 图标选择器弹窗 -->
+    <el-dialog
+      v-model="showIconPickerModal"
+      title="选择图标"
+      width="600px"
+      @close="closeIconPicker"
+    >
+      <div class="icon-picker">
+        <div class="icon-categories">
+          <div class="category-title">常用图标</div>
+          <div class="icon-grid">
+            <div
+              v-for="icon in ['🥉', '🥈', '🥇', '💎', '👑', '⭐', '🌟', '💫', '🎖️', '🏆', '🎯', '💎', '🔮', '💰', '💸', '💳', '🎁', '🎀', '🎊', '🎉']"
+              :key="icon"
+              class="icon-item"
+              :class="{ selected: selectedIcon === icon }"
+              @click="selectIcon(icon)"
+            >
+              {{ icon }}
+            </div>
+          </div>
+        </div>
+
+        <div class="icon-categories">
+          <div class="category-title">表情图标</div>
+          <div class="icon-grid">
+            <div
+              v-for="icon in ['😀', '😃', '😄', '😁', '😆', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝']"
+              :key="icon"
+              class="icon-item"
+              :class="{ selected: selectedIcon === icon }"
+              @click="selectIcon(icon)"
+            >
+              {{ icon }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="closeIconPicker">取消</el-button>
+          <el-button type="primary" @click="closeIconPicker" :disabled="!selectedIcon">
+            确定
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -366,6 +555,20 @@ const loading = ref(false)
 const saving = ref(false)
 const showDialog = ref(false)
 const isEditLevel = ref(false)
+
+// 会员详情相关
+const showMemberDetail = ref(false)
+const memberDetailData = ref({})
+
+// 会员订单相关
+const showMemberOrders = ref(false)
+const currentMemberOrders = ref({})
+const memberOrdersList = ref([])
+const memberOrdersLoading = ref(false)
+
+// 图标选择器相关
+const showIconPickerModal = ref(false)
+const selectedIcon = ref('')
 
 // 筛选条件
 const filters = reactive({
@@ -468,6 +671,7 @@ const members = ref([
     memberLevel: 'gold',
     totalAmount: 6580,
     orderCount: 23,
+    balance: 258.60,
     registerTime: '2024-01-15T10:30:00',
     lastActiveTime: '2024-03-25T14:20:00'
   },
@@ -479,8 +683,33 @@ const members = ref([
     memberLevel: 'silver',
     totalAmount: 2340,
     orderCount: 12,
+    balance: 89.50,
     registerTime: '2024-02-20T09:15:00',
     lastActiveTime: '2024-03-24T16:45:00'
+  },
+  {
+    id: 3,
+    nickname: '王大明',
+    avatar: null,
+    phone: '186****9999',
+    memberLevel: 'platinum',
+    totalAmount: 25800,
+    orderCount: 68,
+    balance: 1580.30,
+    registerTime: '2023-08-12T08:20:00',
+    lastActiveTime: '2024-03-26T11:30:00'
+  },
+  {
+    id: 4,
+    nickname: '赵小花',
+    avatar: null,
+    phone: '156****7777',
+    memberLevel: 'bronze',
+    totalAmount: 156,
+    orderCount: 3,
+    balance: 25.80,
+    registerTime: '2024-03-20T16:45:00',
+    lastActiveTime: '2024-03-25T09:15:00'
   }
 ])
 
@@ -577,8 +806,9 @@ const toggleLevel = async (level) => {
 }
 
 const viewMember = (member) => {
-  // TODO: 打开会员详情页面
-  ElMessage.info('会员详情功能开发中')
+  // 显示会员详情对话框
+  memberDetailData.value = { ...member }
+  showMemberDetail.value = true
 }
 
 const adjustLevel = async (member) => {
@@ -610,17 +840,192 @@ const adjustLevel = async (member) => {
 const handleMemberAction = async (command, member) => {
   switch (command) {
     case 'giveCoupon':
-      // TODO: 发放优惠券
-      ElMessage.info('发放优惠券功能开发中')
+      await giveCouponToMember(member)
       break
     case 'adjustBalance':
-      // TODO: 调整余额
-      ElMessage.info('调整余额功能开发中')
+      await adjustMemberBalance(member)
       break
     case 'viewOrders':
-      // TODO: 查看订单
-      ElMessage.info('查看订单功能开发中')
+      await viewMemberOrders(member)
       break
+  }
+}
+
+// 发放优惠券功能
+const giveCouponToMember = async (member) => {
+  try {
+    const { value: couponData } = await ElMessageBox.prompt(
+      `为会员 ${member.nickname} 发放优惠券`,
+      '发放优惠券',
+      {
+        confirmButtonText: '发放',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '请输入优惠券信息\n格式：优惠券名称|金额|使用条件'
+      }
+    )
+
+    if (couponData) {
+      // 解析优惠券信息
+      const [name, amount, condition] = couponData.split('|')
+
+      if (!name || !amount) {
+        ElMessage.error('优惠券信息格式不正确')
+        return
+      }
+
+      // 模拟发放优惠券API调用
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
+      // 记录到本地存储
+      const couponRecord = {
+        id: Date.now(),
+        memberId: member.id,
+        memberName: member.nickname,
+        couponName: name.trim(),
+        amount: parseFloat(amount.trim()) || 0,
+        condition: condition?.trim() || '无条件',
+        status: '已发放',
+        createTime: new Date().toISOString(),
+        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30天有效期
+      }
+
+      // 保存到本地存储
+      const coupons = JSON.parse(localStorage.getItem('memberCoupons') || '[]')
+      coupons.unshift(couponRecord)
+      localStorage.setItem('memberCoupons', JSON.stringify(coupons))
+
+      ElMessage.success(`已成功为 ${member.nickname} 发放优惠券: ${name}`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('发放优惠券失败：' + error.message)
+    }
+  }
+}
+
+// 调整余额功能
+const adjustMemberBalance = async (member) => {
+  try {
+    const { value: adjustmentData } = await ElMessageBox.prompt(
+      `当前余额：￥${member.balance || 0}\n请输入调整信息`,
+      '调整会员余额',
+      {
+        confirmButtonText: '确认调整',
+        cancelButtonText: '取消',
+        inputType: 'textarea',
+        inputPlaceholder: '格式：调整金额|调整原因\n例如：+100|充值奖励 或 -50|消费扣除'
+      }
+    )
+
+    if (adjustmentData) {
+      const [amountStr, reason] = adjustmentData.split('|')
+
+      if (!amountStr || !reason) {
+        ElMessage.error('调整信息格式不正确')
+        return
+      }
+
+      const amount = parseFloat(amountStr.trim())
+      if (isNaN(amount)) {
+        ElMessage.error('调整金额必须是数字')
+        return
+      }
+
+      // 模拟调整余额API调用
+      await new Promise(resolve => setTimeout(resolve, 1000))
+
+      // 更新会员余额
+      const oldBalance = member.balance || 0
+      const newBalance = oldBalance + amount
+
+      if (newBalance < 0) {
+        ElMessage.error('余额不足，无法扣除')
+        return
+      }
+
+      member.balance = newBalance
+
+      // 记录余额变动
+      const balanceRecord = {
+        id: Date.now(),
+        memberId: member.id,
+        memberName: member.nickname,
+        type: amount > 0 ? '充值' : '扣除',
+        amount: Math.abs(amount),
+        oldBalance: oldBalance,
+        newBalance: newBalance,
+        reason: reason.trim(),
+        operator: '管理员',
+        createTime: new Date().toISOString()
+      }
+
+      // 保存到本地存储
+      const balanceRecords = JSON.parse(localStorage.getItem('balanceRecords') || '[]')
+      balanceRecords.unshift(balanceRecord)
+      localStorage.setItem('balanceRecords', JSON.stringify(balanceRecords))
+
+      ElMessage.success(`已成功调整 ${member.nickname} 的余额：${amount > 0 ? '+' : ''}${amount}`)
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('调整余额失败：' + error.message)
+    }
+  }
+}
+
+// 查看会员订单功能
+const viewMemberOrders = async (member) => {
+  try {
+    // 设置当前查看的会员信息
+    currentMemberOrders.value = member
+    showMemberOrders.value = true
+
+    // 模拟加载订单数据
+    memberOrdersLoading.value = true
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    // 生成模拟订单数据
+    const mockOrders = [
+      {
+        id: 'ORD2024032501',
+        createTime: '2024-03-25 14:20:30',
+        status: 'completed',
+        statusText: '已完成',
+        totalAmount: 299.00,
+        products: [
+          { name: '商品A', quantity: 2, price: 99.50 },
+          { name: '商品B', quantity: 1, price: 100.00 }
+        ]
+      },
+      {
+        id: 'ORD2024032401',
+        createTime: '2024-03-24 09:15:20',
+        status: 'shipped',
+        statusText: '已发货',
+        totalAmount: 158.00,
+        products: [
+          { name: '商品C', quantity: 1, price: 158.00 }
+        ]
+      },
+      {
+        id: 'ORD2024032201',
+        createTime: '2024-03-22 16:45:10',
+        status: 'paid',
+        statusText: '已支付',
+        totalAmount: 78.50,
+        products: [
+          { name: '商品D', quantity: 3, price: 26.17 }
+        ]
+      }
+    ]
+
+    memberOrdersList.value = mockOrders
+    memberOrdersLoading.value = false
+
+  } catch (error) {
+    memberOrdersLoading.value = false
+    ElMessage.error('加载订单数据失败：' + error.message)
   }
 }
 
@@ -662,13 +1067,126 @@ const resetFilters = () => {
 }
 
 const exportData = () => {
-  // TODO: 导出会员数据
-  ElMessage.success('导出功能开发中')
+  try {
+    // 获取会员数据
+    const membersData = filteredMembers.value
+
+    if (membersData.length === 0) {
+      ElMessage.warning('暂无会员数据可导出')
+      return
+    }
+
+    // 构建导出数据
+    const exportData = []
+
+    membersData.forEach(member => {
+      exportData.push({
+        memberId: member.id,
+        nickname: member.nickname,
+        phone: member.phone || '未填写',
+        memberLevel: getLevelName(member.memberLevel),
+        totalAmount: member.totalAmount,
+        orderCount: member.orderCount,
+        balance: member.balance,
+        registerTime: formatDate(member.registerTime),
+        lastActiveTime: formatDate(member.lastActiveTime),
+        memberStatus: member.balance > 0 ? '活跃' : '普通'
+      })
+    })
+
+    // 构建CSV头部
+    const csvHeaders = [
+      '会员ID',
+      '昵称',
+      '手机号',
+      '会员等级',
+      '累计消费',
+      '订单数量',
+      '账户余额',
+      '注册时间',
+      '最后活跃',
+      '会员状态'
+    ]
+
+    // 构建CSV内容
+    const csvRows = exportData.map(row => [
+      row.memberId,
+      `"${row.nickname}"`,
+      row.phone,
+      row.memberLevel,
+      row.totalAmount,
+      row.orderCount,
+      row.balance,
+      row.registerTime,
+      row.lastActiveTime,
+      row.memberStatus
+    ])
+
+    // 合并头部和数据
+    const csvContent = [csvHeaders, ...csvRows]
+      .map(row => row.join(','))
+      .join('\n')
+
+    // 添加BOM以支持中文
+    const BOM = '\uFEFF'
+    const blob = new Blob([BOM + csvContent], {
+      type: 'text/csv;charset=utf-8;'
+    })
+
+    // 创建下载链接
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+
+    // 生成文件名
+    const now = new Date()
+    const dateStr = now.toISOString().slice(0, 19).replace(/[:-]/g, '').replace('T', '_')
+    link.setAttribute('download', `会员数据导出_${dateStr}.csv`)
+
+    // 触发下载
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    // 清理资源
+    URL.revokeObjectURL(url)
+
+    // 显示成功消息
+    ElMessage.success(`成功导出 ${exportData.length} 条会员数据！`)
+
+    // 记录操作日志
+    console.log('会员数据导出成功', {
+      exportTime: new Date().toISOString(),
+      recordCount: exportData.length,
+      filterConditions: {
+        level: filters.level || '全部',
+        keyword: filters.keyword || '无'
+      },
+      operator: '管理员'
+    })
+
+  } catch (error) {
+    console.error('导出会员数据失败:', error)
+    ElMessage.error('导出失败：' + error.message)
+  }
 }
 
 const showIconPicker = () => {
-  // TODO: 显示图标选择器
-  ElMessage.info('图标选择器开发中')
+  showIconPickerModal.value = true
+}
+
+// 选择图标
+const selectIcon = (icon) => {
+  selectedIcon.value = icon
+  levelForm.icon = icon
+  showIconPickerModal.value = false
+  ElMessage.success(`已选择图标: ${icon}`)
+}
+
+// 关闭图标选择器
+const closeIconPicker = () => {
+  showIconPickerModal.value = false
 }
 
 // 工具方法
@@ -734,6 +1252,58 @@ const getRequiredAmount = (member) => {
 
 const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString('zh-CN')
+}
+
+const getOrderStatusType = (status) => {
+  const statusMap = {
+    pending: 'info',
+    paid: 'warning',
+    shipped: 'primary',
+    completed: 'success',
+    cancelled: 'danger'
+  }
+  return statusMap[status] || 'info'
+}
+
+const exportMemberOrders = () => {
+  try {
+    const member = currentMemberOrders.value
+    const orders = memberOrdersList.value
+
+    if (orders.length === 0) {
+      ElMessage.warning('暂无订单数据可导出')
+      return
+    }
+
+    // 构建CSV内容
+    const csvHeader = ['订单号', '下单时间', '订单状态', '订单金额', '商品信息']
+    const csvRows = orders.map(order => [
+      order.id,
+      order.createTime,
+      order.statusText,
+      `￥${order.totalAmount.toFixed(2)}`,
+      order.products.map(p => `${p.name}(x${p.quantity})`).join(';')
+    ])
+
+    const csvContent = [csvHeader, ...csvRows]
+      .map(row => row.map(cell => `"${cell}"`).join(','))
+      .join('\n')
+
+    // 创建下载链接
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${member.nickname}_订单记录_${new Date().toISOString().split('T')[0]}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    ElMessage.success('订单数据导出成功')
+  } catch (error) {
+    ElMessage.error('导出失败：' + error.message)
+  }
 }
 
 // 生命周期
@@ -1051,5 +1621,261 @@ onMounted(() => {
   margin-left: 8px;
   color: #909399;
   font-size: 12px;
+}
+
+/* 会员详情对话框样式 */
+.member-detail {
+  padding: 20px 0;
+}
+
+.member-basic-info {
+  text-align: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.member-avatar {
+  margin-bottom: 16px;
+}
+
+.member-name {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+  margin-bottom: 12px;
+}
+
+.member-level-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.member-level-badge.bronze {
+  background: linear-gradient(45deg, #cd7f32, #b8860b);
+}
+
+.member-level-badge.silver {
+  background: linear-gradient(45deg, #c0c0c0, #a8a8a8);
+}
+
+.member-level-badge.gold {
+  background: linear-gradient(45deg, #ffd700, #ffa500);
+}
+
+.member-level-badge.platinum {
+  background: linear-gradient(45deg, #e5e4e2, #d3d3d3);
+}
+
+.member-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.stat-item {
+  padding: 16px;
+  background: white;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.upgrade-section {
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #606266;
+}
+
+.upgrade-tip {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #909399;
+}
+
+.max-level-tip {
+  text-align: center;
+  padding: 20px;
+}
+
+/* 会员订单对话框样式 */
+.member-orders {
+  min-height: 400px;
+}
+
+.empty-orders {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+}
+
+.orders-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.order-item {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.order-info {
+  flex: 1;
+}
+
+.order-id {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.order-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.order-status {
+  margin: 0 20px;
+}
+
+.order-amount {
+  text-align: right;
+}
+
+.amount-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+.amount-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #e6a23c;
+  margin-left: 4px;
+}
+
+.order-products {
+  padding: 16px 20px;
+  background: white;
+}
+
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f7fa;
+}
+
+.product-item:last-child {
+  border-bottom: none;
+}
+
+.product-name {
+  flex: 1;
+  font-size: 14px;
+  color: #303133;
+}
+
+.product-quantity {
+  color: #909399;
+  margin: 0 16px;
+  font-size: 12px;
+}
+
+.product-price {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6a23c;
+}
+
+/* 图标选择器样式 */
+.icon-picker {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.icon-categories {
+  margin-bottom: 20px;
+}
+
+.category-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #303133;
+  margin-bottom: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.icon-item {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 2px solid #e4e7ed;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #fff;
+}
+
+.icon-item:hover {
+  border-color: #409eff;
+  background-color: #ecf5ff;
+  transform: scale(1.1);
+}
+
+.icon-item.selected {
+  border-color: #409eff;
+  background-color: #409eff;
+  color: white;
 }
 </style>

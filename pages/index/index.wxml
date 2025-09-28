@@ -9,7 +9,7 @@
 
   <!-- 轮播图 -->
   <swiper class="banner-swiper" indicator-dots="true" autoplay="true" interval="3000" duration="500">
-    <swiper-item wx:for="{{banners}}" wx:key="index">
+    <swiper-item wx:for="{{banners}}" wx:key="title">
       <view class="banner-item" bindtap="onBannerTap" data-banner="{{item}}">
         <image src="{{item.image}}" class="banner-image" mode="aspectFill" lazy-load="true" />
         <view class="banner-content">
@@ -27,7 +27,7 @@
         {{memberConfig.name}}
       </view>
       <view class="member-privileges">
-        <text wx:for="{{memberConfig.privileges}}" wx:key="index" class="privilege-tag">
+        <text wx:for="{{memberConfig.privileges}}" wx:key="*this" class="privilege-tag">
           {{item}}
         </text>
       </view>
@@ -42,7 +42,7 @@
   <view class="category-section">
     <view class="section-title">商品分类</view>
     <view class="category-grid">
-      <view wx:for="{{categories}}" wx:key="index" class="category-item" bindtap="onCategoryTap" data-category="{{item.key}}">
+      <view wx:for="{{categories}}" wx:key="key" class="category-item" bindtap="onCategoryTap" data-category="{{item.key}}">
         <view class="category-icon">{{item.icon}}</view>
         <text class="category-name">{{item.name}}</text>
       </view>

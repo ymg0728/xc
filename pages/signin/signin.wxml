@@ -1,0 +1,122 @@
+<!--pages/signin/signin.wxml-->
+<view class="signin-container">
+
+  <!-- 签到头部状态 -->
+  <view class="signin-header">
+    <view class="signin-status">
+      <view class="status-info">
+        <view class="status-title">
+          <text wx:if="{{todaySignedIn}}" class="signed-text">✅ 今日已签到</text>
+          <text wx:else class="unsigned-text">📅 今日未签到</text>
+        </view>
+        <view class="status-stats">
+          <text>连续签到 {{consecutiveDays}} 天</text>
+          <text>累计签到 {{totalSignDays}} 天</text>
+        </view>
+      </view>
+      <view class="signin-button-wrapper">
+        <button
+          class="signin-btn{{todaySignedIn ? ' disabled' : ''}}"
+          bindtap="performSignIn"
+          disabled="{{todaySignedIn}}"
+        >
+          <text wx:if="{{todaySignedIn}}">已签到</text>
+          <text wx:else>立即签到</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 本周签到状态 -->
+  <view class="week-signin">
+    <view class="section-title">
+      <text class="title-icon">📅</text>
+      <text class="title-text">本周签到</text>
+    </view>
+
+    <view class="week-calendar">
+      <view
+        wx:for="{{weekSignStatus}}"
+        wx:key="day"
+        class="week-day{{item.isSigned ? ' signed' : ''}}{{item.isToday ? ' today' : ''}}"
+      >
+        <view class="day-name">周{{item.dayName}}</view>
+        <view class="day-date">{{item.date}}</view>
+        <view class="day-status">
+          <text wx:if="{{item.isSigned}}" class="signed-icon">✅</text>
+          <text wx:else class="unsigned-icon">⭕</text>
+        </view>
+        <view class="day-reward">+{{item.reward.points}}积分</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 签到奖励规则 -->
+  <view class="reward-rules">
+    <view class="section-title">
+      <text class="title-icon">🎁</text>
+      <text class="title-text">签到奖励</text>
+      <view class="rule-btn" bindtap="showSignInRules">
+        <text>规则说明</text>
+      </view>
+    </view>
+
+    <view class="rewards-grid">
+      <view
+        wx:for="{{signInRewards}}"
+        wx:key="day"
+        class="reward-item{{item.bonus ? ' bonus' : ''}}{{consecutiveDays % 7 === item.day - 1 ? ' current' : ''}}"
+      >
+        <view class="reward-day">第{{item.day}}天</view>
+        <view class="reward-points">{{item.points}}积分</view>
+        <view wx:if="{{item.bonus}}" class="reward-bonus">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 签到日历 -->
+  <view class="signin-calendar">
+    <view class="section-title">
+      <text class="title-icon">📆</text>
+      <text class="title-text">{{currentMonth}}签到日历</text>
+    </view>
+
+    <view class="calendar-header">
+      <view class="header-day" wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this">
+        {{item}}
+      </view>
+    </view>
+
+    <view class="calendar-grid">
+      <view
+        wx:for="{{calendarDays}}"
+        wx:key="dateStr"
+        class="calendar-day{{!item.isCurrentMonth ? ' other-month' : ''}}{{item.isToday ? ' today' : ''}}{{item.isSigned ? ' signed' : ''}}"
+      >
+        <text class="day-number">{{item.date}}</text>
+        <view wx:if="{{item.isSigned && item.isCurrentMonth}}" class="signed-mark">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="action-btn secondary" bindtap="viewPointsHistory">
+      <text>📊 积分明细</text>
+    </button>
+    <button class="action-btn primary" open-type="share">
+      <text>📤 分享签到</text>
+    </button>
+  </view>
+
+  <!-- 签到成功动画 -->
+  <view wx:if="{{showSignAnimation}}" class="signin-animation">
+    <view class="animation-content">
+      <view class="success-icon">🎉</view>
+      <view class="success-text">签到成功！</view>
+      <view class="success-reward">+{{todayReward}}积分</view>
+      <view class="success-streak">连续{{consecutiveDays}}天</view>
+    </view>
+  </view>
+
+</view>

@@ -329,17 +329,228 @@
       />
     </el-dialog>
 
+    <!-- 批量操作对话框 -->
+    <el-dialog
+      v-model="showBatchDialog"
+      title="钱包批量操作"
+      width="600px"
+      :close-on-click-modal="false"
+    >
+      <div class="batch-operation-form">
+        <el-form label-width="120px">
+          <el-form-item label="操作类型">
+            <el-select v-model="batchAction" placeholder="选择批量操作类型" style="width: 100%">
+              <el-option label="批量充值" value="recharge" />
+              <el-option label="批量扣减" value="deduct" />
+              <el-option label="冻结全部余额" value="freeze_all" />
+              <el-option label="解冻全部余额" value="unfreeze_all" />
+              <el-option label="重置钱包" value="reset_wallet" />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item
+            v-if="['recharge', 'deduct'].includes(batchAction)"
+            label="操作金额"
+          >
+            <el-input-number
+              v-model="batchAmount"
+              :min="0"
+              :precision="2"
+              placeholder="请输入操作金额"
+              style="width: 100%"
+            >
+              <template #prefix>¥</template>
+            </el-input-number>
+          </el-form-item>
+
+          <el-form-item label="操作原因">
+            <el-input
+              v-model="batchReason"
+              type="textarea"
+              :rows="3"
+              placeholder="请详细说明批量操作的原因，此信息将记录在系统日志中"
+            />
+          </el-form-item>
+
+          <div class="selected-users-info">
+            <el-alert
+              :title="`将对 ${selectedUsers.length} 个用户执行批量操作`"
+              type="warning"
+              :description="getActionDescription()"
+              show-icon
+              :closable="false"
+            />
+            <div class="users-preview">
+              <span v-for="user in selectedUsers.slice(0, 5)" :key="user.id" class="user-tag">
+                {{ user.nickname }}
+              </span>
+              <span v-if="selectedUsers.length > 5" class="more-users">
+                等{{ selectedUsers.length }}个用户...
+              </span>
+            </div>
+          </div>
+        </el-form>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showBatchDialog = false">取消</el-button>
+          <el-button
+            type="primary"
+            @click="executeBatchOperation"
+            :loading="batchProcessing"
+            :disabled="!batchAction || !batchReason.trim()"
+          >
+            执行批量操作
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
     <!-- 钱包详情对话框 -->
     <el-dialog
       v-model="showWalletDetailDialog"
       title="钱包详情"
-      width="800px"
+      width="900px"
+      :close-on-click-modal="false"
     >
-      <WalletDetailView
-        v-if="showWalletDetailDialog"
-        :user-info="selectedWalletUser"
-        @close="showWalletDetailDialog = false"
-      />
+      <div v-if="selectedWalletUser" class="wallet-detail-content">
+        <!-- 用户基本信息 -->
+        <div class="user-basic-info">
+          <div class="user-avatar-large">
+            <img v-if="selectedWalletUser.avatar" :src="selectedWalletUser.avatar" :alt="selectedWalletUser.nickname" />
+            <div v-else class="default-avatar-large">{{ selectedWalletUser.nickname?.charAt(0) || 'U' }}</div>
+          </div>
+          <div class="user-info-detail">
+            <h3>{{ selectedWalletUser.nickname }}</h3>
+            <p>手机号：{{ selectedWalletUser.phone || '未绑定' }}</p>
+            <p>用户ID：{{ selectedWalletUser.id }}</p>
+          </div>
+        </div>
+
+        <!-- 钱包概览 -->
+        <div class="wallet-overview-detail">
+          <el-row :gutter="20">
+            <el-col :span="6">
+              <div class="detail-stat-card">
+                <div class="stat-value balance">¥{{ formatCurrency(selectedWalletUser.walletInfo.balance) }}</div>
+                <div class="stat-label">当前余额</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-stat-card">
+                <div class="stat-value frozen">¥{{ formatCurrency(selectedWalletUser.walletInfo.frozenAmount || 0) }}</div>
+                <div class="stat-label">冻结金额</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-stat-card">
+                <div class="stat-value income">¥{{ formatCurrency(selectedWalletUser.walletInfo.totalIncome || 0) }}</div>
+                <div class="stat-label">累计收入</div>
+              </div>
+            </el-col>
+            <el-col :span="6">
+              <div class="detail-stat-card">
+                <div class="stat-value expense">¥{{ formatCurrency(selectedWalletUser.walletInfo.totalExpense || 0) }}</div>
+                <div class="stat-label">累计支出</div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 交易记录 -->
+        <div class="transaction-history">
+          <h4>最近交易记录</h4>
+          <el-table
+            :data="selectedWalletUser.walletInfo.recentTransactions || []"
+            size="small"
+            style="width: 100%"
+          >
+            <el-table-column prop="id" label="交易ID" width="100" />
+            <el-table-column label="交易类型" width="100">
+              <template #default="{ row }">
+                <el-tag :type="getTransactionTypeColor(row.type)" size="small">
+                  {{ getTransactionTypeText(row.type) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="金额" width="120">
+              <template #default="{ row }">
+                <span :class="row.amount > 0 ? 'amount-positive' : 'amount-negative'">
+                  {{ row.amount > 0 ? '+' : '' }}¥{{ Math.abs(row.amount) }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="description" label="描述" />
+            <el-table-column prop="time" label="交易时间" width="160" />
+            <el-table-column label="状态" width="80">
+              <template #default="{ row }">
+                <el-tag :type="row.status === 'completed' ? 'success' : 'warning'" size="small">
+                  {{ row.status === 'completed' ? '完成' : '处理中' }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <!-- 银行卡信息 -->
+        <div class="bank-cards-info">
+          <h4>绑定银行卡</h4>
+          <div v-if="selectedWalletUser.walletInfo.bankCards?.length > 0" class="bank-cards-list">
+            <div v-for="card in selectedWalletUser.walletInfo.bankCards" :key="card.id" class="bank-card-item">
+              <div class="card-info">
+                <div class="bank-name">{{ card.bankName }}</div>
+                <div class="card-number">{{ card.cardNumber }}</div>
+                <div class="card-type">{{ card.cardType }}</div>
+              </div>
+              <div class="card-status">
+                <el-tag v-if="card.isDefault" type="primary" size="small">默认</el-tag>
+                <el-tag type="success" size="small">已验证</el-tag>
+              </div>
+            </div>
+          </div>
+          <div v-else class="no-bank-cards">
+            <el-empty description="暂无绑定银行卡" :image-size="80" />
+          </div>
+        </div>
+
+        <!-- 安全信息 -->
+        <div class="security-info">
+          <h4>账户安全</h4>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="支付密码">
+              <el-tag :type="selectedWalletUser.walletInfo.accountSecurity?.paymentPassword ? 'success' : 'danger'">
+                {{ selectedWalletUser.walletInfo.accountSecurity?.paymentPassword ? '已设置' : '未设置' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="实名认证">
+              <el-tag :type="selectedWalletUser.walletInfo.accountSecurity?.realNameAuth ? 'success' : 'warning'">
+                {{ selectedWalletUser.walletInfo.accountSecurity?.realNameAuth ? '已认证' : '未认证' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="银行卡验证">
+              <el-tag :type="selectedWalletUser.walletInfo.accountSecurity?.bankCardVerified ? 'success' : 'info'">
+                {{ selectedWalletUser.walletInfo.accountSecurity?.bankCardVerified ? '已验证' : '未验证' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="风险等级">
+              <el-tag :type="selectedWalletUser.walletInfo.walletSettings?.riskLevel === 'low' ? 'success' : 'warning'">
+                {{ selectedWalletUser.walletInfo.walletSettings?.riskLevel === 'low' ? '低风险' : '中风险' }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="最近登录">{{ selectedWalletUser.walletInfo.accountSecurity?.lastLoginTime }}</el-descriptions-item>
+            <el-descriptions-item label="登录IP">{{ selectedWalletUser.walletInfo.accountSecurity?.loginIP }}</el-descriptions-item>
+          </el-descriptions>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="showWalletDetailDialog = false">关闭</el-button>
+          <el-button type="primary" @click="handleWalletAction(`recharge_${selectedWalletUser.id}`)">充值</el-button>
+          <el-button type="warning" @click="handleWalletAction(`freeze_${selectedWalletUser.id}`)">冻结</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -504,11 +715,73 @@ const syncWalletData = async () => {
 const exportWalletReport = async () => {
   exporting.value = true
   try {
-    // 模拟导出钱包报表
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    ElMessage.success('钱包报表导出成功')
+    console.log('🏦 开始生成钱包报表...')
+
+    // 准备导出数据
+    const exportData = []
+    const users = walletUsers.value
+
+    // 添加表头
+    exportData.push([
+      '用户ID', '用户昵称', '手机号', '钱包余额', '冻结金额',
+      '累计充值', '累计支出', '银行卡数量', '最近交易时间', '用户状态'
+    ])
+
+    // 添加用户数据
+    users.forEach(user => {
+      exportData.push([
+        user.id,
+        user.nickname,
+        user.phone || '未绑定',
+        user.walletInfo.balance,
+        user.walletInfo.frozenAmount || 0,
+        user.walletInfo.totalIncome || 0,
+        user.walletInfo.totalExpense || 0,
+        user.walletInfo.bankCards?.length || 0,
+        user.walletInfo.lastTransactionTime || '无交易记录',
+        getBalanceStatusText(user.walletInfo.balance)
+      ])
+    })
+
+    // 转换为CSV格式
+    const csvContent = exportData.map(row => {
+      return row.map(field => {
+        // 处理包含逗号的字段
+        if (typeof field === 'string' && field.includes(',')) {
+          return `"${field}"`
+        }
+        return field
+      }).join(',')
+    }).join('\n')
+
+    // 创建下载链接
+    const BOM = '\uFEFF' // UTF-8 BOM，确保中文正确显示
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    // 生成文件名
+    const now = new Date()
+    const fileName = `钱包管理报表_${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}.csv`
+
+    link.href = url
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    console.log('📊 钱包报表导出完成:', {
+      用户数量: users.length,
+      总余额: formatCurrency(walletStats.value.totalBalance),
+      文件名: fileName
+    })
+
+    ElMessage.success(`钱包报表导出成功：${fileName}`)
+
   } catch (error) {
-    ElMessage.error('导出失败')
+    console.error('导出钱包报表失败:', error)
+    ElMessage.error('导出钱包报表失败，请重试')
   } finally {
     exporting.value = false
   }
@@ -534,8 +807,47 @@ const handleSelectionChange = (selection) => {
 }
 
 const viewWalletDetail = (user) => {
-  selectedWalletUser.value = user
-  showWalletDetailDialog.value = true
+  viewWalletDetailEnhanced(user)
+}
+
+// 获取操作描述
+const getActionDescription = () => {
+  switch (batchAction.value) {
+    case 'recharge':
+      return `每个用户将充值 ¥${batchAmount.value || 0}，资金将立即到账`
+    case 'deduct':
+      return `每个用户将扣减 ¥${batchAmount.value || 0}，余额不足的用户将跳过`
+    case 'freeze_all':
+      return '所有用户的余额将被冻结，用户无法使用被冻结的资金'
+    case 'unfreeze_all':
+      return '所有用户的冻结资金将被解冻，用户可以正常使用'
+    case 'reset_wallet':
+      return '所有用户的钱包将被重置，余额和冻结金额都将清零'
+    default:
+      return '请选择操作类型以查看具体描述'
+  }
+}
+
+// 获取交易类型颜色
+const getTransactionTypeColor = (type) => {
+  const colors = {
+    recharge: 'success',
+    expense: 'danger',
+    withdraw: 'warning',
+    refund: 'info'
+  }
+  return colors[type] || 'info'
+}
+
+// 获取交易类型文本
+const getTransactionTypeText = (type) => {
+  const texts = {
+    recharge: '充值',
+    expense: '支出',
+    withdraw: '提现',
+    refund: '退款'
+  }
+  return texts[type] || type
 }
 
 const handleWalletAction = async (command) => {
@@ -612,12 +924,183 @@ const refreshWalletUsers = () => {
   loadWalletUsers()
 }
 
+// 批量操作相关变量
+const showBatchDialog = ref(false)
+const batchAction = ref('')
+const batchAmount = ref('')
+const batchReason = ref('')
+const batchProcessing = ref(false)
+
 const showBulkOperationDialog = () => {
   if (selectedUsers.value.length === 0) {
     ElMessage.warning('请先选择用户')
     return
   }
-  ElMessage.info('批量操作功能开发中...')
+  showBatchDialog.value = true
+  console.log('💰 打开批量操作对话框，已选择用户:', selectedUsers.value.length, '个')
+}
+
+// 执行批量操作
+const executeBatchOperation = async () => {
+  if (!batchAction.value) {
+    ElMessage.warning('请选择操作类型')
+    return
+  }
+
+  if (['recharge', 'deduct'].includes(batchAction.value) && (!batchAmount.value || batchAmount.value <= 0)) {
+    ElMessage.warning('请输入有效的操作金额')
+    return
+  }
+
+  if (!batchReason.value.trim()) {
+    ElMessage.warning('请填写操作原因')
+    return
+  }
+
+  batchProcessing.value = true
+  try {
+    console.log('🔄 开始批量操作:', {
+      操作类型: batchAction.value,
+      影响用户: selectedUsers.value.length,
+      操作金额: batchAmount.value,
+      操作原因: batchReason.value
+    })
+
+    const userIds = selectedUsers.value.map(u => u.id)
+    let processedCount = 0
+    let errorCount = 0
+
+    // 模拟批量处理
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    // 执行批量操作
+    for (const userId of userIds) {
+      const userIndex = walletUsers.value.findIndex(u => u.id === userId)
+      if (userIndex === -1) {
+        errorCount++
+        continue
+      }
+
+      const user = walletUsers.value[userIndex]
+      let updated = false
+
+      try {
+        switch (batchAction.value) {
+          case 'recharge':
+            // 批量充值
+            user.walletInfo.balance += parseFloat(batchAmount.value)
+            user.walletInfo.totalIncome += parseFloat(batchAmount.value)
+            updated = true
+            break
+
+          case 'deduct':
+            // 批量扣减
+            const deductAmount = parseFloat(batchAmount.value)
+            if (user.walletInfo.balance >= deductAmount) {
+              user.walletInfo.balance -= deductAmount
+              user.walletInfo.totalExpense += deductAmount
+              updated = true
+            } else {
+              errorCount++
+              console.warn(`用户 ${user.nickname} 余额不足，跳过扣减`)
+            }
+            break
+
+          case 'freeze_all':
+            // 批量冻结全部余额
+            if (user.walletInfo.balance > 0) {
+              user.walletInfo.frozenAmount = (user.walletInfo.frozenAmount || 0) + user.walletInfo.balance
+              user.walletInfo.balance = 0
+              updated = true
+            }
+            break
+
+          case 'unfreeze_all':
+            // 批量解冻全部金额
+            if (user.walletInfo.frozenAmount > 0) {
+              user.walletInfo.balance += user.walletInfo.frozenAmount
+              user.walletInfo.frozenAmount = 0
+              updated = true
+            }
+            break
+
+          case 'reset_wallet':
+            // 批量重置钱包
+            user.walletInfo.balance = 0
+            user.walletInfo.frozenAmount = 0
+            updated = true
+            break
+        }
+
+        if (updated) {
+          // 更新最近交易时间
+          user.walletInfo.lastTransactionTime = new Date().toISOString().replace('T', ' ').slice(0, 19)
+          processedCount++
+        }
+      } catch (error) {
+        console.error(`处理用户 ${user.nickname} 时出错:`, error)
+        errorCount++
+      }
+    }
+
+    // 更新统计数据
+    await updateWalletStats()
+
+    const resultMessage = `批量操作完成！成功处理 ${processedCount} 个用户`
+    if (errorCount > 0) {
+      ElMessage.warning(`${resultMessage}，${errorCount} 个用户操作失败`)
+    } else {
+      ElMessage.success(resultMessage)
+    }
+
+    console.log('✅ 批量操作完成:', {
+      成功处理: processedCount,
+      失败数量: errorCount,
+      操作详情: {
+        类型: batchAction.value,
+        金额: batchAmount.value,
+        原因: batchReason.value
+      }
+    })
+
+    // 清理状态
+    showBatchDialog.value = false
+    selectedUsers.value = []
+    batchAction.value = ''
+    batchAmount.value = ''
+    batchReason.value = ''
+
+    // 刷新数据
+    await loadWalletUsers()
+
+  } catch (error) {
+    console.error('批量操作失败:', error)
+    ElMessage.error('批量操作失败，请重试')
+  } finally {
+    batchProcessing.value = false
+  }
+}
+
+// 更新钱包统计数据
+const updateWalletStats = async () => {
+  try {
+    const users = walletUsers.value
+
+    walletStats.value = {
+      totalBalance: users.reduce((sum, user) => sum + (user.walletInfo.balance || 0), 0),
+      frozenAmount: users.reduce((sum, user) => sum + (user.walletInfo.frozenAmount || 0), 0),
+      todayIncome: walletStats.value.todayIncome, // 保持今日流入数据
+      todayWithdraw: walletStats.value.todayWithdraw, // 保持今日提现数据
+      withdrawPendingCount: walletStats.value.withdrawPendingCount,
+      frozenCount: users.filter(user => (user.walletInfo.frozenAmount || 0) > 0).length,
+      activeUsers: users.filter(user => (user.walletInfo.balance || 0) > 0).length,
+      newWalletUsers: walletStats.value.newWalletUsers // 保持今日新增数据
+    }
+
+    console.log('📊 钱包统计数据已更新:', walletStats.value)
+  } catch (error) {
+    console.error('更新统计数据失败:', error)
+  }
 }
 
 const handleSizeChange = (size) => {
@@ -629,6 +1112,64 @@ const handleSizeChange = (size) => {
 const handleCurrentChange = (page) => {
   currentPage.value = page
   loadWalletUsers()
+}
+
+// 钱包详情查看增强
+const viewWalletDetailEnhanced = async (user) => {
+  console.log('🔍 查看用户钱包详情:', user.nickname)
+
+  // 模拟加载详细数据
+  const detailedWalletInfo = {
+    ...user.walletInfo,
+    // 扩展详细信息
+    recentTransactions: [
+      {
+        id: 'tx001',
+        type: 'recharge',
+        amount: 500.00,
+        time: '2023-12-25 16:30:00',
+        description: '微信支付充值',
+        status: 'completed'
+      },
+      {
+        id: 'tx002',
+        type: 'expense',
+        amount: -128.50,
+        time: '2023-12-24 20:15:00',
+        description: '购买商品支付',
+        status: 'completed'
+      },
+      {
+        id: 'tx003',
+        type: 'withdraw',
+        amount: -200.00,
+        time: '2023-12-23 14:20:00',
+        description: '提现到银行卡',
+        status: 'pending'
+      }
+    ],
+    walletSettings: {
+      withdrawLimit: 5000,
+      dailyWithdrawLimit: 1000,
+      isWithdrawEnabled: true,
+      isRechargeEnabled: true,
+      riskLevel: 'low'
+    },
+    accountSecurity: {
+      paymentPassword: true,
+      realNameAuth: true,
+      bankCardVerified: user.walletInfo.bankCards?.length > 0,
+      lastLoginTime: '2023-12-25 18:45:00',
+      loginIP: '192.168.1.***'
+    }
+  }
+
+  selectedWalletUser.value = {
+    ...user,
+    walletInfo: detailedWalletInfo
+  }
+
+  showWalletDetailDialog.value = true
 }
 
 // 工具函数
@@ -907,6 +1448,225 @@ onMounted(() => {
   text-align: center;
 }
 
+/* 批量操作样式 */
+.batch-operation-form {
+  padding: 20px 0;
+}
+
+.selected-users-info {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #409EFF;
+}
+
+.users-preview {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.user-tag {
+  background: #409EFF;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.more-users {
+  color: #909399;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* 钱包详情样式 */
+.wallet-detail-content {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.user-basic-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  color: white;
+}
+
+.user-avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.user-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.default-avatar-large {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: white;
+  font-weight: bold;
+}
+
+.user-info-detail h3 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.user-info-detail p {
+  margin: 4px 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+.wallet-overview-detail {
+  margin-bottom: 30px;
+}
+
+.detail-stat-card {
+  text-align: center;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-left: 4px solid #409EFF;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.stat-value.balance { color: #67C23A; }
+.stat-value.frozen { color: #F56C6C; }
+.stat-value.income { color: #409EFF; }
+.stat-value.expense { color: #E6A23C; }
+
+.stat-label {
+  font-size: 14px;
+  color: #606266;
+}
+
+.transaction-history,
+.bank-cards-info,
+.security-info {
+  margin-bottom: 30px;
+}
+
+.transaction-history h4,
+.bank-cards-info h4,
+.security-info h4 {
+  margin: 0 0 15px 0;
+  color: #303133;
+  font-size: 18px;
+  font-weight: 600;
+  border-bottom: 2px solid #409EFF;
+  padding-bottom: 8px;
+}
+
+.amount-positive {
+  color: #67C23A;
+  font-weight: 600;
+}
+
+.amount-negative {
+  color: #F56C6C;
+  font-weight: 600;
+}
+
+.bank-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bank-card-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #f5f7fa;
+  border-radius: 8px;
+  border-left: 4px solid #409EFF;
+}
+
+.card-info .bank-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.card-info .card-number {
+  font-size: 14px;
+  color: #606266;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 2px;
+}
+
+.card-info .card-type {
+  font-size: 12px;
+  color: #909399;
+}
+
+.card-status {
+  display: flex;
+  gap: 8px;
+}
+
+.no-bank-cards {
+  text-align: center;
+  padding: 40px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.dialog-footer {
+  text-align: right;
+}
+
+.dialog-footer .el-button {
+  margin-left: 10px;
+}
+
+/* 增强的表格样式 */
+.wallet-list-card .el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.wallet-list-card .el-table th {
+  background: #f5f7fa;
+  color: #303133;
+  font-weight: 600;
+}
+
+.wallet-list-card .el-table .el-table__row:hover {
+  background: #f0f9ff;
+}
+
+/* 响应式优化 */
 @media (max-width: 768px) {
   .page-header {
     padding: 16px;
@@ -939,6 +1699,29 @@ onMounted(() => {
   .action-buttons {
     flex-direction: column;
     gap: 4px;
+  }
+
+  .user-basic-info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .wallet-overview-detail .el-col {
+    margin-bottom: 16px;
+  }
+
+  .bank-card-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dialog-footer {
+    text-align: center;
+  }
+
+  .dialog-footer .el-button {
+    margin: 5px;
   }
 }
 </style>

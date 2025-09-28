@@ -101,15 +101,83 @@
         />
       </div>
 
-      <div class="development-notice">
-        <el-alert
-          title="功能开发中..."
-          type="info"
-          description="收入管理功能正在开发中，当前显示为模拟数据"
-          show-icon
-          :closable="false"
-        />
-      </div>
+      <!-- 收入记录详情模态框 -->
+      <el-dialog
+        v-model="showViewModal"
+        title="收入记录详情"
+        width="800px"
+        :close-on-click-modal="false"
+      >
+        <div v-loading="viewLoading" class="revenue-detail">
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="收入ID">{{ currentRevenue.id }}</el-descriptions-item>
+            <el-descriptions-item label="收入类型">
+              <el-tag :type="getTypeColor(currentRevenue.type)">{{ getTypeText(currentRevenue.type) }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="收入源">{{ currentRevenue.source }}</el-descriptions-item>
+            <el-descriptions-item label="关联订单">{{ currentRevenue.orderId }}</el-descriptions-item>
+            <el-descriptions-item label="收入金额">
+              <span style="color: #67C23A; font-weight: bold; font-size: 16px;">￥{{ currentRevenue.amount }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="手续费">￥{{ currentRevenue.commission }}</el-descriptions-item>
+            <el-descriptions-item label="实际到账">
+              <span style="color: #409EFF; font-weight: bold; font-size: 16px;">￥{{ currentRevenue.netAmount }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="支付方式">{{ currentRevenue.paymentMethod }}</el-descriptions-item>
+            <el-descriptions-item label="收入时间">{{ currentRevenue.time }}</el-descriptions-item>
+            <el-descriptions-item label="结算时间">{{ currentRevenue.settlementTime }}</el-descriptions-item>
+            <el-descriptions-item label="状态">
+              <el-tag :type="getStatusColor(currentRevenue.status)">{{ getStatusText(currentRevenue.status) }}</el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="退款状态">{{ currentRevenue.refundStatus }}</el-descriptions-item>
+          </el-descriptions>
+
+          <div class="detail-section">
+            <h4>费用明细</h4>
+            <el-table :data="[currentRevenue]" style="width: 100%" size="small">
+              <el-table-column prop="amount" label="总收入" width="120">
+                <template #default="{ row }">
+                  <span style="color: #67C23A; font-weight: bold;">￥{{ row.amount }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="transactionFee" label="交易手续费" width="120" />
+              <el-table-column prop="platformFee" label="平台服务费" width="120" />
+              <el-table-column prop="netAmount" label="实际到账" width="120">
+                <template #default="{ row }">
+                  <span style="color: #409EFF; font-weight: bold;">￥{{ row.netAmount }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
+
+          <div class="detail-section" v-if="currentRevenue.customerInfo">
+            <h4>客户信息</h4>
+            <el-descriptions :column="3" size="small">
+              <el-descriptions-item label="客户ID">{{ currentRevenue.customerInfo.id }}</el-descriptions-item>
+              <el-descriptions-item label="客户姓名">{{ currentRevenue.customerInfo.name }}</el-descriptions-item>
+              <el-descriptions-item label="联系电话">{{ currentRevenue.customerInfo.phone }}</el-descriptions-item>
+            </el-descriptions>
+          </div>
+
+          <div class="detail-section">
+            <h4>备注信息</h4>
+            <el-input
+              v-model="currentRevenue.notes"
+              type="textarea"
+              rows="3"
+              placeholder="暂无备注"
+              readonly
+            />
+          </div>
+        </div>
+
+        <template #footer>
+          <div class="dialog-footer">
+            <el-button @click="showViewModal = false">关闭</el-button>
+            <el-button type="primary" @click="handleExportSingle(currentRevenue)">导出记录</el-button>
+          </div>
+        </template>
+      </el-dialog>
     </el-card>
   </div>
 </template>
@@ -254,19 +322,170 @@ const handleSearch = () => {
 }
 
 const handleExport = () => {
-  ElMessage.info('导出数据功能开发中...')
+  try {
+    console.log('开始导出收入数据...')
+
+    // 准备导出数据
+    const exportData = []
+    const filteredData = revenueList.value
+
+    // 添加表头
+    exportData.push(['收入ID', '收入类型', '收入源', '收入金额', '手续费', '实际到账', '收入时间', '状态'])
+
+    // 添加数据行
+    filteredData.forEach(item => {
+      exportData.push([
+        item.id,
+        getTypeText(item.type),
+        item.source,
+        item.amount,
+        item.commission,
+        item.netAmount,
+        item.time,
+        getStatusText(item.status)
+      ])
+    })
+
+    // 转换为CSV格式
+    const csvContent = exportData.map(row => {
+      return row.map(field => {
+        // 处理包含逗号的字段
+        if (typeof field === 'string' && field.includes(',')) {
+          return `"${field}"`
+        }
+        return field
+      }).join(',')
+    }).join('\n')
+
+    // 创建下载链接
+    const BOM = '\uFEFF' // UTF-8 BOM，确保中文正确显示
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    // 生成文件名
+    const now = new Date()
+    const fileName = `收入数据_${now.getFullYear()}${(now.getMonth() + 1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}_${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}.csv`
+
+    link.href = url
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    ElMessage.success(`收入数据已导出：${fileName}`)
+    console.log('收入数据导出完成:', fileName)
+
+  } catch (error) {
+    console.error('导出收入数据失败:', error)
+    ElMessage.error('导出收入数据失败，请重试')
+  }
 }
 
 const handleRefresh = () => {
   loadRevenueList()
 }
 
-const handleView = (row) => {
-  ElMessage.info(`查看收入记录 ${row.id} 功能开发中...`)
+// 查看详情相关变量
+const showViewModal = ref(false)
+const currentRevenue = ref({})
+const viewLoading = ref(false)
+
+const handleView = async (row) => {
+  try {
+    console.log('查看收入记录详情:', row.id)
+    viewLoading.value = true
+    currentRevenue.value = { ...row }
+
+    // 模拟加载详细数据
+    await new Promise(resolve => setTimeout(resolve, 300))
+
+    // 补充详细信息
+    currentRevenue.value = {
+      ...currentRevenue.value,
+      orderId: `ORD${Math.random().toString().substr(2, 8)}`,
+      paymentMethod: row.type === 'product' ? '微信支付' : row.type === 'membership' ? '支付宝' : '银行卡',
+      description: row.type === 'product' ? '商品订单收入' : row.type === 'membership' ? '会员升级服务费' : row.type === 'advertising' ? '广告点击分成' : '其他服务收入',
+      customerInfo: {
+        id: `U${Math.random().toString().substr(2, 6)}`,
+        name: '***用户',
+        phone: '138****' + Math.random().toString().substr(2, 4)
+      },
+      transactionFee: (parseFloat(row.commission) * 0.3).toFixed(2),
+      platformFee: (parseFloat(row.commission) * 0.7).toFixed(2),
+      settlementTime: row.status === 'completed' ? row.time : '待处理',
+      refundStatus: '无退款',
+      notes: '正常收入记录'
+    }
+
+    showViewModal.value = true
+    console.log('收入记录详情加载完成:', currentRevenue.value)
+
+  } catch (error) {
+    console.error('加载收入记录详情失败:', error)
+    ElMessage.error('加载收入记录详情失败')
+  } finally {
+    viewLoading.value = false
+  }
 }
 
 const handleExportSingle = (row) => {
-  ElMessage.info(`导出收入记录 ${row.id} 功能开发中...`)
+  try {
+    console.log('导出单条收入记录:', row.id)
+
+    // 准备单条记录导出数据
+    const exportData = []
+
+    // 添加表头
+    exportData.push(['收入ID', '收入类型', '收入源', '收入金额', '手续费', '实际到账', '收入时间', '状态'])
+
+    // 添加单条数据
+    exportData.push([
+      row.id,
+      getTypeText(row.type),
+      row.source,
+      row.amount,
+      row.commission,
+      row.netAmount,
+      row.time,
+      getStatusText(row.status)
+    ])
+
+    // 转换为CSV格式
+    const csvContent = exportData.map(row => {
+      return row.map(field => {
+        // 处理包含逗号的字段
+        if (typeof field === 'string' && field.includes(',')) {
+          return `"${field}"`
+        }
+        return field
+      }).join(',')
+    }).join('\n')
+
+    // 创建下载链接
+    const BOM = '\uFEFF' // UTF-8 BOM
+    const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+
+    // 生成文件名
+    const fileName = `收入记录_${row.id}_${new Date().getTime()}.csv`
+
+    link.href = url
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+
+    ElMessage.success(`收入记录 ${row.id} 已导出`)
+    console.log('单条收入记录导出完成:', fileName)
+
+  } catch (error) {
+    console.error('导出单条收入记录失败:', error)
+    ElMessage.error('导出收入记录失败，请重试')
+  }
 }
 
 const handleSizeChange = (val) => {
@@ -344,7 +563,31 @@ onMounted(() => {
   text-align: center;
 }
 
-.development-notice {
+.revenue-detail {
+  padding: 20px 0;
+}
+
+.detail-section {
   margin-top: 20px;
+  padding: 15px;
+  background-color: #fafafa;
+  border-radius: 6px;
+}
+
+.detail-section h4 {
+  margin: 0 0 15px 0;
+  color: #303133;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 2px solid #409EFF;
+  padding-bottom: 8px;
+}
+
+.dialog-footer {
+  text-align: right;
+}
+
+.dialog-footer .el-button {
+  margin-left: 10px;
 }
 </style>

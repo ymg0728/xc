@@ -217,8 +217,8 @@ Page({
     wx.showLoading({ title: '正在调起支付...' });
 
     try {
-      // 模拟支付流程
-      await this.simulatePayment(amount, paymentMethod);
+      // 调用真实的充值支付API
+      await this.createRechargePayment(amount, paymentMethod);
 
       wx.hideLoading();
 
@@ -237,41 +237,73 @@ Page({
     }
   },
 
-  // 模拟支付流程
-  simulatePayment(amount, method) {
-    return new Promise((resolve, reject) => {
-      // 模拟支付延迟
-      setTimeout(() => {
-        // 90% 成功率
-        if (Math.random() > 0.1) {
-          resolve({ success: true, amount, method });
-        } else {
-          reject(new Error('支付失败，请重试'));
-        }
-      }, 2000);
+  // 创建充值支付
+  async createRechargePayment(amount, paymentMethod) {
+    try {
+      // 先获取充值套餐信息（如果有）
+      const selectedPackage = this.data.packages.find(pkg => pkg.amount === amount);
 
-      // 实际项目中的支付代码示例：
-      /*
-      switch(method) {
-        case 'wechat':
-          wx.requestPayment({
-            timeStamp: paymentData.timeStamp,
-            nonceStr: paymentData.nonceStr,
-            package: paymentData.package,
-            signType: paymentData.signType,
-            paySign: paymentData.paySign,
-            success: resolve,
-            fail: reject
-          });
-          break;
-        case 'alipay':
-          // 支付宝支付逻辑
-          break;
-        case 'bank':
-          // 银行卡支付逻辑
-          break;
+      // 调用充值支付API
+      const paymentResult = await new Promise((resolve, reject) => {
+        wx.request({
+          url: 'http://localhost:3000/api/payment/recharge',
+          method: 'POST',
+          header: {
+            'Authorization': `Bearer ${wx.getStorageSync('token') || 'mock_token'}`,
+            'Content-Type': 'application/json'
+          },
+          data: {
+            packageId: selectedPackage ? selectedPackage.id : null,
+            amount: selectedPackage ? null : amount,
+            paymentMethod: paymentMethod
+          },
+          success: (res) => {
+            if (res.data.success) {
+              resolve(res.data.data);
+            } else {
+              reject(new Error(res.data.message || '创建充值支付失败'));
+            }
+          },
+          fail: (err) => {
+            reject(new Error('网络请求失败'));
+          }
+        });
+      });
+
+      // 如果是微信支付，调用微信支付API
+      if (paymentMethod === 'wechat' && paymentResult.paymentCredential) {
+        return await this.processWechatPayment(paymentResult);
+      } else {
+        // 其他支付方式直接返回成功
+        return { success: true, amount, method: paymentMethod };
       }
-      */
+
+    } catch (error) {
+      console.error('创建充值支付失败:', error);
+      throw error;
+    }
+  },
+
+  // 处理微信支付
+  async processWechatPayment(paymentData) {
+    return new Promise((resolve, reject) => {
+      wx.requestPayment({
+        timeStamp: paymentData.paymentCredential.timeStamp,
+        nonceStr: paymentData.paymentCredential.nonceStr,
+        package: paymentData.paymentCredential.package,
+        signType: paymentData.paymentCredential.signType,
+        paySign: paymentData.paymentCredential.paySign,
+        success: (res) => {
+          resolve({ success: true });
+        },
+        fail: (err) => {
+          if (err.errMsg.includes('cancel')) {
+            reject(new Error('用户取消支付'));
+          } else {
+            reject(new Error('微信支付失败'));
+          }
+        }
+      });
     });
   },
 
