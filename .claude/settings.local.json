@@ -45,7 +45,8 @@
       "Bash(findstr:*)",
       "Bash(cmd /c taskkill:*)",
       "Bash(PORT=3001 node test-server.js)",
-      "Bash(timeout:*)"
+      "Bash(timeout:*)",
+      "Bash(git remote add:*)"
     ],
     "deny": [],
     "ask": []

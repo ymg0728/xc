@@ -1,12 +1,114 @@
-# 🛍️ 微信小程序电商系统
+# 🛍️ 专业防护设备电商微信小程序系统
 
-## 📖 项目简介
+![WeChat](https://img.shields.io/badge/WeChat-MiniProgram-green)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow)
+![Vue.js](https://img.shields.io/badge/Vue.js-3.4.0-blue)
+![Node.js](https://img.shields.io/badge/Node.js-18.0+-green)
+![License](https://img.shields.io/badge/License-MIT-blue)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 
-这是一个功能完整的微信小程序电商系统，专为现代消费者购物体验而设计。系统集成了商品展示、会员管理、订单处理、支付系统、客服支持等完整电商功能，提供从商品浏览到订单交付的全流程服务。
+> 🏆 **功能完整的专业防护设备电商系统** - 集成商品管理、会员体系、订单处理、支付系统等核心电商功能，专注于防护服、工作服、隔离衣、鞋套等专业防护设备销售
 
-## ⭐ 项目亮点
+## 📋 项目概述
 
-- 🎨 **精美UI设计** - 现代化界面设计，优质用户体验
+本项目是一个针对**专业防护设备**行业的完整电商解决方案，包含微信小程序前端、Node.js后端API和Vue.js管理后台三大核心系统。系统专门为防护用品供应商、医疗机构、工业企业等提供专业的在线采购和管理平台。
+
+### 🎯 核心特色
+
+- **🦺 专业防护设备分类体系** - 防护服/工作服/隔离衣/鞋套四大主分类，38个专业子分类
+- **💎 高级会员体系** - VIP/高级/至尊多级会员，专属折扣和特权
+- **🛒 完整购物流程** - 商品浏览→购物车→下单→支付→物流→评价
+- **💳 多元支付系统** - 微信支付、余额支付、银行卡绑定
+- **📊 智能数据分析** - 销售统计、用户行为、转化分析
+- **🎨 现代化UI设计** - 响应式布局、流畅动画、用户友好
+
+## 🏗️ 技术架构
+
+### 📱 前端技术栈
+```javascript
+// 微信小程序原生开发
+WXML + WXSS + JavaScript
+- 30个功能页面
+- 5个核心TabBar导航
+- 完整的路由管理系统
+- 购物车本地存储机制
+- API集成和错误处理
+```
+
+### 🚀 后端技术栈
+```javascript
+// Node.js + Express.js
+const techStack = {
+  runtime: 'Node.js 18+',
+  framework: 'Express.js 4.18.2',
+  database: 'MongoDB + Mongoose 7.5.0',
+  auth: 'JWT + bcryptjs',
+  validation: 'Joi 17.9.2',
+  logging: 'Winston 3.10.0',
+  security: 'Helmet + express-rate-limit',
+  testing: 'Jest + Supertest'
+}
+```
+
+### 🖥️ 管理后台技术栈
+```javascript
+// Vue.js 3 + Element Plus
+const adminStack = {
+  frontend: 'Vue.js 3.4.0',
+  ui: 'Element Plus 2.4.4',
+  state: 'Pinia 2.1.7',
+  router: 'Vue Router 4.2.5',
+  charts: 'ECharts 5.6.0',
+  build: 'Vite 5.0.0',
+  styling: 'Sass 1.69.5'
+}
+```
+
+## 🎯 功能模块详解
+
+### 📱 微信小程序前端 (30个页面)
+
+#### 🏠 核心商城功能
+- **🏪 首页 (index)** - 轮播图、分类导航、热门商品、会员特权展示
+- **🔍 搜索页 (search)** - 智能搜索、历史记录、热门关键词
+- **📂 分类页 (category)** - 三级分类树、筛选排序、商品列表
+- **📦 商品详情 (product-detail)** - 图文详情、规格选择、视频介绍、评价展示
+- **🛒 购物车 (cart)** - 商品管理、批量操作、优惠计算、快速结算
+
+#### 💳 交易订单功能
+- **💰 结算页 (checkout)** - 地址选择、支付方式、优惠券使用
+- **📋 订单列表 (orders)** - 全部/待付款/待发货/待收货/已完成/售后
+- **📄 订单详情 (order-detail)** - 详细信息、物流跟踪、操作按钮
+- **🚚 物流查询 (logistics)** - 实时物流信息、配送进度
+
+#### 👤 用户中心功能
+- **👤 个人中心 (profile)** - 用户信息、快捷入口、设置选项
+- **🔐 登录注册 (login/register)** - 微信授权登录、手机验证
+- **💎 会员中心 (member)** - 会员等级、特权介绍、消费记录
+- **⬆️ 会员升级 (member-upgrade)** - 等级规则、升级支付
+
+#### 💰 财务支付功能
+- **💳 银行卡管理 (bank-card)** - 卡片绑定、安全验证
+- **➕ 添加银行卡 (add-bank-card)** - 卡号输入、信息验证
+- **💰 余额充值 (recharge)** - 金额选择、支付方式
+- **💸 余额提现 (withdraw)** - 提现申请、银行卡选择
+- **📊 余额明细 (balance-detail)** - 收支记录、详细流水
+
+#### 🎁 营销促销功能
+- **🎟️ 优惠券 (coupon)** - 可用/已用/已过期券包
+- **⭐ 收藏夹 (favorites)** - 收藏商品、批量管理
+- **✍️ 商品评价 (review)** - 评分评价、图文晒单
+- **📍 地址管理 (address)** - 收货地址、默认设置
+
+#### 🎁 积分营销功能
+- **📅 签到页面 (signin)** - 每日签到、连续奖励
+- **🏆 积分历史 (points-history)** - 积分获得、使用记录
+
+#### 🛠️ 服务支持功能
+- **🎧 客服中心 (customer-service)** - 在线客服、常见问题
+- **❓ 帮助中心 (faq)** - 使用说明、常见问题解答
+- **📝 意见反馈 (feedback)** - 问题提交、建议收集
+- **🔄 退换货 (return)** - 售后申请、退货流程
 - 🚀 **完整电商功能** - 涵盖电商核心业务流程
 - 👑 **会员等级体系** - 多级会员制度，提升用户粘性
 - 📱 **响应式设计** - 完美适配各种屏幕尺寸
